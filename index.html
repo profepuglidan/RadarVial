@@ -5,527 +5,593 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f172a">
 <title>Radar Vial CABA</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Radar Vial CABA y Buenos Aires","short_name":"Radar Vial","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","orientation":"portrait","icons":[{"src":"data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"white\" stroke=\"%23dc2626\" stroke-width=\"12\"/><text x=\"50\" y=\"63\" font-family=\"sans-serif\" font-size=\"36\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"black\">80</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: #0f172a; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-  #map { flex: 1; width: 100%; z-index: 1; background: #1e293b; }
-  #map.night .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%); }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
+  #mapViewport { position: absolute; inset: 0; overflow: hidden; background: #0f172a; }
+  #mapRotator { position: absolute; width: 170vmax; height: 170vmax; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(0deg); transition: transform 0.35s linear; will-change: transform; }
+  #map { width: 100%; height: 100%; }
+  #map.night .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%); }
 
-  .top-hud {
-    position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
-    display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
-  }
-  .status-pill {
-    background: rgba(15, 23, 42, 0.94); padding: 10px 14px; border-radius: 14px;
-    border: 1px solid #334155; font-size: 13px; max-width: 65%; pointer-events: auto;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-  }
-  .status-title { font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; display: inline-block; }
-  .dot.ok { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+  .top-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .status-info { display: flex; flex-direction: column; max-width: 52%; }
+  .street-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f8fafc; }
+  .gps-sub { font-size: 11px; color: #94a3b8; display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; display: inline-block; flex-shrink: 0; }
+  .dot.ok { background: #22c55e; }
   .dot.err { background: #ef4444; }
-  .hud-btns { display: flex; gap: 8px; pointer-events: auto; }
-  .icon-btn {
-    background: rgba(15, 23, 42, 0.94); color: #fff; border: 1px solid #475569;
-    border-radius: 12px; padding: 10px 12px; font-size: 16px; cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-  }
-  .icon-btn.active { border-color: #38bdf8; background: #1e3a8a; }
 
-  .radar-alert {
-    position: absolute; top: 82px; left: 50%; transform: translateX(-50%); z-index: 1001;
-    background: #dc2626; color: #fff; padding: 10px 18px; border-radius: 16px;
-    border: 3px solid #facc15; font-weight: 800; font-size: 16px; display: none;
-    align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-    animation: pulseRadar 0.8s infinite alternate; white-space: nowrap;
-  }
-  @keyframes pulseRadar { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.05); } }
+  .top-btns { display: flex; gap: 6px; }
+  .icon-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; border-radius: 10px; min-width: 38px; height: 38px; padding: 0 8px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+  .icon-btn.active { background: #2563eb; border-color: #60a5fa; }
 
-  .sign-box {
-    position: absolute; top: 140px; left: 16px; z-index: 1000;
-    width: 112px; height: 112px; border-radius: 50%; background: #fff;
-    border: 11px solid #dc2626; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
-    cursor: pointer; user-select: none; transition: transform 0.15s;
-  }
-  .sign-box:active { transform: scale(0.95); }
-  .sign-box.est { animation: blinkEst 1s infinite; }
-  .sign-box.over { background: #dc2626; border-color: #facc15; animation: blinkOver 0.5s infinite; }
-  .sign-box.over .limit-num, .sign-box.over .limit-tag { color: #fff; }
-  .limit-num { font-size: 42px; font-weight: 900; color: #0f172a; line-height: 1; }
-  .limit-tag { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-top: 2px; }
+  .hud-left { position: fixed; top: 72px; left: 14px; z-index: 950; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .sign { width: 108px; height: 108px; border-radius: 50%; background: #ffffff; border: 11px solid #dc2626; box-shadow: 0 8px 22px rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background-color 0.2s, border-color 0.2s; }
+  .sign-num { font-size: 40px; font-weight: 900; color: #0f172a; line-height: 1; letter-spacing: -1px; }
+  .sign-tag { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .tag-oficial { background: #dcfce7; color: #166534; }
+  .tag-estimado { background: #fef3c7; color: #92400e; }
 
-  @keyframes blinkEst { 0%, 100% { border-color: #f59e0b; } 50% { border-color: #cbd5e1; } }
-  @keyframes blinkOver { 0%, 100% { background: #dc2626; } 50% { background: #7f1d1d; } }
+  .sign.blink-est { animation: blinkAmber 1s infinite; }
+  @keyframes blinkAmber { 0%, 100% { border-color: #f59e0b; } 50% { border-color: #cbd5e1; } }
 
-  .speed-card {
-    position: absolute; top: 140px; right: 16px; z-index: 1000;
-    background: rgba(15, 23, 42, 0.94); border: 1px solid #334155;
-    border-radius: 18px; padding: 12px 16px; text-align: center; min-width: 105px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-  }
-  .cur-speed { font-size: 38px; font-weight: 900; color: #f8fafc; line-height: 1; }
-  .cur-unit { font-size: 12px; color: #94a3b8; font-weight: 700; margin-top: 4px; }
+  .sign.over { background: #dc2626; border-color: #facc15; animation: blinkOver 0.6s infinite; }
+  .sign.over .sign-num { color: #ffffff; }
+  .sign.over .sign-tag { background: #7f1d1d; color: #fef08a; }
+  @keyframes blinkOver { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
-  .fix-panel {
-    position: absolute; top: 265px; left: 16px; z-index: 1002;
-    background: rgba(15, 23, 42, 0.96); border: 1px solid #475569;
-    border-radius: 14px; padding: 10px; display: none; gap: 6px; flex-wrap: wrap; max-width: 240px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-  }
-  .fix-btn {
-    background: #1e293b; color: #fff; border: 1px solid #64748b; border-radius: 8px;
-    padding: 8px 10px; font-weight: 700; font-size: 14px; cursor: pointer;
-  }
+  .mini-speed { background: rgba(15, 23, 42, 0.9); color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1px solid rgba(255,255,255,0.15); }
 
-  .bottom-bar {
-    background: #0f172a; padding: 12px 16px; border-top: 1px solid #1e293b;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 1000;
-  }
-  .road-info { flex: 1; overflow: hidden; }
-  .road-name { font-size: 15px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .road-sub { font-size: 12px; color: #94a3b8; }
-  .gps-btn {
-    background: #16a34a; color: #fff; border: none; border-radius: 12px;
-    padding: 12px 16px; font-weight: 800; font-size: 14px; cursor: pointer; white-space: nowrap;
-  }
-  .gps-btn.active { background: #0284c7; }
+  .radar-alert { position: fixed; top: 72px; right: 14px; z-index: 950; background: rgba(185, 28, 28, 0.95); color: #fff; border: 2px solid #facc15; border-radius: 14px; padding: 10px 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); display: none; flex-direction: column; align-items: center; text-align: center; }
+  .radar-alert.show { display: flex; animation: pulseRadar 0.9s infinite; }
+  @keyframes pulseRadar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  .radar-title { font-size: 13px; font-weight: 800; color: #fef08a; }
+  .radar-dist { font-size: 20px; font-weight: 900; margin-top: 2px; }
+
+  .banner-over { position: fixed; top: 196px; left: 50%; transform: translateX(-50%); z-index: 960; background: #dc2626; color: #fff; font-weight: 900; font-size: 14px; padding: 7px 16px; border-radius: 20px; border: 2px solid #facc15; box-shadow: 0 4px 14px rgba(0,0,0,0.5); display: none; white-space: nowrap; }
+  .banner-over.show { display: block; }
+
+  .big-speedo { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 950; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px); border: 2px solid rgba(255,255,255,0.18); border-radius: 22px; padding: 10px 26px; display: flex; align-items: baseline; gap: 6px; box-shadow: 0 10px 26px rgba(0,0,0,0.55); transition: opacity 0.2s, transform 0.2s; }
+  .big-speedo.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 20px); }
+  .big-speedo.over { border-color: #facc15; background: rgba(153, 27, 27, 0.95); }
+  .big-num { font-size: 56px; font-weight: 900; color: #ffffff; line-height: 1; letter-spacing: -2px; }
+  .big-unit { font-size: 16px; font-weight: 700; color: #94a3b8; }
+  .big-speedo.over .big-unit { color: #fef08a; }
+
+  .nav-arrow { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6)); }
 </style>
 </head>
 <body>
 
-<div id="map"></div>
-
-<div class="top-hud">
-  <div class="status-pill">
-    <div class="status-title"><span id="gpsDot" class="dot"></span><span id="gpsTitle">Iniciando GPS...</span></div>
-    <div id="infoTxt" style="color:#cbd5e1;font-size:12px;">Buscando ubicación automática</div>
+<div class="top-bar">
+  <div class="status-info">
+    <div class="street-name" id="streetName">Radar Vial CABA / PBA</div>
+    <div class="gps-sub"><span class="dot" id="gpsDot"></span><span id="gpsText">Iniciando GPS...</span></div>
   </div>
-  <div class="hud-btns">
-    <button id="btnVoice" class="icon-btn active" onclick="toggleVoice()">🗣️</button>
-    <button id="btnNight" class="icon-btn" onclick="toggleNight()">🌙</button>
+  <div class="top-btns">
+    <button class="icon-btn active" id="btnAudio" title="Sonido y Voz">🗣️</button>
+    <button class="icon-btn active" id="btnHeading" title="Orientación de mapa">🧭</button>
+    <button class="icon-btn" id="btnNight" title="Modo Noche">🌙</button>
+    <button class="icon-btn active" id="btnSpeedo" title="Mostrar/Ocultar Velocímetro">📟</button>
   </div>
 </div>
 
-<div id="radarAlert" class="radar-alert">📷 <span id="radarTxt">RADAR a 300 m</span></div>
-
-<div id="signBox" class="sign-box est" onclick="toggleFixPanel()">
-  <div id="limitNum" class="limit-num">40</div>
-  <div id="limitTag" class="limit-tag">ESTIMADO</div>
-</div>
-
-<div id="fixPanel" class="fix-panel"></div>
-
-<div class="speed-card">
-  <div id="curSpeed" class="cur-speed">0</div>
-  <div class="cur-unit">KM/H</div>
-</div>
-
-<div class="bottom-bar">
-  <div class="road-info">
-    <div id="roadName" class="road-name">CABA / Buenos Aires</div>
-    <div id="roadSub" class="road-sub">Toca el cartel para corregir límite</div>
+<div class="hud-left">
+  <div class="sign blink-est" id="speedSign">
+    <div class="sign-num" id="limitNum">40</div>
+    <div class="sign-tag tag-estimado" id="limitTag">ESTIMADO</div>
   </div>
-  <button id="btnGps" class="gps-btn active" onclick="forceRestartGPS()">📍 GPS Activo</button>
+  <div class="mini-speed" id="miniSpeed">0 km/h</div>
 </div>
 
+<div class="radar-alert" id="radarAlert">
+  <div class="radar-title">📷 RADAR FIJO</div>
+  <div class="radar-dist" id="radarDist">300 m</div>
+</div>
+
+<div class="banner-over" id="bannerOver">⚠️ EXCESO DE VELOCIDAD</div>
+
+<div class="big-speedo" id="bigSpeedo">
+  <span class="big-num" id="bigNum">0</span>
+  <span class="big-unit">km/h</span>
+</div>
+
+<div id="mapViewport">
+  <div id="mapRotator">
+    <div id="map"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-const manifest = {
-  name: "Radar Vial CABA",
-  short_name: "RadarVial",
-  start_url: "./",
-  display: "standalone",
-  background_color: "#0f172a",
-  theme_color: "#0f172a",
-  icons: [{
-    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23fff' stroke='%23dc2626' stroke-width='12'/%3E%3Ctext x='50' y='63' font-size='38' font-weight='bold' text-anchor='middle' fill='%23000' font-family='sans-serif'%3E60%3C/text%3E%3C/svg%3E",
-    sizes: "192x192",
-    type: "image/svg+xml"
-  }]
-};
-const mBlob = new Blob([JSON.stringify(manifest)], {type: 'application/manifest+json'});
-const mLink = document.createElement('link');
-mLink.rel = 'manifest';
-mLink.href = URL.createObjectURL(mBlob);
-document.head.appendChild(mLink);
-
-let currentLimit = 40;
-let isEstimated = true;
-let currentSpeed = 0;
-let lastLat = -34.6394, lastLon = -58.5262;
-let lastGpsTime = 0;
-let watchId = null;
-let voiceEnabled = true;
-let nightMode = false;
-let audioCtx = null;
-let lastSpokenLimit = null;
-let lastOverAlert = 0;
-let lastRadarAlertId = null;
-let lastQueryTime = 0;
-let knownRadars = JSON.parse(localStorage.getItem('rv_radars') || '[]');
-let customLimits = JSON.parse(localStorage.getItem('rv_custom') || '{}');
-let roadCache = JSON.parse(localStorage.getItem('rv_roads') || '{}');
-let wakeLock = null;
-
-const map = L.map('map', { zoomControl: false }).setView([lastLat, lastLon], 16);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-  maxZoom: 19, attribution: 'Esri'
-}).addTo(map);
-
-const carMarker = L.circleMarker([lastLat, lastLon], {
-  radius: 10, fillColor: '#38bdf8', color: '#fff', weight: 3, fillOpacity: 1
-}).addTo(map);
-
-const radarLayer = L.layerGroup().addTo(map);
-
-function renderStoredRadars() {
-  radarLayer.clearLayers();
-  knownRadars.forEach(r => {
-    L.circleMarker([r.lat, r.lon], {
-      radius: 8, fillColor: '#dc2626', color: '#facc15', weight: 3, fillOpacity: 0.95
-    }).addTo(radarLayer);
-  });
-}
-renderStoredRadars();
-
-const limitsList = [20, 30, 40, 50, 60, 70, 80, 100, 110, 130];
-const fixPanel = document.getElementById('fixPanel');
-limitsList.forEach(val => {
-  const b = document.createElement('button');
-  b.className = 'fix-btn';
-  b.textContent = val;
-  b.onclick = () => saveCustomLimit(val);
-  fixPanel.appendChild(b);
-});
-
-function toggleFixPanel() {
-  fixPanel.style.display = fixPanel.style.display === 'flex' ? 'none' : 'flex';
-}
-
-function saveCustomLimit(val) {
-  const key = `${lastLat.toFixed(4)},${lastLon.toFixed(4)}`;
-  customLimits[key] = val;
-  localStorage.setItem('rv_custom', JSON.stringify(customLimits));
-  currentLimit = val;
-  isEstimated = false;
-  fixPanel.style.display = 'none';
-  updateUI();
-  speak(`Límite guardado en ${val}`);
-}
-
-function toggleVoice() {
-  voiceEnabled = !voiceEnabled;
-  const btn = document.getElementById('btnVoice');
-  btn.classList.toggle('active', voiceEnabled);
-  btn.textContent = voiceEnabled ? '🗣️' : '🔇';
-  if (voiceEnabled) { unlockAudio(); speak("Voz activada"); }
-}
-
-function toggleNight(forceState) {
-  nightMode = typeof forceState === 'boolean' ? forceState : !nightMode;
-  document.getElementById('map').classList.toggle('night', nightMode);
-  document.getElementById('btnNight').classList.toggle('active', nightMode);
-}
-
-function checkNightAuto() {
-  const h = new Date().getHours();
-  if (h >= 19 || h < 6) toggleNight(true);
-}
-
-function unlockAudio() {
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
-  }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-}
-
-function beep(freq = 880, dur = 0.15) {
+(function() {
+  const CACHE_KEY = "radarvial_cache_v6";
+  let roadCache = {};
   try {
-    unlockAudio();
-    if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
-}
+    const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+    Object.keys(raw).forEach(k => {
+      if (raw[k] && raw[k].source !== "MANUAL") roadCache[k] = raw[k];
+    });
+    localStorage.setItem(CACHE_KEY, JSON.stringify(roadCache));
+  } catch (e) { roadCache = {}; }
 
-function speak(text) {
-  if (!voiceEnabled || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'es-AR';
-    u.rate = 1.05;
-    window.speechSynthesis.speak(u);
-  } catch (e) {}
-}
-
-function distMeters(lat1, lon1, lat2, lon2) {
-  const R = 6371000;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function isInsideCABA(lat, lon) {
-  return lat >= -34.705 && lat <= -34.526 && lon >= -58.531 && lon <= -58.335;
-}
-
-function calcRuleLimit(highway, lat, lon) {
-  const caba = isInsideCABA(lat, lon);
-  if (['motorway', 'motorway_link'].includes(highway)) return caba ? 100 : 130;
-  if (['trunk', 'trunk_link'].includes(highway)) return caba ? 70 : 110;
-  if (['primary', 'secondary'].includes(highway)) return 60;
-  if (['living_street', 'service'].includes(highway)) return 20;
-  return caba ? 40 : 60;
-}
-
-function checkLocalCorridors(lat, lon) {
-  if (Math.abs(lon - (-58.528)) < 0.004 && lat > -34.66 && lat < -34.53) {
-    return { limit: 80, est: false, name: 'Av. General Paz' };
-  }
-  if (Math.abs(lon - (-58.381)) < 0.0025 && lat > -34.62 && lat < -34.59) {
-    return { limit: 60, est: false, name: 'Av. 9 de Julio' };
-  }
-  return null;
-}
-
-async function fetchRoadAndRadars(lat, lon) {
-  const cKey = `${lat.toFixed(4)},${lon.toFixed(4)}`;
-  if (customLimits[cKey]) {
-    currentLimit = customLimits[cKey];
-    isEstimated = false;
-    document.getElementById('roadName').textContent = 'Límite personalizado';
-    updateUI();
-    return;
-  }
-
-  const corridor = checkLocalCorridors(lat, lon);
-  if (corridor) {
-    currentLimit = corridor.limit;
-    isEstimated = corridor.est;
-    document.getElementById('roadName').textContent = corridor.name;
-    updateUI();
-  }
-
-  const now = Date.now();
-  if (now - lastQueryTime < 4500) return;
-  lastQueryTime = now;
-
-  const q = `[out:json][timeout:5];(way(around:35,${lat},${lon})["highway"];node(around:450,${lat},${lon})["highway"="speed_camera"];);out body;`;
-  const endpoints = [
-    'https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q),
-    'https://overpass.kumi.systems/api/interpreter?data=' + encodeURIComponent(q)
+  const CORREDORES_CABA = [
+    { name: "Av. General Paz", limit: 80, minLat: -34.718, maxLat: -34.530, minLon: -58.536, maxLon: -58.458, strictGralPaz: true },
+    { name: "Av. Lugones", limit: 100, minLat: -34.568, maxLat: -34.532, minLon: -58.462, maxLon: -58.418 },
+    { name: "Av. Cantilo", limit: 100, minLat: -34.568, maxLat: -34.530, minLon: -58.465, maxLon: -58.422 },
+    { name: "Autopista 25 de Mayo", limit: 80, minLat: -34.642, maxLat: -34.618, minLon: -58.472, maxLon: -58.365 },
+    { name: "Autopista Perito Moreno", limit: 80, minLat: -34.645, maxLat: -34.628, minLon: -58.532, maxLon: -58.468 },
+    { name: "Autopista Illia", limit: 100, minLat: -34.595, maxLat: -34.565, minLon: -58.415, maxLon: -58.375 },
+    { name: "Av. 9 de Julio", limit: 60, minLat: -34.626, maxLat: -34.590, minLon: -58.386, maxLon: -58.377 },
+    { name: "Av. Rivadavia (Liniers)", limit: 60, minLat: -34.642, maxLat: -34.636, minLon: -58.530, maxLon: -58.500 }
   ];
 
-  for (const url of endpoints) {
+  let currentLat = -34.6392;
+  let currentLon = -58.5265;
+  let prevLat = null;
+  let prevLon = null;
+  let currentHeading = 0;
+  let currentSpeed = 0;
+  let currentLimit = 40;
+  let currentSource = "ESTIMADO";
+  let currentStreet = "Buscando vía...";
+  let audioMode = 2; // 2: Voz + Pitido, 1: Solo Pitido, 0: Silencio
+  let headingUp = true;
+  let nightMode = false;
+  let showBigSpeedo = true;
+  let audioUnlocked = false;
+  let audioCtx = null;
+  let lastBeepTime = 0;
+  let lastSpokenLimit = null;
+  let lastRadarSpokenId = null;
+  let lastApiTime = 0;
+  let lastFixTime = 0;
+  let watchId = null;
+  let wakeLock = null;
+  let knownRadars = [];
+  let radarLayers = [];
+
+  const map = L.map("map", { zoomControl: false, attributionControl: false }).setView([currentLat, currentLon], 16);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19
+  }).addTo(map);
+
+  const arrowIcon = L.divIcon({
+    className: "",
+    html: '<div class="nav-arrow"><svg width="32" height="32" viewBox="0 0 32 32"><polygon points="16,2 28,28 16,22 4,28" fill="#2563eb" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/></svg></div>',
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
+  });
+  const carMarker = L.marker([currentLat, currentLon], { icon: arrowIcon }).addTo(map);
+
+  function unlockAudio() {
+    if (!audioUnlocked) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        }
+        if ("speechSynthesis" in window) {
+          const u = new SpeechSynthesisUtterance("");
+          window.speechSynthesis.speak(u);
+        }
+        audioUnlocked = true;
+      } catch (e) {}
+    }
+  }
+  document.addEventListener("touchstart", unlockAudio, { passive: true });
+  document.addEventListener("click", unlockAudio, { passive: true });
+
+  function playBeep(freq, dur) {
+    if (audioMode === 0 || !audioCtx) return;
     try {
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const data = await res.json();
-      const els = data.elements || [];
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq || 880;
+      gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.16));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (dur || 0.16));
+    } catch (e) {}
+  }
 
-      const ways = els.filter(e => e.type === 'way' && e.tags);
-      if (ways.length > 0) {
-        const w = ways[0];
-        const rName = w.tags.name || (isInsideCABA(lat, lon) ? 'Calle CABA' : 'Ruta / Calle PBA');
-        document.getElementById('roadName').textContent = rName;
-        if (w.tags.maxspeed) {
-          const parsed = parseInt(String(w.tags.maxspeed).replace(/\D/g, ''), 10);
-          if (parsed > 0) {
-            currentLimit = parsed;
-            isEstimated = false;
-            roadCache[cKey] = { limit: parsed, est: false, name: rName };
-          }
-        } else if (!corridor) {
-          currentLimit = calcRuleLimit(w.tags.highway, lat, lon);
-          isEstimated = true;
-          roadCache[cKey] = { limit: currentLimit, est: true, name: rName };
-        }
-        localStorage.setItem('rv_roads', JSON.stringify(roadCache));
-      }
+  function speak(text) {
+    if (audioMode !== 2 || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-AR";
+      utter.rate = 1.08;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  }
 
-      const cams = els.filter(e => e.type === 'node' && e.tags && e.tags.highway === 'speed_camera');
-      let added = false;
-      cams.forEach(c => {
-        if (!knownRadars.some(k => k.id === c.id)) {
-          const rMax = c.tags.maxspeed ? parseInt(String(c.tags.maxspeed).replace(/\D/g, ''), 10) : null;
-          knownRadars.push({ id: c.id, lat: c.lat, lon: c.lon, max: rMax });
-          added = true;
-        }
-      });
-      if (added) {
-        if (knownRadars.length > 500) knownRadars = knownRadars.slice(-500);
-        localStorage.setItem('rv_radars', JSON.stringify(knownRadars));
-        renderStoredRadars();
-      }
-      updateUI();
-      break;
-    } catch (e) {
-      if (roadCache[cKey]) {
-        currentLimit = roadCache[cKey].limit;
-        isEstimated = roadCache[cKey].est;
-        document.getElementById('roadName').textContent = roadCache[cKey].name + ' (Offline)';
-        updateUI();
+  function isInCABA(lat, lon) {
+    return lat >= -34.706 && lat <= -34.526 && lon >= -58.532 && lon <= -58.335;
+  }
+
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function calcBearing(lat1, lon1, lat2, lon2) {
+    const phi1 = lat1 * Math.PI / 180;
+    const phi2 = lat2 * Math.PI / 180;
+    const dLam = (lon2 - lon1) * Math.PI / 180;
+    const y = Math.sin(dLam) * Math.cos(phi2);
+    const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLam);
+    return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+  }
+
+  function normativeLimit(highway, lat, lon) {
+    const caba = isInCABA(lat, lon);
+    if (highway === "motorway" || highway === "motorway_link") return caba ? 80 : 110;
+    if (highway === "trunk" || highway === "trunk_link") return caba ? 70 : 110;
+    if (highway === "primary" || highway === "secondary") return 60;
+    if (highway === "living_street" || highway === "service") return 20;
+    return 40;
+  }
+
+  function checkOfflineCorridor(lat, lon) {
+    // Av. General Paz traza completa (borde oeste/norte de CABA) -> siempre 80 OFICIAL
+    if (lat >= -34.718 && lat <= -34.530 && lon >= -58.535 && lon <= -58.522) {
+      return { name: "Av. General Paz", limit: 80, source: "OFICIAL" };
+    }
+    if (lat >= -34.575 && lat <= -34.530 && lon >= -58.525 && lon <= -58.458) {
+      return { name: "Av. General Paz", limit: 80, source: "OFICIAL" };
+    }
+    for (let i = 0; i < CORREDORES_CABA.length; i++) {
+      const c = CORREDORES_CABA[i];
+      if (!c.strictGralPaz && lat >= c.minLat && lat <= c.maxLat && lon >= c.minLon && lon <= c.maxLon) {
+        return { name: c.name, limit: c.limit, source: "OFICIAL" };
       }
     }
+    return null;
   }
-}
 
-function checkNearbyRadars(lat, lon) {
-  let nearest = null;
-  let minDist = 420;
-  for (const r of knownRadars) {
-    const d = distMeters(lat, lon, r.lat, r.lon);
-    if (d < minDist) {
-      minDist = d;
-      nearest = r;
+  function applyRoadResult(name, limit, source) {
+    const prevLimit = currentLimit;
+    currentStreet = name || "Vía sin nombre";
+    currentLimit = limit;
+    currentSource = source === "OFICIAL" ? "OFICIAL" : "ESTIMADO";
+
+    document.getElementById("streetName").textContent = currentStreet;
+    document.getElementById("limitNum").textContent = currentLimit;
+    const tagEl = document.getElementById("limitTag");
+    tagEl.textContent = currentSource;
+    tagEl.className = "sign-tag " + (currentSource === "OFICIAL" ? "tag-oficial" : "tag-estimado");
+
+    if (lastSpokenLimit !== currentLimit) {
+      if (prevLimit && currentLimit <= prevLimit - 30) {
+        speak("Atención, reducción de velocidad, máxima " + currentLimit);
+      } else {
+        speak((currentSource === "OFICIAL" ? "Máxima " : "Límite estimado ") + currentLimit);
+      }
+      lastSpokenLimit = currentLimit;
+    }
+    updateUIState();
+  }
+
+  function renderRadars() {
+    radarLayers.forEach(l => map.removeLayer(l));
+    radarLayers = [];
+    knownRadars.forEach(r => {
+      const m = L.circleMarker([r.lat, r.lon], {
+        radius: 8,
+        fillColor: "#dc2626",
+        color: "#facc15",
+        weight: 3,
+        fillOpacity: 0.95
+      }).addTo(map);
+      radarLayers.push(m);
+    });
+  }
+
+  function checkNearestRadar(lat, lon) {
+    let nearest = null;
+    let minD = 99999;
+    for (let i = 0; i < knownRadars.length; i++) {
+      const d = haversineMeters(lat, lon, knownRadars[i].lat, knownRadars[i].lon);
+      if (d < minD) {
+        minD = d;
+        nearest = knownRadars[i];
+      }
+    }
+    const box = document.getElementById("radarAlert");
+    if (nearest && minD <= 400) {
+      const rounded = Math.max(10, Math.round(minD / 10) * 10);
+      document.getElementById("radarDist").textContent = rounded + " m";
+      box.classList.add("show");
+      if (lastRadarSpokenId !== nearest.id) {
+        lastRadarSpokenId = nearest.id;
+        playBeep(1040, 0.14);
+        setTimeout(() => playBeep(1040, 0.14), 190);
+        speak("Atención, radar a " + rounded + " metros");
+      }
+    } else {
+      box.classList.remove("show");
+      if (!nearest || minD > 500) lastRadarSpokenId = null;
     }
   }
-  const alertBox = document.getElementById('radarAlert');
-  if (nearest) {
-    const distRound = Math.round(minDist / 10) * 10;
-    const radLim = nearest.max || currentLimit;
-    document.getElementById('radarTxt').textContent = `RADAR a ${distRound} m (Máx ${radLim})`;
-    alertBox.style.display = 'flex';
-    if (lastRadarAlertId !== nearest.id) {
-      lastRadarAlertId = nearest.id;
-      beep(1100, 0.2);
-      speak(`Atención, radar a ${distRound} metros, máxima ${radLim}`);
+
+  async function queryOverpass(lat, lon) {
+    const cellKey = lat.toFixed(3) + "," + lon.toFixed(3);
+    const offline = checkOfflineCorridor(lat, lon);
+    if (offline && offline.name === "Av. General Paz") {
+      applyRoadResult(offline.name, 80, "OFICIAL");
+      return;
     }
-  } else {
-    alertBox.style.display = 'none';
-    lastRadarAlertId = null;
-  }
-}
 
-function updateUI() {
-  document.getElementById('limitNum').textContent = currentLimit;
-  document.getElementById('limitTag').textContent = isEstimated ? 'ESTIMADO' : 'OFICIAL';
-  document.getElementById('curSpeed').textContent = currentSpeed;
-
-  const box = document.getElementById('signBox');
-  const isOver = currentSpeed > (currentLimit + 3);
-  box.classList.toggle('over', isOver);
-  box.classList.toggle('est', !isOver && isEstimated);
-
-  if (lastSpokenLimit !== currentLimit && lastGpsTime > 0) {
-    lastSpokenLimit = currentLimit;
-    speak(isEstimated ? `Límite estimado ${currentLimit}` : `Máxima ${currentLimit}`);
-  }
-
-  if (isOver) {
     const now = Date.now();
-    if (now - lastOverAlert > 4500) {
-      lastOverAlert = now;
-      beep(950, 0.18);
-      setTimeout(() => beep(950, 0.18), 220);
-      speak(`Exceso de velocidad, máxima ${currentLimit}`);
+    if (now - lastApiTime < 3500) {
+      if (roadCache[cellKey]) {
+        applyRoadResult(roadCache[cellKey].name, roadCache[cellKey].limit, roadCache[cellKey].source);
+      } else if (offline) {
+        applyRoadResult(offline.name, offline.limit, offline.source);
+      }
+      return;
+    }
+    lastApiTime = now;
+
+    const q = `[out:json][timeout:4];(way(around:30,${lat},${lon})["highway"];node(around:420,${lat},${lon})["highway"="speed_camera"];);out body;`;
+    const urls = [
+      "https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q),
+      "https://overpass.kumi.systems/api/interpreter?data=" + encodeURIComponent(q)
+    ];
+
+    for (let u = 0; u < urls.length; u++) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 4500);
+        const res = await fetch(urls[u], { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const els = data.elements || [];
+
+        const cams = els.filter(e => e.type === "node" && e.tags && e.tags.highway === "speed_camera");
+        if (cams.length > 0) {
+          cams.forEach(c => {
+            if (!knownRadars.some(k => k.id === c.id)) {
+              knownRadars.push({ id: c.id, lat: c.lat, lon: c.lon });
+            }
+          });
+          renderRadars();
+        }
+
+        const ways = els.filter(e => e.type === "way" && e.tags && e.tags.highway);
+        if (ways.length > 0) {
+          let chosen = ways[0];
+          for (let w of ways) {
+            if (w.tags.name && /general paz/i.test(w.tags.name)) {
+              applyRoadResult("Av. General Paz", 80, "OFICIAL");
+              return;
+            }
+            if (w.tags.maxspeed) chosen = w;
+          }
+          const stName = chosen.tags.name || offline?.name || "Calle / Ruta";
+          if (chosen.tags.maxspeed) {
+            const num = parseInt(String(chosen.tags.maxspeed).replace(/\D/g, ""), 10);
+            if (num && num >= 20 && num <= 130) {
+              const finalLim = /general paz/i.test(stName) ? 80 : num;
+              roadCache[cellKey] = { name: stName, limit: finalLim, source: "OFICIAL" };
+              try { localStorage.setItem(CACHE_KEY, JSON.stringify(roadCache)); } catch (e) {}
+              applyRoadResult(stName, finalLim, "OFICIAL");
+              return;
+            }
+          }
+          if (offline) {
+            applyRoadResult(offline.name, offline.limit, "OFICIAL");
+            return;
+          }
+          const est = normativeLimit(chosen.tags.highway, lat, lon);
+          roadCache[cellKey] = { name: stName, limit: est, source: "ESTIMADO" };
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(roadCache)); } catch (e) {}
+          applyRoadResult(stName, est, "ESTIMADO");
+          return;
+        }
+      } catch (e) {}
+    }
+
+    if (roadCache[cellKey]) {
+      applyRoadResult(roadCache[cellKey].name, roadCache[cellKey].limit, roadCache[cellKey].source);
+    } else if (offline) {
+      applyRoadResult(offline.name, offline.limit, offline.source);
+    } else {
+      const fallback = isInCABA(lat, lon) ? 40 : 60;
+      applyRoadResult("Sin conexión (Preventivo)", fallback, "ESTIMADO");
     }
   }
-}
 
-function onPositionSuccess(pos) {
-  lastGpsTime = Date.now();
-  lastLat = pos.coords.latitude;
-  lastLon = pos.coords.longitude;
-  currentSpeed = pos.coords.speed !== null && !isNaN(pos.coords.speed) ? Math.round(pos.coords.speed * 3.6) : 0;
+  function updateUIState() {
+    document.getElementById("miniSpeed").textContent = currentSpeed + " km/h";
+    document.getElementById("bigNum").textContent = currentSpeed;
 
-  const dot = document.getElementById('gpsDot');
-  dot.className = 'dot ok';
-  const acc = Math.round(pos.coords.accuracy || 0);
-  document.getElementById('gpsTitle').textContent = 'GPS Conectado';
-  document.getElementById('infoTxt').textContent = `Precisión ±${acc} m · ${knownRadars.length} radares en memoria`;
+    const isOver = currentSpeed > (currentLimit + 3);
+    const signEl = document.getElementById("speedSign");
+    const bigEl = document.getElementById("bigSpeedo");
+    const bannerEl = document.getElementById("bannerOver");
 
-  carMarker.setLatLng([lastLat, lastLon]);
-  map.panTo([lastLat, lastLon], { animate: true });
-
-  checkNearbyRadars(lastLat, lastLon);
-  fetchRoadAndRadars(lastLat, lastLon);
-  updateUI();
-}
-
-function onPositionError(err) {
-  const dot = document.getElementById('gpsDot');
-  dot.className = 'dot err';
-  document.getElementById('gpsTitle').textContent = 'Revisar Ubicación';
-  if (err.code === 1) {
-    document.getElementById('infoTxt').textContent = 'Permiso denegado: habilita Ubicación en Chrome';
-  } else if (err.code === 2) {
-    document.getElementById('infoTxt').textContent = 'Señal GPS no disponible, reintentando...';
-  } else {
-    document.getElementById('infoTxt').textContent = 'Buscando señal por red/satélite...';
-  }
-}
-
-function startContinuousGPS() {
-  if (!('geolocation' in navigator)) {
-    document.getElementById('gpsTitle').textContent = 'Sin soporte GPS';
-    return;
-  }
-  if (watchId !== null) {
-    navigator.geolocation.clearWatch(watchId);
-    watchId = null;
+    if (isOver) {
+      signEl.classList.remove("blink-est");
+      signEl.classList.add("over");
+      bigEl.classList.add("over");
+      bannerEl.classList.add("show");
+      const now = Date.now();
+      if (now - lastBeepTime > 4200) {
+        lastBeepTime = now;
+        playBeep(960, 0.15);
+        setTimeout(() => playBeep(960, 0.15), 210);
+      }
+    } else {
+      signEl.classList.remove("over");
+      bigEl.classList.remove("over");
+      bannerEl.classList.remove("show");
+      if (currentSource === "ESTIMADO") {
+        signEl.classList.add("blink-est");
+      } else {
+        signEl.classList.remove("blink-est");
+      }
+    }
   }
 
-  navigator.geolocation.getCurrentPosition(
-    onPositionSuccess,
-    onPositionError,
-    { enableHighAccuracy: false, timeout: 4000, maximumAge: 15000 }
-  );
+  function onPositionSuccess(pos) {
+    lastFixTime = Date.now();
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+    const spdMs = pos.coords.speed;
+    currentSpeed = (spdMs !== null && !isNaN(spdMs) && spdMs >= 0) ? Math.round(spdMs * 3.6) : 0;
 
-  watchId = navigator.geolocation.watchPosition(
-    onPositionSuccess,
-    onPositionError,
-    { enableHighAccuracy: true, timeout: 8000, maximumAge: 2000 }
-  );
-}
+    let hdg = pos.coords.heading;
+    if (prevLat !== null && prevLon !== null) {
+      const moved = haversineMeters(prevLat, prevLon, lat, lon);
+      if (moved >= 3) {
+        if (hdg === null || isNaN(hdg)) {
+          hdg = calcBearing(prevLat, prevLon, lat, lon);
+        }
+        currentHeading = hdg;
+        prevLat = lat;
+        prevLon = lon;
+      }
+    } else {
+      prevLat = lat;
+      prevLon = lon;
+    }
 
-function forceRestartGPS() {
-  unlockAudio();
+    currentLat = lat;
+    currentLon = lon;
+
+    document.getElementById("gpsDot").className = "dot ok";
+    document.getElementById("gpsText").textContent = "GPS Activo (±" + Math.round(pos.coords.accuracy || 10) + "m)";
+
+    carMarker.setLatLng([lat, lon]);
+    map.setView([lat, lon], map.getZoom(), { animate: false });
+
+    const rotAngle = headingUp ? -currentHeading : 0;
+    document.getElementById("mapRotator").style.transform = `translate(-50%, -50%) rotate(${rotAngle}deg)`;
+
+    checkNearestRadar(lat, lon);
+    queryOverpass(lat, lon);
+    updateUIState();
+  }
+
+  function onPositionError(err) {
+    document.getElementById("gpsDot").className = "dot err";
+    if (err && err.code === 1) {
+      document.getElementById("gpsText").textContent = "Permiso GPS denegado en ajustes";
+    } else {
+      document.getElementById("gpsText").textContent = "Reconectando señal GPS...";
+    }
+  }
+
+  function startGPSAlwaysOn() {
+    if (!("geolocation" in navigator)) {
+      document.getElementById("gpsDot").className = "dot err";
+      document.getElementById("gpsText").textContent = "Dispositivo sin GPS";
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(onPositionSuccess, () => {}, {
+      enableHighAccuracy: false,
+      timeout: 4000,
+      maximumAge: 15000
+    });
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+    }
+    watchId = navigator.geolocation.watchPosition(onPositionSuccess, onPositionError, {
+      enableHighAccuracy: true,
+      timeout: 8000,
+      maximumAge: 0
+    });
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator) {
+        wakeLock = await navigator.wakeLock.request("screen");
+      }
+    } catch (e) {}
+  }
+
+  // Vigía continuo (Watchdog) cada 5 segundos para garantizar GPS siempre encendido
+  setInterval(() => {
+    if (Date.now() - lastFixTime > 6500) {
+      startGPSAlwaysOn();
+    }
+    if (!wakeLock) requestWakeLock();
+  }, 5000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      startGPSAlwaysOn();
+      requestWakeLock();
+    }
+  });
+
+  // Controles superiores
+  const btnAudio = document.getElementById("btnAudio");
+  btnAudio.addEventListener("click", () => {
+    unlockAudio();
+    audioMode = (audioMode + 2) % 3; // 2 -> 1 -> 0 -> 2
+    if (audioMode === 2) {
+      btnAudio.textContent = "🗣️";
+      btnAudio.classList.add("active");
+      speak("Voz activada");
+    } else if (audioMode === 1) {
+      btnAudio.textContent = "🔔";
+      btnAudio.classList.add("active");
+      playBeep(880, 0.15);
+    } else {
+      btnAudio.textContent = "🔇";
+      btnAudio.classList.remove("active");
+    }
+  });
+
+  const btnHeading = document.getElementById("btnHeading");
+  btnHeading.addEventListener("click", () => {
+    headingUp = !headingUp;
+    btnHeading.classList.toggle("active", headingUp);
+    const rotAngle = headingUp ? -currentHeading : 0;
+    document.getElementById("mapRotator").style.transform = `translate(-50%, -50%) rotate(${rotAngle}deg)`;
+  });
+
+  const btnNight = document.getElementById("btnNight");
+  function setNight(val) {
+    nightMode = val;
+    document.getElementById("map").classList.toggle("night", nightMode);
+    btnNight.classList.toggle("active", nightMode);
+  }
+  btnNight.addEventListener("click", () => setNight(!nightMode));
+
+  const hr = new Date().getHours();
+  if (hr >= 19 || hr < 6) setNight(true);
+
+  const btnSpeedo = document.getElementById("btnSpeedo");
+  btnSpeedo.addEventListener("click", () => {
+    showBigSpeedo = !showBigSpeedo;
+    btnSpeedo.classList.toggle("active", showBigSpeedo);
+    document.getElementById("bigSpeedo").classList.toggle("hidden", !showBigSpeedo);
+  });
+
+  startGPSAlwaysOn();
   requestWakeLock();
-  document.getElementById('gpsTitle').textContent = 'Reconectando GPS...';
-  startContinuousGPS();
-}
-
-async function requestWakeLock() {
-  try {
-    if ('wakeLock' in navigator && !wakeLock) {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    }
-  } catch (e) {}
-}
-
-setInterval(() => {
-  if (Date.now() - lastGpsTime > 7000) {
-    startContinuousGPS();
-  }
-}, 5000);
-
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    requestWakeLock();
-    startContinuousGPS();
-  }
-});
-
-checkNightAuto();
-requestWakeLock();
-startContinuousGPS();
+})();
 </script>
 </body>
 </html>
