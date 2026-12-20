@@ -6,282 +6,133 @@
 <meta name="theme-color" content="#0f172a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Radar Vial CABA</title>
-<link rel="manifest" href='data:application/manifest+json,{"name":"Radar Vial CABA","short_name":"RadarVial","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2745%27 fill=%27%23fff%27 stroke=%27%23dc2626%27 stroke-width=%2710%27/%3E%3Ctext x=%2750%27 y=%2763%27 font-family=%27sans-serif%27 font-size=%2738%27 font-weight=%27bold%27 text-anchor=%27middle%27%3E60%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}'>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Radar Vial CABA","short_name":"RadarVial","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a"}'>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#0f172a;color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-#top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1e293b;z-index:1000;gap:6px}
-.pill{background:#334155;border:none;color:#fff;padding:6px 10px;border-radius:16px;font-size:13px;font-weight:600;cursor:pointer}
+#top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1e293b;z-index:1000}
+.pill{background:#334155;border:none;color:#fff;padding:6px 10px;border-radius:16px;font-size:13px;font-weight:700}
 .pill.on{background:#16a34a}
 #map{flex:1;width:100%;z-index:1}
+#map.night .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%)}
 #hud{position:fixed;top:58px;left:12px;z-index:999;display:flex;flex-direction:column;align-items:center;gap:6px}
-#sign{width:108px;height:108px;border-radius:50%;background:#fff;border:10px solid #dc2626;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0f172a;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer;transition:transform .1s}
-#sign:active{transform:scale(.95)}
-#lim{font-size:40px;font-weight:900;line-height:1}
-#tag{font-size:9px;font-weight:800;letter-spacing:.5px;color:#475569;margin-top:2px}
+#sign{width:106px;height:106px;border-radius:50%;background:#fff;border:10px solid #dc2626;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0f172a;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#lim{font-size:38px;font-weight:900;line-height:1}
+#tag{font-size:9px;font-weight:800;color:#475569;margin-top:2px}
 #spdBox{background:rgba(15,23,42,.92);padding:5px 12px;border-radius:14px;text-align:center;border:1px solid #334155}
 #spd{font-size:22px;font-weight:800}
 #via{font-size:11px;color:#94a3b8;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.est{animation:blinkEst 1s infinite}
-@keyframes blinkEst{0%,100%{border-color:#f59e0b}50%{border-color:#cbd5e1}}
-.over{animation:blinkOver .5s infinite;background:#dc2626!important;color:#fff!important}
-.over #tag{color:#fef08a!important}
-@keyframes blinkOver{0%,100%{border-color:#fef08a;background:#dc2626}50%{border-color:#dc2626;background:#991b1b}}
-#bot{background:#1e293b;padding:10px 12px;display:flex;flex-direction:column;gap:8px;z-index:1000}
+#gpsAlert{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#991b1b;border:2px solid #fef08a;padding:16px;border-radius:14px;z-index:2000;width:85%;max-width:340px;text-align:center;font-size:14px}
+.est{animation:bE 1s infinite}@keyframes bE{0%,100%{border-color:#f59e0b}50%{border-color:#cbd5e1}}
+.over{animation:bO .5s infinite;background:#dc2626!important;color:#fff!important}@keyframes bO{0%,100%{border-color:#fef08a}50%{border-color:#dc2626}}
+#bot{background:#1e293b;padding:10px;display:flex;flex-direction:column;gap:8px;z-index:1000}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.btn{flex:1;min-width:95px;padding:11px 8px;border:none;border-radius:10px;font-weight:700;font-size:14px;color:#fff;cursor:pointer;background:#2563eb}
-.btn.g{background:#16a34a}.btn.r{background:#dc2626}.btn.s{background:#475569;font-size:12px;padding:7px}
+.btn{flex:1;padding:11px;border:none;border-radius:10px;font-weight:700;font-size:14px;color:#fff;background:#2563eb}
+.btn.g{background:#16a34a}.btn.s{background:#475569;font-size:12px;padding:7px}
 #editBar,#simBar{display:none;background:#0f172a;padding:8px;border-radius:10px;gap:6px;flex-wrap:wrap;justify-content:center}
-.qbtn{padding:7px 10px;border:none;border-radius:8px;background:#334155;color:#fff;font-weight:700;font-size:13px}
-input[type=range]{width:100%}
+.qbtn{padding:7px 10px;border:none;border-radius:8px;background:#334155;color:#fff;font-weight:700}
 </style>
 </head>
 <body>
 <div id="top">
-  <span id="st" style="font-size:12px;color:#94a3b8">Listo para conducir</span>
+  <span id="st" style="font-size:12px;color:#cbd5e1">Toca Iniciar GPS</span>
   <div style="display:flex;gap:5px">
-    <button id="bVoz" class="pill on" onclick="toggleVoz()">🗣️ Voz</button>
+    <button id="bVoz" class="pill on" onclick="voz=!voz;this.classList.toggle('on',voz)">🗣️ Voz</button>
     <button id="bNight" class="pill" onclick="toggleNight()">🌙</button>
-    <button class="pill" onclick="toggleSim()">🛠️</button>
+    <button class="pill" onclick="toggleEl('simBar')">🛠️</button>
   </div>
 </div>
-
 <div id="hud">
-  <div id="sign" onclick="toggleEdit()" title="Tocar para corregir límite">
-    <div id="lim">40</div>
-    <div id="tag">ESTIMADO</div>
-  </div>
-  <div id="spdBox">
-    <div id="spd">0 <span style="font-size:12px">km/h</span></div>
-    <div id="via">Calle CABA</div>
-  </div>
+  <div id="sign" onclick="toggleEl('editBar')"><div id="lim">40</div><div id="tag">ESTIMADO</div></div>
+  <div id="spdBox"><div id="spd">0 km/h</div><div id="via">Calle CABA</div></div>
 </div>
-
+<div id="gpsAlert" onclick="this.style.display='none'"></div>
 <div id="map"></div>
-
 <div id="bot">
   <div id="editBar">
-    <span style="width:100%;text-align:center;font-size:12px;color:#cbd5e1">Fijar límite real aquí:</span>
-    <button class="qbtn" onclick="setManual(20)">20</button>
-    <button class="qbtn" onclick="setManual(30)">30</button>
-    <button class="qbtn" onclick="setManual(40)">40</button>
-    <button class="qbtn" onclick="setManual(50)">50</button>
-    <button class="qbtn" onclick="setManual(60)">60</button>
-    <button class="qbtn" onclick="setManual(70)">70</button>
-    <button class="qbtn" onclick="setManual(80)">80</button>
-    <button class="qbtn" onclick="setManual(100)">100</button>
-    <button class="qbtn" onclick="setManual(110)">110</button>
-    <button class="qbtn" onclick="setManual(130)">130</button>
+    <button class="qbtn" onclick="setMan(20)">20</button><button class="qbtn" onclick="setMan(30)">30</button>
+    <button class="qbtn" onclick="setMan(40)">40</button><button class="qbtn" onclick="setMan(50)">50</button>
+    <button class="qbtn" onclick="setMan(60)">60</button><button class="qbtn" onclick="setMan(80)">80</button>
+    <button class="qbtn" onclick="setMan(100)">100</button><button class="qbtn" onclick="setMan(130)">130</button>
   </div>
   <div id="simBar">
-    <div style="width:100%;display:flex;justify-content:space-between;font-size:12px">
-      <span>Simulador PC: <b id="simVal">0</b> km/h</span>
-      <span onclick="toggleSim()" style="color:#f87171;cursor:pointer">Cerrar</span>
-    </div>
-    <input type="range" min="0" max="150" value="0" oninput="simSpeed(this.value)">
+    <input type="range" style="width:100%" min="0" max="150" value="0" oninput="spd=+this.value;upd()">
     <div class="row" style="width:100%">
-      <button class="btn s" onclick="jump(-34.6388,-58.5269,'Av. Gral. Paz',80,false)">Gral. Paz (80)</button>
-      <button class="btn s" onclick="jump(-34.6415,-58.5210,'Calle Liniers',40,true)">Calle (40)</button>
-      <button class="btn s" onclick="jump(-34.6037,-58.3816,'Av. 9 de Julio',60,false)">9 de Julio (60)</button>
-      <button class="btn s" onclick="jump(-34.5450,-58.4480,'Av. Lugones',100,false)">Lugones (100)</button>
-      <button class="qbtn" onclick="jump(-34.4850,-58.5900,'Panamericana',130,false)">Ruta (130)</button>
+      <button class="btn s" onclick="jmp(-34.6388,-58.5269,'Gral. Paz',80,false)">Gral. Paz (80)</button>
+      <button class="btn s" onclick="jmp(-34.6415,-58.5210,'Calle Liniers',40,true)">Calle (40)</button>
+      <button class="btn s" onclick="jmp(-34.6037,-58.3816,'9 de Julio',60,false)">9 de Julio (60)</button>
+      <button class="btn s" onclick="jmp(-34.5450,-58.4480,'Lugones',100,false)">Lugones (100)</button>
     </div>
   </div>
   <div class="row">
     <button id="bGps" class="btn g" onclick="startGPS()">📍 Iniciar GPS</button>
-    <button id="bSnd" class="btn" onclick="unlockAudio()">🔊 Audio OK</button>
+    <button class="btn" onclick="unlock()">🔊 Audio</button>
   </div>
 </div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let lim=40,spd=0,est=true,voz=true,night=false,watchId=null,lastQ=0,lastSpeak=0,curLat=-34.6388,curLon=-34.5269,audioCtx=null;
+let lim=40,spd=0,est=true,voz=true,night=false,wId=null,lastQ=0,lastSpk=0,lat=-34.6388,lon=-58.5269,actx=null;
 const cache=JSON.parse(localStorage.getItem('rv_cache')||'{}');
-
-const dayLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});
-const darkLayer=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19});
-const map=L.map('map',{zoomControl:false,layers:[dayLayer]}).setView([curLat,curLon],16);
-const marker=L.circleMarker([curLat,curLon],{radius:9,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);
-
-const CORREDORES=[
-  {n:'Av. General Paz',l:80,lat1:-34.70,lat2:-34.53,lon1:-58.535,lon2:-58.522},
-  {n:'Av. Lugones / Cantilo',l:100,lat1:-34.56,lat2:-34.52,lon1:-58.47,lon2:-58.42},
-  {n:'AU 25 de Mayo / Perito Moreno',l:100,lat1:-34.64,lat2:-34.62,lon1:-58.52,lon2:-58.36},
-  {n:'AU Illia',l:100,lat1:-34.59,lat2:-34.56,lon1:-58.41,lon2:-58.37},
-  {n:'Av. 9 de Julio',l:60,lat1:-34.62,lat2:-34.59,lon1:-58.384,lon2:-58.379}
-];
-
-function checkNightAuto(){
-  const h=new Date().getHours();
-  if((h>=19||h<6)&&!night) toggleNight();
+const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});
+const map=L.map('map',{zoomControl:false,layers:[esri]}).setView([lat,lon],16);
+const mk=L.circleMarker([lat,lon],{radius:9,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);
+const CORR=[{n:'Av. General Paz',l:80,a:-34.70,b:-34.53,c:-58.535,d:-58.522},{n:'Lugones/Cantilo',l:100,a:-34.56,b:-34.52,c:-58.47,d:-58.42},{n:'AU 25 de Mayo',l:100,a:-34.64,b:-34.62,c:-58.52,d:-58.36},{n:'Av. 9 de Julio',l:60,a:-34.62,b:-34.59,c:-58.384,d:-58.379}];
+function toggleNight(){night=!night;document.getElementById('map').classList.toggle('night',night);document.getElementById('bNight').classList.toggle('on',night)}
+function toggleEl(id){const e=document.getElementById(id);e.style.display=e.style.display==='flex'?'none':'flex'}
+function unlock(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();hablar('Audio listo')}
+function beep(){if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.18)}
+function hablar(t){if(!voz||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-AR';speechSynthesis.speak(u)}
+function setMan(v){lim=v;est=false;cache[lat.toFixed(4)+','+lon.toFixed(4)]={l:v,v:'Manual',e:false};localStorage.setItem('rv_cache',JSON.stringify(cache));toggleEl('editBar');upd('Manual');hablar('Máxima '+v)}
+function upd(v){
+  document.getElementById('lim').textContent=lim;document.getElementById('spd').textContent=spd+' km/h';
+  if(v)document.getElementById('via').textContent=v;
+  const s=document.getElementById('sign'),ov=spd>(lim+3);
+  s.classList.toggle('over',ov);s.classList.toggle('est',!ov&&est);
+  document.getElementById('tag').textContent=ov?'EXCESO':(est?'ESTIMADO':'OFICIAL');
+  if(ov){beep();if(Date.now()-lastSpk>5000){lastSpk=Date.now();hablar('Exceso de velocidad, máxima '+lim)}}
 }
-
-function toggleNight(){
-  night=!night;
-  if(night){map.removeLayer(dayLayer);darkLayer.addTo(map);document.getElementById('bNight').classList.add('on');}
-  else{map.removeLayer(darkLayer);dayLayer.addTo(map);document.getElementById('bNight').classList.remove('on');}
-}
-
-function toggleVoz(){
-  voz=!voz;
-  const b=document.getElementById('bVoz');
-  b.classList.toggle('on',voz);
-  b.textContent=voz?'🗣️ Voz':'🔇 Muda';
-}
-
-function toggleEdit(){
-  const e=document.getElementById('editBar');
-  e.style.display=e.style.display==='flex'?'none':'flex';
-}
-
-function toggleSim(){
-  const s=document.getElementById('simBar');
-  s.style.display=s.style.display==='flex'?'none':'flex';
-}
-
-function unlockAudio(){
-  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended') audioCtx.resume();
-  hablar('Audio activado');
-}
-
-function beep(){
-  if(!audioCtx) return;
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type='sine';o.frequency.value=880;g.gain.value=0.25;
-  o.connect(g);g.connect(audioCtx.destination);
-  o.start();o.stop(audioCtx.currentTime+0.18);
-}
-
-function hablar(txt){
-  if(!voz||!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(txt);
-  u.lang='es-AR';u.rate=1.05;
-  window.speechSynthesis.speak(u);
-}
-
-function keyCoord(lat,lon){return lat.toFixed(4)+','+lon.toFixed(4);}
-
-function setManual(val){
-  lim=val;est=false;
-  cache[keyCoord(curLat,curLon)]={l:val,v:'Manual',e:false};
-  localStorage.setItem('rv_cache',JSON.stringify(cache));
-  document.getElementById('editBar').style.display='none';
-  updateUI('Fijado manual');
-  hablar('Máxima fijada en '+val);
-}
-
-function updateUI(viaName){
-  document.getElementById('lim').textContent=lim;
-  document.getElementById('spd').innerHTML=spd+' <span style="font-size:12px">km/h</span>';
-  if(viaName) document.getElementById('via').textContent=viaName;
-  const sign=document.getElementById('sign');
-  const tag=document.getElementById('tag');
-  const over=spd>(lim+3);
-  sign.classList.toggle('over',over);
-  sign.classList.toggle('est',!over&&est);
-  tag.textContent=over?'EXCESO':(est?'ESTIMADO':'OFICIAL');
-  if(over){
-    beep();
-    if(Date.now()-lastSpeak>5000){lastSpeak=Date.now();hablar('Exceso de velocidad, máxima '+lim);}
-  }
-}
-
-function normCABA(hw,lat,lon){
-  const caba=(lat>=-34.705&&lat<=-34.526&&lon>=-58.531&&lon<=-58.335);
-  if(hw==='motorway'||hw==='motorway_link') return caba?100:130;
-  if(hw==='trunk'||hw==='trunk_link') return caba?70:110;
-  if(hw==='primary'||hw==='secondary') return 60;
-  if(hw==='living_street'||hw==='service') return 20;
-  return 40;
-}
-
-async function queryLimit(lat,lon){
-  const k=keyCoord(lat,lon);
-  if(cache[k]){
-    const prev=lim;
-    lim=cache[k].l;est=cache[k].e;
-    updateUI(cache[k].v);
-    if(prev!==lim) hablar('Máxima '+lim);
-    return;
-  }
-  for(const c of CORREDORES){
-    if(lat>=c.lat1&&lat<=c.lat2&&lon>=c.lon1&&lon<=c.lon2){
-      const prev=lim;lim=c.l;est=false;
-      updateUI(c.n);
-      if(prev!==lim) hablar('Máxima '+lim);
-      return;
-    }
-  }
-  const q=`[out:json][timeout:4];way(around:28,${lat},${lon})["highway"];out tags;`;
-  const urls=['https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),'https://overpass.kumi.systems/api/interpreter?data='+encodeURIComponent(q)];
-  for(const u of urls){
-    try{
-      const r=await fetch(u);
-      if(!r.ok) continue;
-      const d=await r.json();
+async function qLim(la,lo){
+  const k=la.toFixed(4)+','+lo.toFixed(4);
+  if(cache[k]){const p=lim;lim=cache[k].l;est=cache[k].e;upd(cache[k].v);if(p!==lim)hablar('Máxima '+lim);return}
+  for(const c of CORR)if(la>=c.a&&la<=c.b&&lo>=c.c&&lo<=c.d){const p=lim;lim=c.l;est=false;upd(c.n);if(p!==lim)hablar('Máxima '+lim);return}
+  const q=`[out:json][timeout:4];way(around:28,${la},${lo})["highway"];out tags;`;
+  for(const u of['https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),'https://overpass.kumi.systems/api/interpreter?data='+encodeURIComponent(q)]){
+    try{const r=await fetch(u);if(!r.ok)continue;const d=await r.json();
       if(d.elements&&d.elements.length){
-        const el=d.elements.find(x=>x.tags&&x.tags.maxspeed)||d.elements[0];
-        const t=el.tags||{};
-        const via=t.name||'Vía detectada';
-        const prev=lim;
-        if(t.maxspeed){
-          const n=parseInt(String(t.maxspeed).replace(/\D/g,''),10);
-          if(n){lim=n;est=false;}
-        }else{
-          lim=normCABA(t.highway||'residential',lat,lon);est=true;
-        }
-        cache[k]={l:lim,v:via,e:est};
-        localStorage.setItem('rv_cache',JSON.stringify(cache));
+        const el=d.elements.find(x=>x.tags&&x.tags.maxspeed)||d.elements[0],t=el.tags||{},p=lim;
+        if(t.maxspeed){const n=parseInt(String(t.maxspeed).replace(/\D/g,''),10);if(n){lim=n;est=false}}
+        else{const caba=(la>=-34.705&&la<=-34.526&&lo>=-58.531&&lo<=-58.335),hw=t.highway||'';lim=(hw==='motorway')?(caba?100:130):(hw==='trunk'?(caba?70:110):(hw==='primary'||hw==='secondary'?60:40));est=true}
+        cache[k]={l:lim,v:t.name||'Vía',e:est};localStorage.setItem('rv_cache',JSON.stringify(cache));
         document.getElementById('st').textContent='Online • Caché: '+Object.keys(cache).length;
-        updateUI(via);
-        if(prev!==lim) hablar((est?'Límite estimado ':'Máxima ')+lim);
-        return;
+        upd(t.name||'Vía');if(p!==lim)hablar((est?'Estimado ':'Máxima ')+lim);return
       }
     }catch(e){}
   }
-  document.getElementById('st').textContent='Offline • Modo preventivo';
-  est=true;updateUI(null);
+  document.getElementById('st').textContent='Offline • Preventivo';est=true;upd()
 }
-
+function onPos(p){
+  document.getElementById('gpsAlert').style.display='none';
+  lat=p.coords.latitude;lon=p.coords.longitude;spd=p.coords.speed?Math.round(p.coords.speed*3.6):0;
+  mk.setLatLng([lat,lon]);map.panTo([lat,lon]);document.getElementById('bGps').textContent='🛰️ GPS Activo';upd();
+  if(Date.now()-lastQ>2500){lastQ=Date.now();qLim(lat,lon)}
+}
+function onErr(e){
+  const b=document.getElementById('gpsAlert');
+  b.innerHTML='<b>⚠️ Error GPS ('+e.code+')</b><br><br>'+(e.code===1?'Permiso bloqueado: toca el candado junto a la URL arriba y activa Ubicación -> Permitir.':(e.code===2?'Enciende la Ubicación en la barra superior de Android.':'Acércate a una ventana o sal a cielo abierto.'));
+  b.style.display='block'
+}
 function startGPS(){
-  unlockAudio();
-  if(!('geolocation' in navigator)){alert('GPS no soportado');return;}
-  if('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(()=>{});
-  document.getElementById('bGps').textContent='🛰️ GPS Activo';
-  if(watchId) navigator.geolocation.clearWatch(watchId);
-  watchId=navigator.geolocation.watchPosition(p=>{
-    curLat=p.coords.latitude;curLon=p.coords.longitude;
-    spd=p.coords.speed?Math.round(p.coords.speed*3.6):0;
-    marker.setLatLng([curLat,curLon]);
-    map.panTo([curLat,curLon]);
-    updateUI(null);
-    if(Date.now()-lastQ>2500){lastQ=Date.now();queryLimit(curLat,curLon);}
-  },err=>{
-    document.getElementById('st').textContent='Error GPS: '+err.message;
-  },{enableHighAccuracy:true,maximumAge:1000,timeout:5000});
+  unlock();if(!('geolocation'in navigator))return;
+  if('wakeLock'in navigator)navigator.wakeLock.request('screen').catch(()=>{});
+  document.getElementById('st').textContent='Buscando GPS...';
+  navigator.geolocation.getCurrentPosition(onPos,onErr,{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+  if(wId)navigator.geolocation.clearWatch(wId);
+  wId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,timeout:10000,maximumAge:1000})
 }
-
-function simSpeed(v){
-  unlockAudio();
-  spd=parseInt(v,10);
-  document.getElementById('simVal').textContent=spd;
-  updateUI(null);
-}
-
-function jump(lat,lon,name,l,isEst){
-  unlockAudio();
-  curLat=lat;curLon=lon;lim=l;est=isEst;
-  marker.setLatLng([lat,lon]);map.setView([lat,lon],16);
-  updateUI(name);
-  hablar((est?'Límite estimado ':'Máxima ')+lim);
-}
-
-checkNightAuto();
+function jmp(a,b,n,l,e){unlock();lat=a;lon=b;lim=l;est=e;mk.setLatLng([a,b]);map.setView([a,b],16);upd(n);hablar('Máxima '+l)}
+if(new Date().getHours()>=19||new Date().getHours()<6)toggleNight();
 </script>
 </body>
 </html>
