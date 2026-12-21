@@ -1,22 +1,37 @@
-/* tracker_pro.js v2.0 - Auditado (RAM->IndexedDB, Recorridos, POIs, KML+GPX WhatsApp/Drive) */
+/* tracker_pro.js v3.0 - Auditado 10 niveles (RAM->IndexedDB, Recorridos, POIs, KML+GPX WhatsApp/Drive, Fix Gral Paz) */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
 
-  // 1. Estilos e interfaz inyectada sin tocar index.html
+  // 1. CSS optimizado para pantalla vertical y horizontal
   const style = document.createElement('style');
   style.textContent = `
-    #btn-rec { width:auto; padding:0 9px; border-radius:20px; font-size:11px; font-weight:800; gap:4px; }
+    .tp-pill-row { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; justify-content:center; }
+    .tp-pill {
+      padding:6px 10px; border-radius:14px; background:rgba(255,255,255,0.1);
+      border:1px solid rgba(255,255,255,0.22); color:#f8fafc; font-size:12px; font-weight:800;
+      display:inline-flex; align-items:center; gap:4px; cursor:pointer;
+    }
+    .tp-pill:active { transform:scale(0.94); }
     #btn-rec .rec-dot { width:8px; height:8px; border-radius:50%; background:#94a3b8; }
-    #btn-rec.recording { background:#dc2626; border-color:#fca5a5; animation:pulseRec 1.4s infinite; }
+    #btn-rec.recording { background:#dc2626; border-color:#fca5a5; color:#fff; animation:pulseRec 1.4s infinite; }
     #btn-rec.recording .rec-dot { background:#fff; }
     @keyframes pulseRec { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.7)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,0)} }
-    #btn-poi { background:#0f766e; border-color:#5eead4; font-size:11px; font-weight:800; width:auto; padding:0 9px; border-radius:20px; }
-    #history-banner { position:fixed; top:74px; left:50%; transform:translateX(-50%); z-index:980; background:rgba(15,23,42,.96); border:1px solid #38bdf8; border-radius:20px; padding:8px 14px; display:none; align-items:center; gap:10px; white-space:nowrap; box-shadow:0 6px 20px rgba(0,0,0,.6); }
+    #btn-poi { background:#0f766e; border-color:#5eead4; color:#fff; }
+    #history-banner {
+      position:fixed; top:74px; left:50%; transform:translateX(-50%); z-index:980;
+      background:rgba(15,23,42,.96); border:1px solid #38bdf8; border-radius:20px;
+      padding:8px 14px; display:none; align-items:center; gap:10px; white-space:nowrap;
+      box-shadow:0 6px 20px rgba(0,0,0,.6);
+    }
+    #history-title { font-size:12px; font-weight:700; color:#e0f2fe; }
     #btn-exit-history { background:#2563eb; color:#fff; border:none; border-radius:12px; padding:6px 12px; font-size:12px; font-weight:800; cursor:pointer; }
     .tp-modal { position:fixed; inset:0; z-index:1200; background:rgba(2,6,23,.86); display:none; padding:16px; }
     .tp-modal.open { display:flex; }
-    .modal-box { background:#0f172a; border:1px solid rgba(255,255,255,.2); border-radius:20px; width:100%; max-width:500px; margin:auto; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; }
+    .modal-box {
+      background:#0f172a; border:1px solid rgba(255,255,255,.2); border-radius:20px;
+      width:100%; max-width:500px; margin:auto; max-height:85vh; display:flex; flex-direction:column; overflow:hidden;
+    }
     .modal-header { padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.12); display:flex; justify-content:space-between; align-items:center; }
     .tp-tabs { display:flex; border-bottom:1px solid rgba(255,255,255,.12); background:#1e293b; }
     .tp-tab { flex:1; padding:10px; text-align:center; font-size:13px; font-weight:800; color:#94a3b8; border:none; background:none; cursor:pointer; }
@@ -34,12 +49,24 @@
   `;
   document.head.appendChild(style);
 
+  // 2. Inyección UI limpia: 1 botón arriba (Carpeta) + controles REC/POI abajo junto a ↻ 0.0
   const controls = document.getElementById('controls');
   if (controls) {
     controls.insertAdjacentHTML('afterbegin', `
-      <button id="btn-rec" class="icon-btn" title="Grabar recorrido"><span class="rec-dot"></span><span id="rec-label">REC</span></button>
-      <button id="btn-poi" class="icon-btn" title="Guardar POI">📍POI</button>
-      <button id="btn-trips" class="icon-btn" title="Historial y POIs"><svg viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"></path></svg></button>
+      <button id="btn-trips" class="icon-btn" title="Recorridos y POIs"><svg viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"></path></svg></button>
+    `);
+  }
+
+  const resetBtn = document.getElementById('reset-odo-btn');
+  if (resetBtn && resetBtn.parentElement) {
+    const row = document.createElement('div');
+    row.className = 'tp-pill-row';
+    resetBtn.style.marginTop = '0';
+    resetBtn.parentElement.insertBefore(row, resetBtn);
+    row.appendChild(resetBtn);
+    row.insertAdjacentHTML('beforeend', `
+      <button id="btn-rec" class="tp-pill" title="Grabar recorrido"><span class="rec-dot"></span><span id="rec-label">REC</span></button>
+      <button id="btn-poi" class="tp-pill" title="Guardar POI">📍POI</button>
     `);
   }
 
@@ -65,7 +92,7 @@
     </div>
   `);
 
-  // 2. IndexedDB v2 (Almacenes 'trips' y 'pois')
+  // 3. IndexedDB v2 (Almacenes 'trips' y 'pois')
   const DB_NAME = 'RadarVialDB', DB_VER = 2;
   function openDB() {
     return new Promise((res, rej) => {
@@ -110,18 +137,60 @@
     return String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&#39;', '"': '&quot;' }[c]));
   }
 
-  // 3. Estado en RAM, Matemática Rápida y Capa de POIs en Mapa
-  let isRecording = false, sessionId = null, startTimeStr = '', startStreet = '', endStreet = '';
-  let ramPoints = [], ramPois = [], tripMeters = 0;
-  let liveLine = null, historyLine = null, histMarkers = null, prevHeadingUp = true;
-  const poiMarkersMap = new Map();
-  const poiLayerGroup = L.layerGroup().addTo(map);
+  // 4. Corrección de velocidades máximas (Av. General Paz 80 estrictos + filtro de calles urbanas)
+  const GRAL_PAZ_DENSE = [
+    [-34.7145, -58.4632], [-34.7010, -58.4795], [-34.6865, -58.4975],
+    [-34.6718, -58.5140], [-34.6572, -58.5292], [-34.6480, -58.5280],
+    [-34.6394, -58.5262], [-34.6270, -58.5290], [-34.6145, -58.5318],
+    [-34.5940, -58.5210], [-34.5732, -58.5085], [-34.5540, -58.4885],
+    [-34.5348, -58.4682]
+  ];
 
   function fastDistM(lat1, lon1, lat2, lon2) {
     const x = (lon2 - lon1) * 91600;
     const y = (lat2 - lat1) * 111320;
     return Math.sqrt(x * x + y * y);
   }
+
+  function segDistM(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    if (dx === 0 && dy === 0) return fastDistM(px, py, x1, y1);
+    let t = ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy);
+    t = Math.max(0, Math.min(1, t));
+    return fastDistM(px, py, x1 + t * dx, y1 + t * dy);
+  }
+
+  function isOnGralPaz(lat, lon) {
+    for (let i = 0; i < GRAL_PAZ_DENSE.length - 1; i++) {
+      if (segDistM(lat, lon, GRAL_PAZ_DENSE[i][0], GRAL_PAZ_DENSE[i][1], GRAL_PAZ_DENSE[i + 1][0], GRAL_PAZ_DENSE[i + 1][1]) < 85) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Envolver applySpeedLimit original para evitar saltos erróneos a 110/40 en General Paz o calles
+  if (typeof applySpeedLimit === 'function') {
+    const _origApplyLimit = applySpeedLimit;
+    window.applySpeedLimit = function (newLimit, official, streetTitle) {
+      const title = String(streetTitle || '');
+      if (isOnGralPaz(lastLat, lastLon) || /general\s*paz/i.test(title)) {
+        return _origApplyLimit(80, true, 'Av. General Paz');
+      }
+      // Evitar 110 km/h fantasma en calles urbanas de CABA o borde colectora
+      if (newLimit >= 110 && (typeof currentSpeed === 'number' && currentSpeed < 68) && !/acceso|panamericana|riccheri|autopista|au\s/i.test(title)) {
+        return _origApplyLimit(40, false, title || 'Calle Urbana');
+      }
+      return _origApplyLimit(newLimit, official, streetTitle);
+    };
+  }
+
+  // 5. Estado en RAM, Simplificación Douglas-Peucker y Capa de POIs en Mapa
+  let isRecording = false, sessionId = null, startTimeStr = '', startStreet = '', endStreet = '';
+  let ramPoints = [], ramPois = [], tripMeters = 0;
+  let liveLine = null, historyLine = null, histMarkers = null, prevHeadingUp = true;
+  const poiMarkersMap = new Map();
+  const poiLayerGroup = L.layerGroup().addTo(map);
 
   function simplifyDP(pts, tol = 3) {
     if (pts.length < 3) return pts;
@@ -155,7 +224,7 @@
 
   dbGetAll('pois').then(pois => pois.forEach(renderPoiMarker)).catch(() => {});
 
-  // 4. Control REC / STOP (RAM -> IndexedDB)
+  // 6. Control REC / STOP (RAM -> IndexedDB)
   const btnRec = document.getElementById('btn-rec');
   const recLabel = document.getElementById('rec-label');
 
@@ -203,26 +272,38 @@
     if (document.visibilityState === 'hidden' && isRecording) flushTripToDB(false);
   });
 
-  // 5. Captura GPS continua
+  // 7. Hook GPS (intercepta handlePosition global y watchPosition)
+  function onGpsTick(lat, lon, spdMs) {
+    if (!isRecording) return;
+    const spd = (spdMs !== null && !isNaN(spdMs) && spdMs >= 0) ? spdMs * 3.6 : 0;
+    const last = ramPoints[ramPoints.length - 1];
+    const step = fastDistM(last[0], last[1], lat, lon);
+    if (step > 10 && step < 300 && spd > 3) {
+      tripMeters += step;
+      endStreet = document.getElementById('street-name')?.textContent || endStreet;
+      ramPoints.push([Number(lat.toFixed(6)), Number(lon.toFixed(6)), Date.now()]);
+      if (liveLine) liveLine.addLatLng([lat, lon]);
+    }
+  }
+
+  if (typeof handlePosition === 'function') {
+    const _origHandlePos = handlePosition;
+    window.handlePosition = function (pos) {
+      _origHandlePos(pos);
+      onGpsTick(pos.coords.latitude, pos.coords.longitude, pos.coords.speed);
+    };
+  }
   const origWatch = navigator.geolocation.watchPosition.bind(navigator.geolocation);
   navigator.geolocation.watchPosition = function (success, error, opts) {
     return origWatch(pos => {
       success(pos);
-      if (!isRecording) return;
-      const lat = pos.coords.latitude, lon = pos.coords.longitude;
-      const spd = (pos.coords.speed || 0) * 3.6;
-      const last = ramPoints[ramPoints.length - 1];
-      const step = fastDistM(last[0], last[1], lat, lon);
-      if (step > 10 && step < 300 && spd > 3) {
-        tripMeters += step;
-        endStreet = document.getElementById('street-name')?.textContent || endStreet;
-        ramPoints.push([Number(lat.toFixed(6)), Number(lon.toFixed(6)), Date.now()]);
-        if (liveLine) liveLine.addLatLng([lat, lon]);
+      if (typeof handlePosition !== 'function') {
+        onGpsTick(pos.coords.latitude, pos.coords.longitude, pos.coords.speed);
       }
     }, error, opts);
   };
 
-  // 6. Botón Guardar POI ("AUTO" o etiqueta personalizada)
+  // 8. Botón Guardar POI ("AUTO" o etiqueta personalizada)
   const poiModal = document.getElementById('poi-modal');
   const poiInput = document.getElementById('poi-input');
   let pendingPoi = null;
@@ -249,7 +330,7 @@
     pendingPoi = null;
   };
 
-  // 7. Exportación simultánea KML + GPX a WhatsApp / Google Drive
+  // 9. Exportación simultánea KML + GPX a WhatsApp / Google Drive
   async function shareTripFiles(trip) {
     const kmlNs = 'http://www.opengis.net' + '/kml/2.2';
     const gpxNs = 'http://www.topografix.com' + '/GPX/1/1';
@@ -278,7 +359,7 @@
     });
   }
 
-  // 8. Bloqueo de Cámara para Vista Histórica (Recorridos y POIs)
+  // 10. Bloqueo de Cámara para Vista Histórica (Recorridos y POIs)
   function focusOnMap(latlngs, titleText, isSinglePoi = false) {
     modal.classList.remove('open');
     if (historyLine) { map.removeLayer(historyLine); historyLine = null; }
@@ -327,7 +408,7 @@
     map.setView([lastLat, lastLon], 16);
   };
 
-  // 9. Modal de Historial (Pestañas Recorridos y POIs)
+  // 11. Modal de Historial (Pestañas Recorridos y POIs)
   const modal = document.getElementById('trips-modal');
   const listEl = document.getElementById('tp-list');
   const tabTrips = document.getElementById('tab-trips');
@@ -394,4 +475,4 @@
   tabTrips.onclick = renderTripsTab;
   tabPois.onclick = renderPoisTab;
   document.getElementById('btn-close-modal').onclick = () => modal.classList.remove('open');
-})
+})();
