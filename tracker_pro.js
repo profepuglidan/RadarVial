@@ -1,8 +1,9 @@
-/* tracker_pro.js v4.1 - Radar Vial CABA/GBA
+/* tracker_pro.js v4.4 - Radar Vial CABA/GBA
  * Incluye:
+ * - Odómetro dimensionado para hasta 3 dígitos enteros + 1 decimal (ej. 400.7 km / 999.9 km) sin desbordarse en pantallas verticales
+ * - 4 botones inferiores estrictamente idénticos en tamaño (25% c/u): [📍 POI] [📁 Viajes] [● REC] [↻ 0.0]
  * - Zoom libre respetado (no resetea a zoom 16 cada segundo al hacer zoom manual; tocar Velocidad recentra en zoom 16)
  * - Cartel de velocidad máxima ampliado (152px, número 70px)
- * - Barra inferior reorganizada: [📍 POI] [📁] a la izquierda | [● REC] [↻ 0.0] a la derecha
  * - Motor universal de velocidades máximas (out geom, distancia perpendicular, rumbo vs calle, niveles/puentes/colectoras, caché por way.id, histéresis anti-rebote)
  * - Grabación híbrida RAM -> IndexedDB v2 + simplificación Douglas-Peucker
  * - Tilde por recorrido guardado para superponer libremente en el mapa sin bloquear GPS + botón Enfocar
@@ -17,7 +18,7 @@
   // Pegá aquí tu clave gratuita de TomTom Developer para activar tráfico en rojo y alerta a 2 km adelante:
   const TOMTOM_API_KEY = "";
 
-  // 1. Estilos CSS inyectados (cartel grande + fila inferior + alerta tránsito)
+  // 1. Estilos CSS inyectados (cartel grande + odómetro 3 dígitos + 4 botones inferiores idénticos 25% c/u + alerta tránsito)
   const style = document.createElement('style');
   style.textContent = `
     #limit-sign {
@@ -63,7 +64,7 @@
     }
     #bottom-card {
       flex-direction: column !important;
-      padding: 12px 12px 10px 12px !important;
+      padding: 12px 10px 10px 10px !important;
       gap: 10px !important;
     }
     .tp-dash-top {
@@ -72,70 +73,88 @@
       align-items: stretch;
     }
     .tp-dash-top .dash-col {
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0 6px;
+      padding: 0 4px;
     }
     .tp-dash-top .dash-col:first-child {
       border-right: 1px solid rgba(255,255,255,0.14);
     }
+    .tp-dash-top .val-row {
+      max-width: 100%;
+      white-space: nowrap;
+    }
+    #speed-val {
+      font-size: clamp(40px, 11.5vw, 54px) !important;
+      font-variant-numeric: tabular-nums;
+    }
+    #odo-val {
+      font-size: clamp(36px, 10.5vw, 48px) !important;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1.5px !important;
+    }
+    #odo-unit, #speed-unit {
+      font-size: clamp(13px, 3.6vw, 16px) !important;
+    }
     .tp-bottom-bar {
-      display: flex;
-      width: 100%;
-      justify-content: space-between;
-      align-items: center;
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      width: 100% !important;
       padding-top: 8px;
       border-top: 1px solid rgba(255,255,255,0.12);
-      gap: 8px;
+      gap: 6px !important;
     }
-    .tp-btn-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .tp-action-btn {
-      height: 36px;
-      padding: 0 13px;
-      border-radius: 18px;
+    .tp-action-btn, #reset-odo-btn {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 40px !important;
+      margin: 0 !important;
+      padding: 0 4px !important;
+      border-radius: 12px !important;
       border: 1px solid rgba(255,255,255,0.2);
       background: #1e293b;
       color: #f8fafc;
-      font-size: 13px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      font-size: clamp(11px, 3.1vw, 13px) !important;
+      font-weight: 800 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
       cursor: pointer;
       transition: transform 0.1s, background 0.2s;
     }
-    .tp-action-btn:active { transform: scale(0.94); }
+    .tp-action-btn:active, #reset-odo-btn:active { transform: scale(0.95); }
     #btn-poi {
       background: #0f766e;
       border-color: #5eead4;
       color: #ffffff;
     }
     #btn-trips {
-      padding: 0 12px;
       background: #1e293b;
       border-color: rgba(255,255,255,0.24);
     }
     #btn-trips svg {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       stroke: currentColor;
       stroke-width: 2.2;
       fill: none;
+      flex-shrink: 0;
     }
     #btn-rec .rec-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #ef4444;
       display: inline-block;
+      flex-shrink: 0;
     }
     #btn-rec.recording {
       background: #dc2626;
@@ -147,13 +166,6 @@
     @keyframes pulseRec {
       0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.75); }
       50% { box-shadow: 0 0 0 7px rgba(220,38,38,0); }
-    }
-    #reset-odo-btn {
-      margin-top: 0 !important;
-      height: 36px !important;
-      padding: 0 13px !important;
-      border-radius: 18px !important;
-      font-size: 13px !important;
     }
     #history-banner {
       position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 980;
@@ -252,7 +264,7 @@
     }, true);
   }
 
-  // 2. Reorganizar tarjeta inferior: [📍 POI] [📁] a la izquierda | [● REC] [↻ 0.0] a la derecha
+  // 2. Reorganizar tarjeta inferior: 4 botones iguales (25% c/u) [📍 POI] [📁 Viajes] [● REC] [↻ 0.0]
   const bottomCard = document.getElementById('bottom-card');
   const colSpeed = document.getElementById('col-speed');
   const colOdo = document.getElementById('col-odo');
@@ -266,25 +278,15 @@
 
     const botRow = document.createElement('div');
     botRow.className = 'tp-bottom-bar';
-
-    const leftGrp = document.createElement('div');
-    leftGrp.className = 'tp-btn-group';
-    leftGrp.innerHTML = `
+    botRow.innerHTML = `
       <button id="btn-poi" class="tp-action-btn" title="Guardar POI">📍 POI</button>
       <button id="btn-trips" class="tp-action-btn" title="Recorridos y POIs guardados">
         <svg viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"></path></svg>
+        <span>Viajes</span>
       </button>
-    `;
-
-    const rightGrp = document.createElement('div');
-    rightGrp.className = 'tp-btn-group';
-    rightGrp.innerHTML = `
       <button id="btn-rec" class="tp-action-btn" title="Iniciar o detener grabación"><span class="rec-dot"></span><span id="rec-label">REC</span></button>
     `;
-    rightGrp.appendChild(resetBtn);
-
-    botRow.appendChild(leftGrp);
-    botRow.appendChild(rightGrp);
+    botRow.appendChild(resetBtn);
 
     bottomCard.innerHTML = '';
     bottomCard.appendChild(topRow);
