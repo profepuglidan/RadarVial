@@ -420,7 +420,7 @@
       }
     }, error, opts);
   };
- /* Parte 4: POIs Independientes, CSV, Gmail/WhatsApp y Modal */
+ /* Parte 4: POIs Independientes, CSV limpio para My Maps, Gmail/WhatsApp y Modal */
   let poisVisible = localStorage.getItem('rv_pois_visible') !== 'false';
   const poiMarkersMap = new Map();
   const poiLayerGroup = L.layerGroup();
@@ -483,11 +483,11 @@
   document.getElementById('btn-export-csv').onclick = async () => {
     const pois = await dbGetAll('pois');
     if (!pois.length) { if (typeof speakText === 'function') speakText('No hay puntos guardados'); return; }
-    const escCsv = v => '"' + String(v).replace(/"/g, '""') + '"';
-    const rows = ['"Nombre","Fecha","Calle","Latitud","Longitud"'];
+    const escCsv = v => '"' + String(v).replace(/["<>{}|]/g, '').trim() + '"';
+    const rows = ['Nombre,Fecha,Calle,Latitud,Longitud'];
     pois.forEach(p => rows.push([escCsv(p.label), escCsv(p.date), escCsv(p.street), p.lat, p.lon].join(',')));
     const slug = new Date().toLocaleDateString('es-AR').replace(/\//g, '-');
-    await shareFilesUniversal([new File(['\uFEFF' + rows.join('\r\n')], 'pois_' + slug + '.csv', { type: 'text/plain' })], 'POIs Radar Vial');
+    await shareFilesUniversal([new File([rows.join('\n')], 'pois_' + slug + '.csv', { type: 'text/plain' })], 'POIs Radar Vial');
   };
 
   const modal = document.getElementById('trips-modal'), listEl = document.getElementById('tp-list'), toolbarEl = document.getElementById('tp-toolbar');
