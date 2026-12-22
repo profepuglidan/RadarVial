@@ -1,5 +1,6 @@
-/* tracker_pro.js v4.0 - Radar Vial CABA/GBA
+/* tracker_pro.js v4.1 - Radar Vial CABA/GBA
  * Incluye:
+ * - Zoom libre respetado (no resetea a zoom 16 cada segundo al hacer zoom manual; tocar Velocidad recentra en zoom 16)
  * - Cartel de velocidad máxima ampliado (152px, número 70px)
  * - Barra inferior reorganizada: [📍 POI] [📁] a la izquierda | [● REC] [↻ 0.0] a la derecha
  * - Motor universal de velocidades máximas (out geom, distancia perpendicular, rumbo vs calle, niveles/puentes/colectoras, caché por way.id, histéresis anti-rebote)
@@ -208,6 +209,48 @@
     }
   `;
   document.head.appendChild(style);
+
+  // 1B. Control de Zoom Libre (evita que el GPS vuelva a zoom 16 cada segundo)
+  let userZoomLevel = 16;
+  let forceDefaultZoomOnce = false;
+  const origSetViewBase = map.setView.bind(map);
+
+  map.setView = function (center, zoom, opts) {
+    if (window._viewingHistory && !(opts && opts._forceHistory)) {
+      return map;
+    }
+    if (opts && opts._forceHistory) {
+      return origSetViewBase(center, zoom, opts);
+    }
+    if (forceDefaultZoomOnce) {
+      forceDefaultZoomOnce = false;
+      userZoomLevel = 16;
+      return origSetViewBase(center, 16, opts);
+    }
+    const targetZoom = (typeof userZoomLevel === 'number') ? userZoomLevel : (zoom || map.getZoom());
+    return origSetViewBase(center, targetZoom, opts);
+  };
+
+  map.on('zoomend', () => {
+    if (!window._viewingHistory) {
+      userZoomLevel = map.getZoom();
+    }
+  });
+
+  map.on('zoomstart', () => {
+    if (!window._viewingHistory) {
+      userPanning = true;
+      clearTimeout(panTimer);
+      panTimer = setTimeout(() => { userPanning = false; }, 5000);
+    }
+  });
+
+  const colSpeedEl = document.getElementById('col-speed');
+  if (colSpeedEl) {
+    colSpeedEl.addEventListener('click', () => {
+      forceDefaultZoomOnce = true;
+    }, true);
+  }
 
   // 2. Reorganizar tarjeta inferior: [📍 POI] [📁] a la izquierda | [● REC] [↻ 0.0] a la derecha
   const bottomCard = document.getElementById('bottom-card');
@@ -785,11 +828,6 @@
     window._viewingHistory = true;
     clearTimeout(panTimer);
     userPanning = true;
-    if (!window._origSetView) window._origSetView = map.setView.bind(map);
-    map.setView = function (c, z, o) {
-      if (window._viewingHistory && !o?._forceHistory) return map;
-      return window._origSetView(c, z, o);
-    };
 
     prevHeadingUp = headingUp;
     headingUp = false;
@@ -800,21 +838,20 @@
 
     map.invalidateSize();
     if (isSinglePoint) {
-      window._origSetView(boundsOrLatLng, 17, { animate: false, _forceHistory: true });
+      origSetViewBase(boundsOrLatLng, 17, { animate: false });
     } else {
       const z = Math.min(16, map.getBoundsZoom(boundsOrLatLng, false, new L.Point(180, 180)));
-      window._origSetView(boundsOrLatLng.getCenter(), z, { animate: false, _forceHistory: true });
+      origSetViewBase(boundsOrLatLng.getCenter(), z, { animate: false });
     }
   }
 
   document.getElementById('btn-exit-history').onclick = () => {
     window._viewingHistory = false;
-    if (window._origSetView) map.setView = window._origSetView;
     document.getElementById('history-banner').style.display = 'none';
     document.getElementById('vehicle-arrow').style.display = 'block';
     headingUp = prevHeadingUp;
     userPanning = false;
-    map.setView([lastLat, lastLon], 16);
+    origSetViewBase([lastLat, lastLon], userZoomLevel || 16);
   };
 
   // 12. Modal de Historial con Tilde por Trayecto y Gestión de POIs
