@@ -1,4 +1,4 @@
-/* tracker_pro.js v3.0 - Radar Vial CABA/GBA
+/* tracker_pro.js v4.0 - Radar Vial CABA/GBA
  * Incluye:
  * - Cartel de velocidad máxima ampliado (152px, número 70px)
  * - Barra inferior reorganizada: [📍 POI] [📁] a la izquierda | [● REC] [↻ 0.0] a la derecha
@@ -6,13 +6,17 @@
  * - Grabación híbrida RAM -> IndexedDB v2 + simplificación Douglas-Peucker
  * - Tilde por recorrido guardado para superponer libremente en el mapa sin bloquear GPS + botón Enfocar
  * - Gestión completa de POIs (etiqueta predeterminada "AUTO" o libre, ver en mapa, ir en Google Maps, borrar individual)
- * - Exportación simultánea KML + GPX (con POIs incluidos) a WhatsApp / Google Drive
+ * - Exportación directa a WhatsApp / Google Drive (MIME text/xml + enlace Google Maps incluido)
+ * - Capa de tráfico en vivo (rojo en embotellamientos sin inversión nocturna) + alerta predictiva a 2 km (opcional con TOMTOM_API_KEY)
  */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
 
-  // 1. Estilos CSS inyectados (cartel grande + fila inferior en orden exacto)
+  // Pegá aquí tu clave gratuita de TomTom Developer para activar tráfico en rojo y alerta a 2 km adelante:
+  const TOMTOM_API_KEY = "";
+
+  // 1. Estilos CSS inyectados (cartel grande + fila inferior + alerta tránsito)
   const style = document.createElement('style');
   style.textContent = `
     #limit-sign {
@@ -29,6 +33,32 @@
     #radar-alert {
       left: 174px !important;
       top: 76px !important;
+    }
+    #traffic-alert {
+      position: fixed;
+      top: 158px;
+      left: 174px;
+      right: 14px;
+      z-index: 945;
+      background: rgba(153, 27, 27, 0.95);
+      border: 2px solid #fca5a5;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: none;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+    #traffic-alert-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fecaca;
+      text-transform: uppercase;
+    }
+    #traffic-alert-desc {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 2px;
     }
     #bottom-card {
       flex-direction: column !important;
@@ -218,8 +248,12 @@
     bottomCard.appendChild(botRow);
   }
 
-  // Modales y banner de vista enfocada
+  // Modales, banner de vista enfocada y banner de embotellamiento a 2 km
   document.body.insertAdjacentHTML('beforeend', `
+    <div id="traffic-alert">
+      <div id="traffic-alert-title">🚦 EMBOTELLAMIENTO A 2 KM</div>
+      <div id="traffic-alert-desc">Tránsito detenido adelante</div>
+    </div>
     <div id="history-banner"><span id="history-title">Viendo en mapa</span><button id="btn-exit-history">GPS en vivo</button></div>
     <div id="trips-modal" class="tp-modal">
       <div class="modal-box">
@@ -335,7 +369,7 @@
   const wayCache = new Map();
   let lastUniversalQuery = 0;
   let activeWayId = null;
-  let activeWayLevel = null; // 'bridge', 'tunnel', 'ground'
+  let activeWayLevel = null;
   let candidateWayId = null;
   let candidateCount = 0;
 
@@ -343,7 +377,6 @@
     const name = String(tags.name || '');
     const hw = String(tags.highway || '');
 
-    // Regla 4.1: Cartel explícito en OSM
     if (tags.maxspeed) {
       const digits = String(tags.maxspeed).replace(/\D/g, '');
       if (digits) {
@@ -352,23 +385,20 @@
       }
     }
 
-    // Regla 3.1: Colectoras y vías de servicio
     if (/colectora|lateral/i.test(name) || hw === 'service') {
       return { limit: 40, official: false };
     }
 
-    // Regla 4.2: Zonas especiales
     if (hw === 'living_street' || /30/.test(String(tags['zone:maxspeed'] || ''))) {
       return { limit: hw === 'living_street' ? 20 : 30, official: false };
     }
 
-    // Regla 4.3: Clasificación vial general (Art. 51 Ley Nacional de Tránsito)
     if (hw === 'motorway' || hw === 'motorway_link') {
       const urban = (tags.lit === 'yes' || tags.maxspeed === 'AR:urban');
       return { limit: urban ? 100 : 120, official: false };
     }
     if (hw === 'trunk' || hw === 'trunk_link') {
-      const urban = (tags.lit === 'yes' || tags.lanes >= 3);
+      const urban = (tags.lit === 'yes' || Number(tags.lanes) >= 3);
       return { limit: urban ? 80 : 110, official: false };
     }
     if (hw === 'primary' || hw === 'secondary' || hw === 'tertiary') {
@@ -383,7 +413,6 @@
     return 'ground';
   }
 
-  // Sobrescribir queryRoadData con el motor geométrico y direccional
   window.queryRoadData = async function (lat, lon) {
     const now = Date.now();
     if (now - lastUniversalQuery < 3500) return;
@@ -406,7 +435,6 @@
         const data = await res.json();
         const elements = data.elements || [];
 
-        // Actualizar radares
         let addedRadar = false;
         for (const el of elements) {
           if (el.type === 'node' && el.tags && el.tags.highway === 'speed_camera') {
@@ -423,7 +451,6 @@
         }
         if (typeof checkNearbyRadars === 'function') checkNearbyRadars(lat, lon);
 
-        // Evaluar vías candidatas por geometría, rumbo y nivel
         const ways = elements.filter(e => e.type === 'way' && e.tags && e.tags.highway && e.geometry);
         const isMoving = (typeof currentSpeed === 'number' && currentSpeed >= 12 && typeof heading === 'number');
         let scored = [];
@@ -434,7 +461,6 @@
           const { dist, ang } = distToGeom(lat, lon, w.geometry);
           if (dist > 32) continue;
 
-          // Regla 2: Filtro de alineación de rumbo en movimiento
           let diff = 0;
           if (isMoving) {
             const d1 = angleDiff(heading, ang);
@@ -443,7 +469,6 @@
             if (diff > 35) continue;
           }
 
-          // Regla 3.2: Continuidad de nivel (puente vs suelo vs túnel)
           const lvl = getWayLevel(w.tags);
           let levelPenalty = 0;
           if (activeWayLevel && lvl !== activeWayLevel && !hw.endsWith('_link')) {
@@ -457,7 +482,6 @@
           scored.sort((a, b) => a.score - b.score);
           const best = scored[0];
 
-          // Regla 6: Histéresis anti-rebote
           let acceptChange = false;
           if (best.way.id === activeWayId || best.dist < 12) {
             acceptChange = true;
@@ -495,7 +519,62 @@
     }
   };
 
-  // 6. Capas en Mapa: POIs y Trayectos Superpuestos por Tilde
+  // 6. Tráfico en vivo (Pane dedicado sin inversión nocturna) + Alerta embotellamiento a 2 km
+  let lastTrafficCheck = 0;
+  let lastTrafficSpoken = 0;
+  let aheadJamLine = null;
+
+  if (TOMTOM_API_KEY && TOMTOM_API_KEY.trim().length > 5) {
+    const trafficPane = map.createPane('trafficPane');
+    trafficPane.style.zIndex = 450;
+    trafficPane.style.pointerEvents = 'none';
+    const ttTileUrl = 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=' + encodeURIComponent(TOMTOM_API_KEY.trim());
+    L.tileLayer(ttTileUrl, { pane: 'trafficPane', maxZoom: 19, opacity: 0.85 }).addTo(map);
+  }
+
+  async function checkTrafficAhead2Km(lat, lon, brg, spdKmh) {
+    if (!TOMTOM_API_KEY || TOMTOM_API_KEY.trim().length <= 5) return;
+    const now = Date.now();
+    if (now - lastTrafficCheck < 30000) return;
+    if (typeof spdKmh !== 'number' || spdKmh < 20 || typeof brg !== 'number' || isNaN(brg)) return;
+    lastTrafficCheck = now;
+
+    const rad = brg * Math.PI / 180;
+    const aheadLat = lat + (2000 * Math.cos(rad)) / 111320;
+    const aheadLon = lon + (2000 * Math.sin(rad)) / (111320 * Math.cos(lat * Math.PI / 180));
+
+    const flowUrl = `https://api.tomtom.com/traffic/services/4/flowSegmentData/relative0/10/json?point=${aheadLat.toFixed(6)},${aheadLon.toFixed(6)}&key=${encodeURIComponent(TOMTOM_API_KEY.trim())}`;
+    try {
+      const res = await fetch(flowUrl);
+      if (!res.ok) return;
+      const data = await res.json();
+      const seg = data.flowSegmentData;
+      if (!seg) return;
+
+      const curSpd = Number(seg.currentSpeed);
+      const freeSpd = Number(seg.freeFlowSpeed);
+      const box = document.getElementById('traffic-alert');
+
+      if (freeSpd >= 50 && curSpd > 0 && (curSpd / freeSpd) < 0.35) {
+        box.style.display = 'block';
+        document.getElementById('traffic-alert-desc').textContent = `Velocidad a 2 km: ${curSpd} km/h`;
+        if (aheadJamLine) map.removeLayer(aheadJamLine);
+        if (seg.coordinates && Array.isArray(seg.coordinates.coordinate)) {
+          const jamPts = seg.coordinates.coordinate.map(c => [c.latitude, c.longitude]);
+          aheadJamLine = L.polyline(jamPts, { color: '#ef4444', weight: 9, opacity: 0.95 }).addTo(map);
+        }
+        if (now - lastTrafficSpoken > 180000) {
+          lastTrafficSpoken = now;
+          if (typeof speakText === 'function') speakText(`Atención, embotellamiento a dos kilómetros, circulación a ${curSpd} kilómetros por hora`);
+        }
+      } else {
+        box.style.display = 'none';
+        if (aheadJamLine) { map.removeLayer(aheadJamLine); aheadJamLine = null; }
+      }
+    } catch (e) {}
+  }
+
+  // 7. Capas en Mapa: POIs y Trayectos Superpuestos por Tilde
   const poiMarkersMap = new Map();
   const poiLayerGroup = L.layerGroup().addTo(map);
   const overlayTripsMap = new Map();
@@ -538,7 +617,7 @@
     trips.forEach((t, idx) => { if (t.visible) toggleTripOverlay(t, true, idx); });
   }).catch(() => {});
 
-  // 7. Grabación Híbrida (RAM -> IndexedDB)
+  // 8. Grabación Híbrida (RAM -> IndexedDB)
   let isRecording = false, sessionId = null, startTimeStr = '', startStreet = '', endStreet = '';
   let ramPoints = [], ramPois = [], tripMeters = 0, liveLine = null;
 
@@ -611,9 +690,12 @@
   navigator.geolocation.watchPosition = function (success, error, opts) {
     return origWatch(pos => {
       success(pos);
-      if (!isRecording) return;
       const lat = pos.coords.latitude, lon = pos.coords.longitude;
       const spd = (pos.coords.speed || 0) * 3.6;
+      const brg = (typeof heading === 'number') ? heading : pos.coords.heading;
+      checkTrafficAhead2Km(lat, lon, brg, spd);
+
+      if (!isRecording) return;
       const last = ramPoints[ramPoints.length - 1];
       const step = fastDistM(last[0], last[1], lat, lon);
       if (step > 10 && step < 300 && spd > 3) {
@@ -625,7 +707,7 @@
     }, error, opts);
   };
 
-  // 8. Guardar POI ("AUTO" o etiqueta personalizada)
+  // 9. Guardar POI ("AUTO" o etiqueta personalizada)
   const poiModal = document.getElementById('poi-modal');
   const poiInput = document.getElementById('poi-input');
   let pendingPoi = null;
@@ -652,7 +734,20 @@
     pendingPoi = null;
   };
 
-  // 9. Exportar KML + GPX juntos a WhatsApp / Google Drive
+  // 10. Exportar KML + GPX directo a WhatsApp / Google Drive (MIME text/xml + enlace Google Maps)
+  function buildGoogleMapsRouteUrl(points) {
+    if (!points || points.length < 2) return '';
+    const orig = `${points[0][0]},${points[0][1]}`;
+    const dest = `${points[points.length - 1][0]},${points[points.length - 1][1]}`;
+    const step = Math.max(1, Math.floor((points.length - 2) / 8));
+    let wps = [];
+    for (let i = step; i < points.length - 1 && wps.length < 8; i += step) {
+      wps.push(`${points[i][0]},${points[i][1]}`);
+    }
+    const base = 'https://www.google.com' + '/maps/dir/?api=1';
+    return `${base}&origin=${orig}&destination=${dest}${wps.length ? '&waypoints=' + encodeURIComponent(wps.join('|')) : ''}`;
+  }
+
   async function shareTripFiles(trip) {
     const nsKml = 'http://www.' + 'opengis.net/kml/2.2';
     const nsGpx = 'http://www.' + 'topografix.com/GPX/1/1';
@@ -664,12 +759,14 @@
     const gpx = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVialCABA" xmlns="${nsGpx}">${poisXmlGpx}<trk><name>${escHtml(trip.route)}</name><trkseg>${gpxPts}</trkseg></trk></gpx>`;
 
     const slug = trip.date.replace(/[\/:,\s]+/g, '_');
-    const fKml = new File([kml], `recorrido_${slug}.kml`, { type: 'application/vnd.google-earth.kml+xml' });
-    const fGpx = new File([gpx], `recorrido_${slug}.gpx`, { type: 'application/gpx+xml' });
+    const fKml = new File([kml], `recorrido_${slug}.kml`, { type: 'text/xml' });
+    const fGpx = new File([gpx], `recorrido_${slug}.gpx`, { type: 'text/xml' });
+    const gmapsLink = buildGoogleMapsRouteUrl(trip.points);
+    const shareMsg = `Recorrido ${trip.date}\n${trip.route} (${trip.km} km)\nVer en Google Maps: ${gmapsLink}`;
 
     if (navigator.canShare && navigator.canShare({ files: [fKml, fGpx] })) {
       try {
-        await navigator.share({ title: `Recorrido ${trip.date}`, text: `${trip.route} (${trip.km} km)`, files: [fKml, fGpx] });
+        await navigator.share({ title: `Recorrido ${trip.date}`, text: shareMsg, files: [fKml, fGpx] });
         return;
       } catch (e) { if (e.name === 'AbortError') return; }
     }
@@ -681,7 +778,7 @@
     });
   }
 
-  // 10. Enfoque temporal en mapa (para inspeccionar un recorrido o POI)
+  // 11. Enfoque temporal en mapa (para inspeccionar un recorrido o POI)
   let prevHeadingUp = true;
   function focusOnBounds(boundsOrLatLng, titleText, isSinglePoint = false) {
     modal.classList.remove('open');
@@ -720,7 +817,7 @@
     map.setView([lastLat, lastLon], 16);
   };
 
-  // 11. Modal de Historial con Tilde por Trayecto y Gestión de POIs
+  // 12. Modal de Historial con Tilde por Trayecto y Gestión de POIs
   const modal = document.getElementById('trips-modal');
   const listEl = document.getElementById('tp-list');
   const tabTrips = document.getElementById('tab-trips');
