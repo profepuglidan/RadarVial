@@ -1,25 +1,24 @@
-/* tracker_pro.js v7.4 - Parte 1: Botones Generales (Congestión, Radares, Trayectos, POIs), Sin Toggle Panel Inferior */
+/* tracker_pro.js v6.9 - Parte 1: Imagen Original Malvinas Sin Línea Lateral, Altímetro Sin Superposición */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
 
-  const TOMTOM_API_KEY = ""; // Opcional: solo para alerta hablada a 2 km
-  const MALVINAS_ICON = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABAAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDtaKKK+4PjAooooAKKKKACiiigAooooAKKKKAO4/4Vhr//AD96Z/38f/4ij/hWGv8A/P3pn/fx/wD4ivXqK+Z/tXEd19x9H/ZlDzPIf+FYa/8A8/emf9/H/wDiKr6h8PtT0+zmvL/VtGtbaGNpZZZrhkVEUZZiSmAAOSaqftcfE/Wvh/4e0qx8N3DWmrarM5FyYUkWKGPaXxuyN5LIOVI2l+hwa+MfFPinxH4pvPtfiLW7/VJBI8iC4mLLGXILbF+6gOBwoA4HHAraGPxEle6+4zlgMOtLP7z7bsPh5qt/YwX1jqmj3NrcRrLDNFO7JIjDIZSEwQRzmpv+FYa//wA/emf9/H/+IrxL9i34geJ7bxfD4BEMuo6FdLLNg7j/AGcQpYyAgHCM2FKnA3OCCCSG978X+I9T1bW7jStLvJ7WygmNt/o7+XJcSKQGJfhkCuCoCkZ2kksrADyM44nllNL2lXW7sklq32OzBZHTxcuWOlt23sZz/DXWkOH1DSVPXBmcf+yVyWsnw1pH21b/AOIHhCKay8wTwDUd0ysmdyeWFLFgQRtAznjGa+W/il4gl8S+Pta1T+07rUbN76cWEk7u222MrtGqh+UUBuFwMZ6CuZr2lja/V/gcLwNDt+J9l+Ak0Xx0ZU8M+LNDvJ4s7rdnlimwNuW8t4wxXLqN2MZOM5rr/wDhWGv/APP3pn/fx/8A4ivgq0uLizuobu0nlt7iF1kilicq8bqchlI5BBAIIr7o/ZJ8c+NPHnhLUtQ8VXdjeQ2lyLW3nSLy7iR8b3MgXCYAeMLtAPBz6mKmPxEVdNfcVDAUHo0y7/wrDX/+fvTP+/j/APxFH/CsNf8A+fvTP+/j/wDxFevUVj/auI7r7jT+zKHmFFeHf8J54r/6Cv8A5Lxf/E0f8J54r/6Cv/kvF/8AE1f9kV+6/H/Ij+1aPZ/h/mea/t72Gvf8JB4d1OU+ZoItpIIAsZ/c3Bbc+5tuPnUJtBY/6t8AYOfmKvtPxXq954w0K48O+J7uW60m72i4SJEjcYYMGUgD5lIDDPBIGQRkHxvRfgjpcPlSa94knumG7zrbTrfYjdduyeTkdicw9iB2atPqVanaNr+gljaM7yvb1Oo/YG0i2uPFfiXXHeUXNlZw20agjYVmdmYkYzkGFccjqevGPZfFWnT+GfEc+oTQyNpst2byO4OSil33ukjgYQ+YxC5wCGUAs27HFeAJT4B0E6H4SeaztHna4ledlnlmkYAZZioXgKAAqqMDnJyT0H/CeeK/+gr/AOS8X/xNePnXCs82pKMpcri0097NeVrP0OvBZ9SwcnZNp6PzPjzx/wCEbzwlq/2aS4ivrCYsbO/h/wBXOoxkcE7XXK7kJJGQclWVm5uvszxtfTeNtDfRPFRXULB23hfKjjkifBAkjcLlXGTg8g9CGUkHzHTvgx4Pt4Cmo6pruoylsiWAxWahcD5dhWXJzk7tw64xxk+vDA4mEIxnaUrataL8djkeOw8m3G6Xn/wDwGv0O/Zj8O23h34KeHY4TE8l/bDUJ5UhEbO03zgNgncVUqm49Qg6dB4npfgbwPpjwyWnhWxknhXas15JJcl+MFnjdjEzEZz+7ABOQFwMeiJ468VIgRdUwFGAPs8X/wATVTy2tNW0RKzGjF9We5UV4d/wnniv/oK/+S8X/wATR/wnniv/AKCv/kvF/wDE1l/ZFfuvx/yL/tWj2f4f5nNUUUV9GfPhRRRQAUUUUAFFFFABRRRQAUUUUAf/2Q==";
+  const TOMTOM_API_KEY = ""; // Opcional: clave gratuita TomTom
+  const MALVINAS_ICON = "data:image/jpeg;base64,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";
 
   const style = document.createElement('style');
   style.textContent = [
-    '#street-name, #street-bar, .street-header { display:none !important; visibility:hidden !important; height:0 !important; overflow:hidden !important; }',
-    '#toggle-bottom-btn, #btn-toggle-bottom, #hide-bottom-btn, [id*="toggle-card"], [id*="toggle-bottom"], [id*="panel-toggle"] { display:none !important; visibility:hidden !important; pointer-events:none !important; }',
-    '#bottom-card { display:flex !important; visibility:visible !important; opacity:1 !important; transform:none !important; flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:9px !important; }',
-    '#tp-alt-badge { position:fixed !important; top:12px !important; left:8px !important; right:auto !important; z-index:1100 !important; height:36px !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:12px !important; font-weight:900 !important; color:#38bdf8 !important; background:rgba(15,23,42,0.94) !important; border:2px solid rgba(56,189,248,0.6) !important; border-radius:18px !important; padding:0 9px !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; box-shadow:0 4px 12px rgba(0,0,0,0.7) !important; box-sizing:border-box !important; }',
-    '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:58px !important; left:12px !important; }',
+    '#street-name, #street-bar, .street-header, [id*="street"] { display:none !important; visibility:hidden !important; height:0 !important; overflow:hidden !important; }',
+    '#tp-alt-badge { position:fixed; top:12px; left:12px; z-index:1060; height:40px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; color:#38bdf8; background:rgba(15,23,42,0.92); border:2px solid rgba(56,189,248,0.55); border-radius:20px; padding:0 10px; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 4px 12px rgba(0,0,0,0.65); box-sizing:border-box; }',
+    '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:68px !important; left:12px !important; }',
     '#limit-number { font-size:70px !important; letter-spacing:-3px !important; }',
-    '#radar-alert { left:174px !important; top:58px !important; }',
-    '#tp-top-circles { position:fixed !important; top:12px !important; right:8px !important; left:auto !important; z-index:1090 !important; display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-end !important; gap:4px !important; }',
-    '.tp-circle-btn { width:35px !important; height:35px !important; min-width:35px !important; min-height:35px !important; border-radius:50% !important; border:2px solid rgba(255,255,255,0.28) !important; font-size:15px !important; display:flex !important; align-items:center !important; justify-content:center !important; cursor:pointer !important; box-shadow:0 4px 12px rgba(0,0,0,0.65) !important; padding:0 !important; margin:0 !important; flex-shrink:0 !important; box-sizing:border-box !important; }',
+    '#radar-alert { left:174px !important; top:68px !important; }',
+    '#tp-top-circles { position:fixed; top:12px; right:12px; z-index:1060; display:flex; flex-direction:row; align-items:center; gap:6px; }',
+    '.tp-circle-btn { width:40px; height:40px; border-radius:50%; border:2px solid rgba(255,255,255,0.28); font-size:17px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.65); padding:0; flex-shrink:0; box-sizing:border-box; }',
     '.tp-circle-btn:active { transform:scale(0.92); }',
     '.tp-toggle-on { background:#0284c7 !important; border-color:#bae6fd !important; color:#fff !important; }',
     '.tp-toggle-off { background:#1e293b !important; border-color:rgba(255,255,255,0.15) !important; color:#64748b !important; opacity:0.8; }',
+    '#bottom-card { flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:9px !important; }',
     '#tp-metrics-row { display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:6px !important; }',
     '#col-speed, #col-odo { display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; flex:1 1 0 !important; min-width:0 !important; visibility:visible !important; opacity:1 !important; border:none !important; box-shadow:none !important; }',
     '#col-speed::before, #col-speed::after, #col-odo::before, #col-odo::after { display:none !important; content:none !important; }',
@@ -57,15 +56,13 @@
     '.chk-wrap input { width:18px; height:18px; accent-color:#38bdf8; }',
     '#poi-input, #trip-lbl-input { width:100%; padding:12px; border-radius:10px; border:1px solid #38bdf8; background:#1e293b; color:#fff; font-size:16px; font-weight:700; margin:12px 0; user-select:text; }',
     '.poi-pin { width:22px; height:22px; background:#0d9488; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.6); }',
-    '#jam-banner { position:fixed; top:58px; left:50%; transform:translateX(-50%); z-index:990; background:#b91c1c; border:2px solid #facc15; color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; font-weight:800; display:none; box-shadow:0 6px 20px rgba(0,0,0,.6); }',
+    '#jam-banner { position:fixed; top:68px; left:50%; transform:translateX(-50%); z-index:990; background:#b91c1c; border:2px solid #facc15; color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; font-weight:800; display:none; box-shadow:0 6px 20px rgba(0,0,0,.6); }',
     '#tp-btn-recenter { position:fixed; bottom:162px; right:14px; z-index:1050; background:#0284c7; border:2px solid #bae6fd; color:#fff; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:800; display:none; align-items:center; gap:6px; box-shadow:0 6px 18px rgba(0,0,0,.65); cursor:pointer; }'
   ].join('\n');
   document.head.appendChild(style);
 
   let congestionEnabled = localStorage.getItem('rv_congestion_on') !== 'false';
   let radarsEnabled = localStorage.getItem('rv_radars_on') !== 'false';
-  let allTripsEnabled = localStorage.getItem('rv_all_trips_on') !== 'false';
-  let poisVisible = localStorage.getItem('rv_pois_visible') !== 'false';
   window._tpCurrentStreet = '';
   window._tpCurrentAlt = null;
 
@@ -112,8 +109,6 @@
     '<div id="tp-top-circles">' +
       '<button id="tp-btn-cong" class="tp-circle-btn" title="Congestión">🚦</button>' +
       '<button id="tp-btn-rad" class="tp-circle-btn" title="Radares">📡</button>' +
-      '<button id="tp-btn-all-trips" class="tp-circle-btn" title="Trayectos en mapa">🛣️</button>' +
-      '<button id="tp-btn-all-pois" class="tp-circle-btn" title="POIs en mapa">📍</button>' +
     '</div>' +
     '<button id="tp-btn-recenter">🎯 Mi ubicación</button>' +
     '<div id="jam-banner">⚠️ Embotellamiento a 2 km</div>' +
@@ -137,35 +132,60 @@
     '</div></div>'
   );
 
-  // Eliminar botón de colapsar panel inferior y agrupar los demás botones redondos arriba a la derecha
+  // Alinear botones redondos arriba a la derecha y ubicar el altímetro sin superponerse con los botones superiores
   setTimeout(() => {
     const topCircles = document.getElementById('tp-top-circles');
+    const altBadge = document.getElementById('tp-alt-badge');
     const existingRoundBtns = Array.from(document.querySelectorAll('button')).filter(b => {
       if (b.closest('#tp-top-circles') || b.closest('#bottom-card') || b.closest('.tp-modal')) return false;
       const r = b.getBoundingClientRect();
-      return r.top >= 0 && r.top <= 56 && r.width >= 26 && r.width <= 60 && Math.abs(r.width - r.height) <= 10;
+      return r.top >= 0 && r.top <= 45 && r.width >= 32 && r.width <= 58 && Math.abs(r.width - r.height) <= 8;
     });
+    if (existingRoundBtns.length > 0 && topCircles) {
+      existingRoundBtns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      const firstRect = existingRoundBtns[0].getBoundingClientRect();
+      const targetTop = Math.round(firstRect.top) + 'px';
+      const targetH = Math.round(firstRect.height) + 'px';
+      const targetW = Math.round(firstRect.width) + 'px';
 
-    existingRoundBtns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-    existingRoundBtns.forEach(btn => {
-      const txt = (btn.textContent || '') + ' ' + (btn.title || '') + ' ' + (btn.id || '') + ' ' + (btn.className || '');
-      const isBottomToggle = /panel|bottom|card|ocultar|mostrar|▼|▲|⬇|⬆|eye|👁/i.test(txt) ||
-        btn.getAttribute('onclick')?.includes('bottom') || btn.getAttribute('onclick')?.includes('card');
-      const parent = btn.parentElement;
-      if (isBottomToggle) {
-        btn.style.display = 'none';
-        btn.remove();
-      } else if (topCircles) {
-        btn.classList.add('tp-circle-btn');
-        btn.style.position = 'static';
-        topCircles.appendChild(btn);
+      const parentBar = existingRoundBtns[0].parentElement;
+      if (parentBar && getComputedStyle(parentBar).display.includes('flex')) {
+        Array.from(topCircles.children).forEach(btn => {
+          btn.style.width = targetW;
+          btn.style.height = targetH;
+          parentBar.insertBefore(btn, existingRoundBtns[0]);
+        });
+        topCircles.remove();
+      } else {
+        topCircles.style.top = targetTop;
+        topCircles.style.right = Math.round(window.innerWidth - firstRect.left + 6) + 'px';
+        Array.from(topCircles.children).forEach(btn => {
+          btn.style.width = targetW;
+          btn.style.height = targetH;
+        });
       }
-      if (parent && parent !== document.body && parent.children.length === 0) {
-        parent.style.display = 'none';
+
+      if (altBadge) {
+        const leftMostBtn = document.getElementById('tp-btn-cong') || existingRoundBtns[0];
+        const leftLimit = leftMostBtn.getBoundingClientRect().left;
+        if (leftLimit > 110) {
+          altBadge.style.top = targetTop;
+          altBadge.style.left = '10px';
+          altBadge.style.height = targetH;
+          altBadge.style.borderRadius = Math.round(firstRect.height / 2) + 'px';
+          altBadge.style.maxWidth = Math.max(85, Math.round(leftLimit - 16)) + 'px';
+        } else {
+          altBadge.style.top = (Math.round(firstRect.bottom) + 8) + 'px';
+          altBadge.style.left = '12px';
+          const ls = document.getElementById('limit-sign');
+          const ra = document.getElementById('radar-alert');
+          if (ls) ls.style.top = (Math.round(firstRect.bottom) + 56) + 'px';
+          if (ra) ra.style.top = (Math.round(firstRect.bottom) + 56) + 'px';
+        }
       }
-    });
-  }, 180);
-  /* Parte 2: Reinicio Odómetro, IndexedDB v3 y Caché Offline AMBA vs Viajes (Excluyendo Tráfico Vivo) */
+    }
+  }, 150);
+  /* Parte 2: Controles de Reset, Congestión, Radares, IndexedDB v3 y Caché Offline AMBA */
   let resetTimer = null;
   const tpReset = document.getElementById('tp-btn-reset');
   if (tpReset) {
@@ -188,18 +208,6 @@
     };
   }
 
-  const AMBA_BOUNDS = { minLat: -35.05, maxLat: -34.25, minLon: -59.05, maxLon: -57.85 };
-  function isCoordInAmba(lat, lon) {
-    return lat >= AMBA_BOUNDS.minLat && lat <= AMBA_BOUNDS.maxLat &&
-           lon >= AMBA_BOUNDS.minLon && lon <= AMBA_BOUNDS.maxLon;
-  }
-  function tileToLatLon(x, y, z) {
-    const n = Math.pow(2, z);
-    const lon = x / n * 360 - 180;
-    const latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n)));
-    return { lat: latRad * 180 / Math.PI, lon };
-  }
-
   let dbPromise = null;
   function getDB() {
     if (!dbPromise) {
@@ -220,7 +228,6 @@
     }
     return dbPromise;
   }
-
   async function dbPut(store, item) {
     const db = await getDB();
     return new Promise((res, rej) => {
@@ -256,101 +263,63 @@
       tx.oncomplete = () => res();
     });
   }
-
-  async function getTileStats() {
-    const db = await getDB();
-    return new Promise(res => {
-      const tx = db.transaction('tiles', 'readonly');
-      const req = tx.objectStore('tiles').getAll();
-      req.onsuccess = () => {
-        let ambaCount = 0, ambaBytes = 0, roamCount = 0, roamBytes = 0;
-        (req.result || []).forEach(t => {
-          const sz = t.size || (t.blob ? t.blob.size : 0);
-          if (t.zone === 'amba') { ambaCount++; ambaBytes += sz; }
-          else { roamCount++; roamBytes += sz; }
-        });
-        res({ ambaCount, ambaBytes, roamCount, roamBytes });
-      };
-      req.onerror = () => res({ ambaCount: 0, ambaBytes: 0, roamCount: 0, roamBytes: 0 });
-    });
+  function escHtml(s) {
+    return String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&#39;', '"': '&quot;' }[c]));
   }
 
-  async function clearRoamingTiles() {
-    const db = await getDB();
-    return new Promise(res => {
+  function isCoordInAmba(lat, lon) {
+    return lat >= -35.05 && lat <= -34.30 && lon >= -59.05 && lon <= -57.85;
+  }
+
+  async function pruneRoamingTiles() {
+    try {
+      const db = await getDB();
       const tx = db.transaction('tiles', 'readwrite');
       const idx = tx.objectStore('tiles').index('by_zone');
-      const req = idx.openCursor(IDBKeyRange.only('roaming'));
-      let deleted = 0;
-      req.onsuccess = e => {
-        const cursor = e.target.result;
-        if (cursor) { cursor.delete(); deleted++; cursor.continue(); }
+      const req = idx.getAll('roaming');
+      req.onsuccess = () => {
+        const items = req.result || [];
+        let totalBytes = items.reduce((acc, it) => acc + (it.size || 15000), 0);
+        if (totalBytes <= 60 * 1024 * 1024) return;
+        items.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        for (const it of items) {
+          if (totalBytes <= 45 * 1024 * 1024) break;
+          tx.objectStore('tiles').delete(it.key);
+          totalBytes -= (it.size || 15000);
+        }
       };
-      tx.oncomplete = () => res(deleted);
-      tx.onerror = () => res(deleted);
-    });
+    } catch (e) {}
   }
 
-  let lastPruneCheck = 0;
-  async function pruneRoamingIfNeeded() {
-    const now = Date.now();
-    if (now - lastPruneCheck < 45000) return;
-    lastPruneCheck = now;
-    const stats = await getTileStats();
-    if (stats.roamBytes <= 60 * 1024 * 1024) return;
-    const db = await getDB();
-    const tx = db.transaction('tiles', 'readwrite');
-    const idx = tx.objectStore('tiles').index('by_zone');
-    const req = idx.getAll(IDBKeyRange.only('roaming'));
-    req.onsuccess = () => {
-      const items = (req.result || []).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      let freed = 0;
-      const targetFree = stats.roamBytes - (45 * 1024 * 1024);
-      const store = tx.objectStore('tiles');
-      for (const it of items) {
-        if (freed >= targetFree) break;
-        store.delete(it.key);
-        freed += (it.size || 12000);
-      }
-    };
-  }
-
-  window._tpBaseTileTemplate = null;
-  function installOfflineTileInterceptor() {
-    if (typeof L === 'undefined' || !L.TileLayer || L.TileLayer.prototype._tpOfflinePatched) return;
+  if (typeof L !== 'undefined' && L.TileLayer && !L.TileLayer.prototype._tpOfflinePatched) {
     L.TileLayer.prototype._tpOfflinePatched = true;
     const origCreateTile = L.TileLayer.prototype.createTile;
     L.TileLayer.prototype.createTile = function (coords, done) {
       const url = this.getTileUrl(coords);
-      const lowUrl = url.toLowerCase();
-      if (lowUrl.includes('traffic') || lowUrl.includes('flow') || lowUrl.includes('congestion')) {
-        return origCreateTile.call(this, coords, done);
-      }
-      if (!window._tpBaseTileTemplate && this._url) window._tpBaseTileTemplate = this._url;
+      if (url.includes('tomtom.com')) return origCreateTile.call(this, coords, done);
       const tile = document.createElement('img');
       tile.alt = '';
       tile.setAttribute('role', 'presentation');
-      if (this.options.crossOrigin || this.options.crossOrigin === '') tile.crossOrigin = this.options.crossOrigin;
-      const key = `${coords.z}_${coords.x}_${coords.y}`;
-      const center = tileToLatLon(coords.x + 0.5, coords.y + 0.5, coords.z);
-      const zone = isCoordInAmba(center.lat, center.lon) ? 'amba' : 'roaming';
-
-      dbGet('tiles', key).then(cached => {
-        if (cached && cached.blob) {
-          const objUrl = URL.createObjectURL(cached.blob);
+      if (this.options.crossOrigin || this.options.crossOrigin === '') tile.crossOrigin = this.options.crossOrigin === true ? '' : this.options.crossOrigin;
+      const tileKey = `${coords.z}/${coords.x}/${coords.y}`;
+      dbGet('tiles', tileKey).then(rec => {
+        if (rec && rec.blob) {
+          const objUrl = URL.createObjectURL(rec.blob);
           tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
           tile.onerror = () => { URL.revokeObjectURL(objUrl); tile.src = url; };
           tile.src = objUrl;
         } else {
-          fetch(url, { mode: 'cors' }).then(r => {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.blob();
-          }).then(blob => {
-            dbPut('tiles', { key, zone, blob, size: blob.size, ts: Date.now() }).catch(() => {});
-            if (zone === 'roaming') pruneRoamingIfNeeded();
+          fetch(url, { mode: 'cors' }).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
+            const n = Math.pow(2, coords.z);
+            const lon = (coords.x / n) * 360 - 180;
+            const latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * coords.y / n)));
+            const lat = latRad * 180 / Math.PI;
+            const zone = isCoordInAmba(lat, lon) ? 'amba' : 'roaming';
+            dbPut('tiles', { key: tileKey, blob, zone, size: blob.size, ts: Date.now() }).then(() => {
+              if (zone === 'roaming' && Math.random() < 0.05) pruneRoamingTiles();
+            });
             const objUrl = URL.createObjectURL(blob);
             tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
-            tile.onerror = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
             tile.src = objUrl;
           }).catch(() => {
             tile.onload = () => done(null, tile);
@@ -362,28 +331,19 @@
       return tile;
     };
   }
-  installOfflineTileInterceptor();
-
-  function escHtml(s) {
-    return String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&#39;', '"': '&quot;' }[c]));
-  }
-  /* Parte 3: Controles Generales (Congestión, Radares, Trayectos, POIs), Foco Libre y Motor Híbrido */
+  /* Parte 3: Foco Libre, Desactivación Real de Congestión/Radares y Motor Híbrido */
   let userCustomZoom = null;
   let trafficLayer = null;
   let hiddenRadarLayers = [];
   const btnRecenter = document.getElementById('tp-btn-recenter');
   const btnCong = document.getElementById('tp-btn-cong');
   const btnRad = document.getElementById('tp-btn-rad');
-  const btnAllTrips = document.getElementById('tp-btn-all-trips');
-  const btnAllPois = document.getElementById('tp-btn-all-pois');
 
   function isRadarLeafletLayer(layer) {
-    if (!layer || layer._tpTripLayer || typeof L === 'undefined') return false;
-    if (layer instanceof L.Polyline || layer instanceof L.LayerGroup) return false;
+    if (!layer) return false;
     const html = String(layer.options?.icon?.options?.html || '').toLowerCase();
     const cls = String(layer.options?.icon?.options?.className || '').toLowerCase();
     const pop = String(layer._popup?.getContent?.() || '').toLowerCase();
-    if (cls.includes('poi-pin') || pop.startsWith('📍')) return false;
     const col = String(layer.options?.color || layer.options?.fillColor || '').toLowerCase();
     return html.includes('radar') || html.includes('cam') || html.includes('📷') || html.includes('📡') ||
       cls.includes('radar') || pop.includes('radar') || pop.includes('cámara') || pop.includes('fotocontrol') ||
@@ -391,7 +351,7 @@
   }
 
   function isTrafficLeafletLayer(layer) {
-    if (!layer || layer === trafficLayer || layer._tpTripLayer) return false;
+    if (!layer || layer === trafficLayer) return false;
     const u = String(layer._url || '').toLowerCase();
     return u.includes('traffic') || u.includes('flow') || u.includes('congestion');
   }
@@ -410,23 +370,21 @@
           if (isTrafficLeafletLayer(l)) map.removeLayer(l);
         });
       }
-      document.querySelectorAll('.leaflet-traffic-pane').forEach(el => { el.style.display = 'none'; });
+      document.querySelectorAll('.leaflet-traffic-pane, [class*="traffic"]').forEach(el => {
+        if (!el.closest('#tp-top-circles') && !el.closest('.tp-modal')) el.style.display = 'none';
+      });
     } else {
-      document.querySelectorAll('.leaflet-traffic-pane').forEach(el => { el.style.display = ''; });
-      if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
+      document.querySelectorAll('.leaflet-traffic-pane, [class*="traffic"]').forEach(el => {
+        if (!el.closest('#tp-top-circles') && !el.closest('.tp-modal')) el.style.display = '';
+      });
+      if (TOMTOM_API_KEY && typeof map !== 'undefined' && map && typeof L !== 'undefined') {
         if (!map.getPane('trafficPane')) {
           map.createPane('trafficPane');
           map.getPane('trafficPane').style.zIndex = 450;
-          map.getPane('trafficPane').style.pointerEvents = 'none';
         }
         if (!trafficLayer) {
-          if (TOMTOM_API_KEY) {
-            const ttTileBase = 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=';
-            trafficLayer = L.tileLayer(ttTileBase + TOMTOM_API_KEY, { pane: 'trafficPane', opacity: 0.85, maxZoom: 19 });
-          } else {
-            const gTrafficBase = 'https://{s}.google.com/vt?lyrs=h@159000000,traffic|seconds_into_week:-1&style=3&x={x}&y={y}&z={z}';
-            trafficLayer = L.tileLayer(gTrafficBase, { subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], pane: 'trafficPane', opacity: 0.88, maxZoom: 20 });
-          }
+          const ttTileBase = 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=';
+          trafficLayer = L.tileLayer(ttTileBase + TOMTOM_API_KEY, { pane: 'trafficPane', opacity: 0.85, maxZoom: 19 });
         }
         if (!map.hasLayer(trafficLayer)) trafficLayer.addTo(map);
       }
@@ -465,17 +423,6 @@
     });
   }
 
-  function syncTopMasterButtons() {
-    if (btnAllTrips) {
-      btnAllTrips.classList.toggle('tp-toggle-on', allTripsEnabled);
-      btnAllTrips.classList.toggle('tp-toggle-off', !allTripsEnabled);
-    }
-    if (btnAllPois) {
-      btnAllPois.classList.toggle('tp-toggle-on', poisVisible);
-      btnAllPois.classList.toggle('tp-toggle-off', !poisVisible);
-    }
-  }
-
   function installRuntimeInterceptors() {
     if (typeof window.speakText === 'function' && !window._tpSpeakPatched) {
       window._tpSpeakPatched = true;
@@ -508,13 +455,16 @@
     installRuntimeInterceptors();
     if (!radarsEnabled) syncRadarState();
     if (!congestionEnabled) syncTrafficState();
-  }, 3000);
+  }, 1500);
 
   if (btnCong) {
     btnCong.onclick = () => {
       congestionEnabled = !congestionEnabled;
       localStorage.setItem('rv_congestion_on', String(congestionEnabled));
       syncTrafficState();
+      if (congestionEnabled && !TOMTOM_API_KEY && typeof speakText === 'function') {
+        speakText('Congestión activada. Falta clave TomTom');
+      }
     };
   }
   if (btnRad) {
@@ -524,25 +474,8 @@
       syncRadarState();
     };
   }
-  if (btnAllTrips) {
-    btnAllTrips.onclick = () => {
-      allTripsEnabled = !allTripsEnabled;
-      localStorage.setItem('rv_all_trips_on', String(allTripsEnabled));
-      syncTopMasterButtons();
-      if (typeof window._tpRefreshAllTrips === 'function') window._tpRefreshAllTrips();
-    };
-  }
-  if (btnAllPois) {
-    btnAllPois.onclick = () => {
-      poisVisible = !poisVisible;
-      localStorage.setItem('rv_pois_visible', String(poisVisible));
-      syncTopMasterButtons();
-      if (typeof window._tpRefreshAllPois === 'function') window._tpRefreshAllPois();
-    };
-  }
   syncTrafficState();
   syncRadarState();
-  syncTopMasterButtons();
 
   function setFreeExploration(locked) {
     window._tpFocusLock = locked;
@@ -769,7 +702,7 @@
     await fetchWaysAround(lat, lon);
     if (spatialCache.ways.length > 0) matchWayFromList(spatialCache.ways, lat, lon);
   };
-  /* Parte 5: Alerta Tráfico 2km, Anti-Suspensión J4+, Altitud Filtrada y Douglas-Peucker Iterativo */
+  /* Parte 5: Tráfico 2km, Anti-Suspensión J4+, Altitud Suavizada y Grabación con Reanudación */
   let lastJamCheck = 0, lastJamAlert = 0;
   async function checkTrafficAhead(lat, lon, hdg, spd) {
     if (!congestionEnabled || !TOMTOM_API_KEY || spd < 20 || hdg === null) return;
@@ -856,20 +789,34 @@
     if (audioCtx && audioCtx.state === 'running') { try { audioCtx.suspend(); } catch (e) {} }
   }
 
-  let altHistory = [];
-  function updateAltitudeUI(rawAlt, altAcc, lat, lon) {
-    if (typeof rawAlt !== 'number' || isNaN(rawAlt)) return window._tpCurrentAlt;
-    if (typeof altAcc === 'number' && altAcc > 80) return window._tpCurrentAlt;
-    // Compensación aproximada de geoide WGS84 -> MSL en AMBA (~16m)
-    const geoidOffset = (typeof isCoordInAmba === 'function' && isCoordInAmba(lat, lon)) ? 16 : 0;
-    const mslAlt = rawAlt - geoidOffset;
-    altHistory.push(mslAlt);
-    if (altHistory.length > 5) altHistory.shift();
-    const avg = Math.round(altHistory.reduce((a, b) => a + b, 0) / altHistory.length);
-    window._tpCurrentAlt = avg;
-    const altEl = document.getElementById('tp-alt-badge');
-    if (altEl) altEl.textContent = '⛰️ ' + avg + ' m';
-    return avg;
+  let isRecording = false, sessionId = null, startTimeStr = '', startStreet = '', endStreet = '';
+  let ramPoints = [], tripMeters = 0, liveLine = null, lastCheckpointMs = 0, ptsSinceSave = 0;
+  let altBuffer = [];
+  const activeTripLayers = new Map();
+  const visibleTripIds = new Set(JSON.parse(localStorage.getItem('rv_vis_trips') || '[]'));
+  const routeColors = ['#facc15', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#22d3ee'];
+  const EMERGENCY_KEY = 'rv_emergency_trip';
+
+  function updateAltitudeUI(rawAlt) {
+    if (typeof rawAlt === 'number' && !isNaN(rawAlt)) {
+      altBuffer.push(rawAlt);
+      if (altBuffer.length > 5) altBuffer.shift();
+      const avg = Math.round(altBuffer.reduce((a, b) => a + b, 0) / altBuffer.length);
+      window._tpCurrentAlt = avg;
+      const el = document.getElementById('tp-alt-badge');
+      if (el) el.textContent = '⛰️ ' + avg + ' m';
+    }
+  }
+
+  function calcMinMaxAlt(pts) {
+    let minA = Infinity, maxA = -Infinity;
+    for (const p of pts) {
+      if (typeof p[3] === 'number' && !isNaN(p[3])) {
+        if (p[3] < minA) minA = p[3];
+        if (p[3] > maxA) maxA = p[3];
+      }
+    }
+    return minA <= maxA ? { min: Math.round(minA), max: Math.round(maxA) } : null;
   }
 
   function simplifyDPIterative(pts, tol = 3) {
@@ -898,65 +845,31 @@
     for (let i = 0; i < n; i++) if (keep[i]) out.push(pts[i]);
     return out;
   }
-  /* Parte 6: Grabación 3D, Habilitación General de Trayectos, Etiqueta y Reanudación */
-  let isRecording = false, sessionId = null, startTimeStr = '', startStreet = '', endStreet = '';
-  let ramPoints = [], tripMeters = 0, liveLine = null, lastCheckpointMs = 0, ptsSinceSave = 0;
-  const activeTripLayers = new Map();
-  const visibleTripIds = new Set(JSON.parse(localStorage.getItem('rv_vis_trips') || '[]'));
-  const routeColors = ['#facc15', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#22d3ee'];
-  const EMERGENCY_KEY = 'rv_emergency_trip';
-
-  function calcAltRange(pts) {
-    let minA = Infinity, maxA = -Infinity;
-    (pts || []).forEach(p => {
-      if (typeof p[3] === 'number' && !isNaN(p[3])) {
-        if (p[3] < minA) minA = p[3];
-        if (p[3] > maxA) maxA = p[3];
-      }
-    });
-    return minA <= maxA ? { min: minA, max: maxA } : null;
-  }
-
+  /* Parte 6: Persistencia de Trayectos, Etiqueta al Guardar y WatchPosition 3D */
   function toggleTripOnMap(trip, show) {
-    if (show) visibleTripIds.add(trip.id);
-    else visibleTripIds.delete(trip.id);
-    localStorage.setItem('rv_vis_trips', JSON.stringify([...visibleTripIds]));
-
     if (typeof map === 'undefined' || !map || typeof L === 'undefined') return;
     if (activeTripLayers.has(trip.id)) {
       map.removeLayer(activeTripLayers.get(trip.id));
       activeTripLayers.delete(trip.id);
     }
-    if (show && allTripsEnabled) {
+    if (show) {
+      visibleTripIds.add(trip.id);
       const latlngs = trip.points.map(p => [Number(p[0]), Number(p[1])]);
       if (latlngs.length >= 2) {
         const col = routeColors[trip.id % routeColors.length];
-        const titleTxt = trip.label ? ('[' + trip.label + '] ' + trip.date) : trip.date;
-        const altInfo = trip.altRange ? (' • ⛰️ ' + trip.altRange.min + '–' + trip.altRange.max + 'm') : '';
+        const titleTag = trip.label ? '[' + escHtml(trip.label) + '] ' : '';
         const grp = L.layerGroup([
-          L.polyline(latlngs, { color: col, weight: 6, opacity: 0.92 }).bindPopup(escHtml(titleTxt) + ' - ' + escHtml(trip.route) + ' (' + escHtml(trip.km) + ' km' + altInfo + ')'),
+          L.polyline(latlngs, { color: col, weight: 6, opacity: 0.92 }).bindPopup(titleTag + escHtml(trip.date) + ' - ' + escHtml(trip.route) + ' (' + escHtml(trip.km) + ' km)'),
           L.circleMarker(latlngs[0], { radius: 6, color: '#fff', fillColor: '#22c55e', fillOpacity: 1 }),
           L.circleMarker(latlngs[latlngs.length - 1], { radius: 6, color: '#fff', fillColor: '#ef4444', fillOpacity: 1 })
-        ]);
-        grp._tpTripLayer = true;
-        grp.addTo(map);
+        ]).addTo(map);
         activeTripLayers.set(trip.id, grp);
       }
-    }
-  }
-
-  window._tpRefreshAllTrips = async function () {
-    if (typeof map === 'undefined' || !map) return;
-    if (!allTripsEnabled) {
-      activeTripLayers.forEach(grp => { if (map.hasLayer(grp)) map.removeLayer(grp); });
-      activeTripLayers.clear();
     } else {
-      const trips = await dbGetAll('trips');
-      trips.forEach(t => {
-        if (t.completed !== false && visibleTripIds.has(t.id)) toggleTripOnMap(t, true);
-      });
+      visibleTripIds.delete(trip.id);
     }
-  };
+    localStorage.setItem('rv_vis_trips', JSON.stringify([...visibleTripIds]));
+  }
 
   function saveEmergencyLocal() {
     if (!sessionId || !ramPoints.length) return;
@@ -973,16 +886,15 @@
   const recLbl = document.getElementById('tp-rec-lbl');
 
   async function flushTrip(completed, customLabel) {
-    if (!sessionId || ramPoints.length < 2) return;
+    if (!sessionId || ramPoints.length < 2) return null;
     const cleanPts = completed ? simplifyDPIterative(ramPoints, 3) : ramPoints.slice();
-    const altRange = calcAltRange(cleanPts);
     const tripObj = {
       id: sessionId,
       date: startTimeStr,
       label: (customLabel || '').trim(),
       route: (startStreet || 'Origen') + ' -> ' + (endStreet || 'Destino'),
       km: (tripMeters / 1000).toFixed(2),
-      altRange,
+      altRange: calcMinMaxAlt(cleanPts),
       points: cleanPts,
       completed,
       updatedAt: Date.now()
@@ -990,47 +902,18 @@
     await dbPut('trips', tripObj);
     if (completed) {
       localStorage.removeItem(EMERGENCY_KEY);
-      if (!allTripsEnabled) {
-        allTripsEnabled = true;
-        localStorage.setItem('rv_all_trips_on', 'true');
-        if (typeof syncTopMasterButtons === 'function') syncTopMasterButtons();
-      }
       toggleTripOnMap(tripObj, true);
     }
+    return tripObj;
   }
 
-  function askTripLabel(metaText, defaultVal) {
-    return new Promise(resolve => {
-      const m = document.getElementById('trip-lbl-modal');
-      const inp = document.getElementById('trip-lbl-input');
-      const meta = document.getElementById('trip-lbl-meta');
-      const btnOk = document.getElementById('btn-confirm-trip-lbl');
-      const btnX = document.getElementById('btn-close-trip-lbl');
-      if (!m || !inp || !btnOk) { resolve(defaultVal || ''); return; }
-      meta.textContent = metaText;
-      inp.value = defaultVal || '';
-      m.classList.add('open');
-      setTimeout(() => { inp.focus(); inp.select(); }, 80);
-      const finish = val => {
-        m.classList.remove('open');
-        btnOk.onclick = null;
-        if (btnX) btnX.onclick = null;
-        resolve(val);
-      };
-      btnOk.onclick = () => finish(inp.value.trim());
-      if (btnX) btnX.onclick = () => finish(defaultVal || '');
-    });
-  }
-
-  let initialTripsDrawn = false;
-  async function initAndRecoverTrips() {
-    const trips = await dbGetAll('trips');
+  dbGetAll('trips').then(async trips => {
     let emerg = null;
     try { emerg = JSON.parse(localStorage.getItem(EMERGENCY_KEY) || 'null'); } catch (e) {}
     const openTrip = trips.find(t => t.completed === false);
     const active = openTrip || emerg;
 
-    if (active && !isRecording) {
+    if (active) {
       const pts = openTrip ? openTrip.points.slice() : [];
       if (emerg && emerg.id === active.id && Array.isArray(emerg.tail)) {
         const lastTs = pts.length ? (pts[pts.length - 1][2] || 0) : 0;
@@ -1051,20 +934,18 @@
         btnRec.classList.add('recording');
         recLbl.textContent = 'STOP';
         if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
-          liveLine = L.polyline(ramPoints.map(p => [p[0], p[1]]), { color: '#38bdf8', weight: 5 });
-          liveLine._tpTripLayer = true;
-          liveLine.addTo(map);
+          liveLine = L.polyline(ramPoints.map(p => [p[0], p[1]]), { color: '#38bdf8', weight: 5 }).addTo(map);
         }
         startBackgroundKeepAlive();
         if (typeof speakText === 'function') speakText('Recorrido reanudado');
       } else if (pts.length >= 2) {
-        const clean = simplifyDPIterative(pts, 3);
+        const closedPts = simplifyDPIterative(pts, 3);
         const closed = {
           id: active.id, date: active.date, label: 'Recuperado',
-          route: active.route || 'Ruta',
+          route: (active.route || 'Ruta') + ' (Recuperado)',
           km: ((emerg && emerg.id === active.id ? emerg.tripMeters / 1000 : parseFloat(active.km || '0'))).toFixed(2),
-          altRange: calcAltRange(clean),
-          points: clean, completed: true
+          altRange: calcMinMaxAlt(closedPts),
+          points: closedPts, completed: true
         };
         await dbPut('trips', closed);
         localStorage.removeItem(EMERGENCY_KEY);
@@ -1074,15 +955,29 @@
         localStorage.removeItem(EMERGENCY_KEY);
       }
     }
-    if (typeof map !== 'undefined' && map && !initialTripsDrawn) {
-      initialTripsDrawn = true;
-      if (allTripsEnabled) {
-        trips.forEach(t => { if (t.completed !== false && visibleTripIds.has(t.id)) toggleTripOnMap(t, true); });
-      }
-    }
+    trips.forEach(t => { if (t.completed !== false && visibleTripIds.has(t.id)) toggleTripOnMap(t, true); });
+  }).catch(() => {});
+
+  const tripLblModal = document.getElementById('trip-lbl-modal');
+  const tripLblInput = document.getElementById('trip-lbl-input');
+  let onTripLabelConfirm = null;
+
+  function askTripLabel(metaText, initialVal, cb) {
+    onTripLabelConfirm = cb;
+    document.getElementById('trip-lbl-meta').textContent = metaText;
+    tripLblInput.value = initialVal || '';
+    tripLblModal.classList.add('open');
+    setTimeout(() => { tripLblInput.focus(); tripLblInput.select(); }, 80);
   }
-  initAndRecoverTrips().catch(() => {});
-  setTimeout(() => { if (!initialTripsDrawn) initAndRecoverTrips().catch(() => {}); }, 1200);
+  document.getElementById('btn-confirm-trip-lbl').onclick = () => {
+    const val = (tripLblInput.value || '').trim();
+    tripLblModal.classList.remove('open');
+    if (onTripLabelConfirm) { const fn = onTripLabelConfirm; onTripLabelConfirm = null; fn(val); }
+  };
+  document.getElementById('btn-close-trip-lbl').onclick = () => {
+    tripLblModal.classList.remove('open');
+    if (onTripLabelConfirm) { const fn = onTripLabelConfirm; onTripLabelConfirm = null; fn(''); }
+  };
 
   if (btnRec) {
     btnRec.onclick = async () => {
@@ -1095,17 +990,13 @@
         startTimeStr = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
         startStreet = window._tpCurrentStreet || 'Inicio';
         endStreet = startStreet;
-        const initPt = [Number(lastLat.toFixed(6)), Number(lastLon.toFixed(6)), Date.now()];
-        if (typeof window._tpCurrentAlt === 'number') initPt.push(window._tpCurrentAlt);
-        ramPoints = [initPt];
+        ramPoints = [[Number(lastLat.toFixed(6)), Number(lastLon.toFixed(6)), Date.now(), window._tpCurrentAlt]];
         tripMeters = 0; ptsSinceSave = 0; lastCheckpointMs = Date.now();
         saveEmergencyLocal();
         btnRec.classList.add('recording'); recLbl.textContent = 'STOP';
         if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
           if (liveLine) map.removeLayer(liveLine);
-          liveLine = L.polyline([[lastLat, lastLon]], { color: '#38bdf8', weight: 5 });
-          liveLine._tpTripLayer = true;
-          liveLine.addTo(map);
+          liveLine = L.polyline([[lastLat, lastLon]], { color: '#38bdf8', weight: 5 }).addTo(map);
         }
         startBackgroundKeepAlive();
         if (typeof speakText === 'function') speakText('Grabación iniciada');
@@ -1113,11 +1004,12 @@
         isRecording = false; btnRec.classList.remove('recording'); recLbl.textContent = 'REC';
         stopBackgroundKeepAlive();
         if (liveLine && typeof map !== 'undefined' && map) { map.removeLayer(liveLine); liveLine = null; }
-        const kmStr = (tripMeters / 1000).toFixed(2);
-        const lbl = await askTripLabel((startStreet || 'Origen') + ' -> ' + (endStreet || 'Destino') + ' (' + kmStr + ' km)', '');
-        await flushTrip(true, lbl);
-        sessionId = null; ramPoints = [];
-        if (typeof speakText === 'function') speakText('Recorrido guardado');
+        const kmTxt = (tripMeters / 1000).toFixed(2) + ' km';
+        askTripLabel('Recorrido: ' + kmTxt + ' • Escribí una etiqueta para el archivo:', '', async lbl => {
+          await flushTrip(true, lbl);
+          sessionId = null; ramPoints = [];
+          if (typeof speakText === 'function') speakText('Recorrido guardado');
+        });
       }
     };
   }
@@ -1125,7 +1017,7 @@
   const emergencySave = () => {
     if (!isRecording) return;
     saveEmergencyLocal();
-    flushTrip(false, '').catch(() => {});
+    flushTrip(false).catch(() => {});
   };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') emergencySave();
@@ -1143,7 +1035,7 @@
         const acc = pos.coords.accuracy || 0;
         const spd = (pos.coords.speed || 0) * 3.6;
         const hdg = typeof lastValidHeading !== 'undefined' ? lastValidHeading : pos.coords.heading;
-        const alt = updateAltitudeUI(pos.coords.altitude, pos.coords.altitudeAccuracy, lat, lon);
+        updateAltitudeUI(pos.coords.altitude);
         checkTrafficAhead(lat, lon, hdg, spd);
         if (!isRecording || !ramPoints.length || acc > 65) return;
         const last = ramPoints[ramPoints.length - 1];
@@ -1151,22 +1043,21 @@
         if (step > 8 && step < 450 && (spd > 2 || step > 18)) {
           tripMeters += step;
           endStreet = window._tpCurrentStreet || endStreet;
-          const pt = [Number(lat.toFixed(6)), Number(lon.toFixed(6)), Date.now()];
-          if (typeof alt === 'number') pt.push(alt);
-          ramPoints.push(pt);
+          ramPoints.push([Number(lat.toFixed(6)), Number(lon.toFixed(6)), Date.now(), window._tpCurrentAlt]);
           if (liveLine) liveLine.addLatLng([lat, lon]);
           saveEmergencyLocal();
           ptsSinceSave++;
           const now = Date.now();
           if (ptsSinceSave >= 8 || (now - lastCheckpointMs) >= 12000) {
             ptsSinceSave = 0; lastCheckpointMs = now;
-            flushTrip(false, '').catch(() => {});
+            flushTrip(false).catch(() => {});
           }
         }
       }, error, opts);
     };
   }
-  /* Parte 7: POIs 3D, Habilitación General POIs, Exportación AAAA-MM-DD_HH-MM_Etiqueta y Mapas AMBA */
+  /* Parte 7: POIs 3D, Exportación AAAA-MM-DD_HH-MM_Etiqueta y Gestor Offline AMBA */
+  let poisVisible = localStorage.getItem('rv_pois_visible') !== 'false';
   const poiMarkersMap = new Map();
   const poiLayerGroup = typeof L !== 'undefined' ? L.layerGroup() : null;
   if (poiLayerGroup && poisVisible && typeof map !== 'undefined' && map) poiLayerGroup.addTo(map);
@@ -1177,24 +1068,13 @@
     const pinEl = document.createElement('div');
     pinEl.className = 'poi-pin';
     const icon = L.divIcon({ className: '', html: pinEl, iconSize: new L.Point(22, 22), iconAnchor: new L.Point(11, 22) });
-    const altTxt = typeof poi.alt === 'number' ? (' • ⛰️ ' + poi.alt + ' m') : '';
+    const altTxt = typeof poi.alt === 'number' ? ' • ⛰️ ' + poi.alt + ' m' : '';
     const m = L.marker([poi.lat, poi.lon], { icon })
       .bindPopup('📍 ' + escHtml(poi.label) + ' (' + escHtml(poi.date) + altTxt + ') - ' + escHtml(poi.street))
       .addTo(poiLayerGroup);
     poiMarkersMap.set(poi.id, m);
   }
   dbGetAll('pois').then(pois => pois.forEach(renderPoiMarker)).catch(() => {});
-
-  const chkShowPois = document.getElementById('chk-show-pois');
-  window._tpRefreshAllPois = function () {
-    if (chkShowPois) chkShowPois.checked = poisVisible;
-    if (!poiLayerGroup || typeof map === 'undefined' || !map) return;
-    if (poisVisible) {
-      if (!map.hasLayer(poiLayerGroup)) poiLayerGroup.addTo(map);
-    } else {
-      if (map.hasLayer(poiLayerGroup)) map.removeLayer(poiLayerGroup);
-    }
-  };
 
   const poiModal = document.getElementById('poi-modal');
   const poiInput = document.getElementById('poi-input');
@@ -1207,9 +1087,9 @@
     }
     const nowStr = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
     const st = window._tpCurrentStreet || 'Ubicación GPS';
-    const alt = typeof window._tpCurrentAlt === 'number' ? window._tpCurrentAlt : null;
-    pendingPoi = { id: Date.now(), lat: Number(lastLat.toFixed(6)), lon: Number(lastLon.toFixed(6)), alt, date: nowStr, street: st };
-    document.getElementById('poi-meta').textContent = nowStr + (alt !== null ? (' • ⛰️ ' + alt + ' m') : '') + ' • ' + st;
+    const altVal = typeof window._tpCurrentAlt === 'number' ? window._tpCurrentAlt : null;
+    pendingPoi = { id: Date.now(), lat: Number(lastLat.toFixed(6)), lon: Number(lastLon.toFixed(6)), alt: altVal, date: nowStr, street: st };
+    document.getElementById('poi-meta').textContent = nowStr + ' • ' + st + (altVal !== null ? ' • ⛰️ ' + altVal + ' m' : '');
     poiInput.value = 'AUTO'; poiModal.classList.add('open');
     setTimeout(() => { poiInput.focus(); poiInput.select(); }, 80);
   };
@@ -1218,10 +1098,8 @@
     if (!pendingPoi) return;
     pendingPoi.label = (poiInput.value || 'AUTO').trim() || 'AUTO';
     await dbPut('pois', pendingPoi);
-    if (!poisVisible) {
-      poisVisible = true; localStorage.setItem('rv_pois_visible', 'true');
-      if (typeof syncTopMasterButtons === 'function') syncTopMasterButtons();
-      window._tpRefreshAllPois();
+    if (!poisVisible && poiLayerGroup && typeof map !== 'undefined' && map) {
+      poisVisible = true; localStorage.setItem('rv_pois_visible', 'true'); poiLayerGroup.addTo(map);
     }
     renderPoiMarker(pendingPoi); poiModal.classList.remove('open');
     if (typeof speakText === 'function') speakText('Punto ' + pendingPoi.label + ' guardado');
@@ -1243,36 +1121,34 @@
     });
   }
 
-  function buildTripFileBaseName(trip, labelStr) {
+  function formatTripFilenamePrefix(trip, customLabel) {
     const d = new Date(trip.id || Date.now());
     const pad = n => String(n).padStart(2, '0');
-    const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}`;
-    const cleanLbl = String(labelStr || '').trim()
-      .replace(/[\/:*?"<>|]+/g, '')
-      .replace(/\s+/g, '_');
-    return cleanLbl ? `${stamp}_${cleanLbl}` : stamp;
+    const base = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}`;
+    const cleanLbl = (customLabel || '').trim()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    return cleanLbl ? `${base}_${cleanLbl}` : base;
   }
 
-  async function shareTripFiles(trip) {
-    const lbl = await askTripLabel('Nombre para el archivo (' + trip.date + ')', trip.label || '');
-    if (lbl !== (trip.label || '')) {
-      trip.label = lbl;
-      await dbPut('trips', trip);
-    }
-    const baseName = buildTripFileBaseName(trip, lbl);
-    const kmlTitle = lbl ? (lbl + ' - ' + trip.route) : trip.route;
-    const kmlCoords = trip.points.map(p => p[1] + ',' + p[0] + ',' + (typeof p[3] === 'number' ? p[3] : 0)).join('
-');
-    const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(kmlTitle) + '</name><Placemark><name>' + escHtml(baseName) + ' (' + trip.km + ' km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
-    const gpxPts = trip.points.map(p => {
-      const eleTag = typeof p[3] === 'number' ? ('<ele>' + p[3] + '</ele>') : '';
-      return '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + eleTag + '<time>' + new Date(p[2] || trip.id).toISOString() + '</time></trkpt>';
-    }).join('');
-    const gpx = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + escHtml(kmlTitle) + '</name><trkseg>' + gpxPts + '</trkseg></trk></gpx>';
-    await shareFilesUniversal([
-      new File([kml], baseName + '.kml', { type: 'application/vnd.google-earth.kml+xml' }),
-      new File([gpx], baseName + '.gpx', { type: 'application/gpx+xml' })
-    ], baseName);
+  async function exportTripWithPrompt(trip) {
+    askTripLabel('Nombre/etiqueta para el archivo (opcional):', trip.label || '', async lbl => {
+      if (lbl !== (trip.label || '')) {
+        trip.label = lbl;
+        await dbPut('trips', trip);
+      }
+      const prefix = formatTripFilenamePrefix(trip, lbl);
+      const docTitle = (lbl ? lbl + ' - ' : '') + trip.route;
+      const kmlCoords = trip.points.map(p => p[1] + ',' + p[0] + ',' + (typeof p[3] === 'number' ? p[3] : 0)).join('\n');
+      const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(docTitle) + '</name><Placemark><name>' + escHtml(prefix) + ' (' + trip.km + ' km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
+      const gpxPts = trip.points.map(p => '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (typeof p[3] === 'number' ? '<ele>' + p[3] + '</ele>' : '') + '<time>' + new Date(p[2] || trip.id).toISOString() + '</time></trkpt>').join('');
+      const gpx = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + escHtml(docTitle) + '</name><trkseg>' + gpxPts + '</trkseg></trk></gpx>';
+      await shareFilesUniversal([
+        new File([kml], prefix + '.kml', { type: 'application/vnd.google-earth.kml+xml' }),
+        new File([gpx], prefix + '.gpx', { type: 'application/gpx+xml' })
+      ], prefix);
+      if (modal.classList.contains('open')) renderTripsTab();
+    });
   }
 
   document.getElementById('btn-export-csv').onclick = async () => {
@@ -1281,21 +1157,20 @@
     const escCsv = v => '"' + String(v).replace(/["<>{}|]/g, '').trim() + '"';
     const rows = ['Nombre,Fecha,Calle,Latitud,Longitud,Altitud_m'];
     pois.forEach(p => rows.push([escCsv(p.label), escCsv(p.date), escCsv(p.street), p.lat, p.lon, typeof p.alt === 'number' ? p.alt : ''].join(',')));
-    const slug = new Date().toLocaleDateString('es-AR').replace(/\//g, '-');
-    await shareFilesUniversal([new File([rows.join('
-')], 'pois_' + slug + '.csv', { type: 'text/csv;charset=utf-8' })], 'POIs Radar Vial');
+    const d = new Date(); const pad = n => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}`;
+    await shareFilesUniversal([new File([rows.join('\n')], stamp + '_pois.csv', { type: 'text/csv;charset=utf-8' })], 'POIs Radar Vial');
   };
 
   const modal = document.getElementById('trips-modal'), listEl = document.getElementById('tp-list'), toolbarEl = document.getElementById('tp-toolbar');
   const tabTrips = document.getElementById('tab-trips'), tabPois = document.getElementById('tab-pois'), tabMaps = document.getElementById('tab-maps');
-  if (chkShowPois) {
-    chkShowPois.checked = poisVisible;
-    chkShowPois.onchange = () => {
-      poisVisible = chkShowPois.checked; localStorage.setItem('rv_pois_visible', String(poisVisible));
-      if (typeof syncTopMasterButtons === 'function') syncTopMasterButtons();
-      window._tpRefreshAllPois();
-    };
-  }
+  const chkShowPois = document.getElementById('chk-show-pois');
+  chkShowPois.checked = poisVisible;
+  chkShowPois.onchange = () => {
+    poisVisible = chkShowPois.checked; localStorage.setItem('rv_pois_visible', String(poisVisible));
+    if (!poiLayerGroup || typeof map === 'undefined' || !map) return;
+    if (poisVisible) poiLayerGroup.addTo(map); else map.removeLayer(poiLayerGroup);
+  };
 
   function centerAndHold(latlngs) {
     modal.classList.remove('open');
@@ -1315,9 +1190,10 @@
     return b;
   }
 
-  function setActiveTab(activeTab) {
-    [tabTrips, tabPois, tabMaps].forEach(t => { if (t) t.classList.toggle('active', t === activeTab); });
-    toolbarEl.style.display = (activeTab === tabPois) ? 'flex' : 'none';
+  function setActiveTab(tab) {
+    [tabTrips, tabPois, tabMaps].forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    toolbarEl.style.display = tab === tabPois ? 'flex' : 'none';
   }
 
   async function renderTripsTab() {
@@ -1330,34 +1206,21 @@
       const top = document.createElement('div'); top.className = 'trip-top';
       const lbl = document.createElement('label'); lbl.className = 'chk-wrap';
       const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = visibleTripIds.has(t.id);
-      chk.onchange = () => {
-        if (chk.checked && !allTripsEnabled) {
-          allTripsEnabled = true;
-          localStorage.setItem('rv_all_trips_on', 'true');
-          if (typeof syncTopMasterButtons === 'function') syncTopMasterButtons();
-        }
-        toggleTripOnMap(t, chk.checked);
-      };
+      chk.onchange = () => toggleTripOnMap(t, chk.checked);
       const spDate = document.createElement('span'); spDate.className = 'trip-date';
-      spDate.textContent = t.label ? (t.date + ' • ' + t.label) : t.date;
+      spDate.textContent = (t.label ? '🏷️ ' + t.label + ' • ' : '') + t.date;
       lbl.append(chk, spDate);
-      const spKm = document.createElement('span'); spKm.className = 'trip-km';
-      const altTxt = t.altRange ? (' | ⛰️ ' + t.altRange.min + '–' + t.altRange.max + 'm') : '';
-      spKm.textContent = t.km + ' km' + altTxt;
+      const altStr = t.altRange ? ` • ⛰️ ${t.altRange.min}-${t.altRange.max}m` : '';
+      const spKm = document.createElement('span'); spKm.className = 'trip-km'; spKm.textContent = t.km + ' km' + altStr;
       top.append(lbl, spKm);
       const rt = document.createElement('div'); rt.className = 'trip-route'; rt.textContent = t.route;
       const btns = document.createElement('div'); btns.className = 'trip-btns';
       const bFocus = makeBtn('🎯 Enfocar', '#2563eb', () => {
-        if (!allTripsEnabled) {
-          allTripsEnabled = true;
-          localStorage.setItem('rv_all_trips_on', 'true');
-          if (typeof syncTopMasterButtons === 'function') syncTopMasterButtons();
-        }
         if (!chk.checked) { chk.checked = true; toggleTripOnMap(t, true); }
         const pts = t.points.map(p => [Number(p[0]), Number(p[1])]);
         if (pts.length >= 2) centerAndHold(pts);
       });
-      const bShare = makeBtn('📤 Enviar', '#16a34a', async () => { await shareTripFiles(t); renderTripsTab(); });
+      const bShare = makeBtn('📤 Enviar', '#16a34a', () => exportTripWithPrompt(t));
       const bDel = makeBtn('🗑', '#dc2626', async () => { toggleTripOnMap(t, false); await dbDel('trips', t.id); card.remove(); });
       bDel.style.flex = '0 0 40px';
       btns.append(bFocus, bShare, bDel); card.append(top, rt, btns); listEl.appendChild(card);
@@ -1365,24 +1228,21 @@
   }
 
   async function renderPoisTab() {
-    setActiveTab(tabPois);
-    if (chkShowPois) chkShowPois.checked = poisVisible;
+    setActiveTab(tabPois); chkShowPois.checked = poisVisible;
     const pois = await dbGetAll('pois');
     listEl.textContent = pois.length ? '' : 'No hay POIs guardados.';
     pois.forEach(p => {
       const card = document.createElement('div'); card.className = 'trip-card';
       const top = document.createElement('div'); top.className = 'trip-top';
       const spLbl = document.createElement('span'); spLbl.className = 'trip-date'; spLbl.textContent = '📍 ' + p.label;
-      const spDate = document.createElement('span'); spDate.className = 'trip-km';
-      spDate.textContent = p.date + (typeof p.alt === 'number' ? (' • ⛰️ ' + p.alt + 'm') : '');
+      const altTxt = typeof p.alt === 'number' ? ' • ⛰️ ' + p.alt + 'm' : '';
+      const spDate = document.createElement('span'); spDate.className = 'trip-km'; spDate.textContent = p.date + altTxt;
       top.append(spLbl, spDate);
       const rt = document.createElement('div'); rt.className = 'trip-route'; rt.textContent = p.street;
       const btns = document.createElement('div'); btns.className = 'trip-btns';
       const bFocus = makeBtn('🎯 Ver mapa', '#2563eb', () => {
-        if (!poisVisible) {
-          poisVisible = true; localStorage.setItem('rv_pois_visible', 'true');
-          if (typeof syncTopMasterButtons === 'function') syncTopMasterButtons();
-          window._tpRefreshAllPois();
+        if (!poisVisible && poiLayerGroup && typeof map !== 'undefined' && map) {
+          poisVisible = true; chkShowPois.checked = true; localStorage.setItem('rv_pois_visible', 'true'); poiLayerGroup.addTo(map);
         }
         centerAndHold([[p.lat, p.lon]]);
         if (poiMarkersMap.has(p.id)) poiMarkersMap.get(p.id).openPopup();
@@ -1401,80 +1261,85 @@
   }
 
   let ambaDownloading = false;
-  function buildAmbaTileList() {
-    const list = [];
-    const addRange = (b, zMin, zMax) => {
-      for (let z = zMin; z <= zMax; z++) {
-        const n = Math.pow(2, z);
-        const x1 = Math.floor((b.minLon + 180) / 360 * n);
-        const x2 = Math.floor((b.maxLon + 180) / 360 * n);
-        const yLat = lat => Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * n);
-        const y1 = yLat(b.maxLat), y2 = yLat(b.minLat);
-        for (let x = x1; x <= x2; x++) for (let y = y1; y <= y2; y++) list.push({ z, x, y });
+  async function downloadAmbaTiles(statusEl) {
+    if (ambaDownloading) return;
+    ambaDownloading = true;
+    let baseUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    if (typeof map !== 'undefined' && map) {
+      map.eachLayer(l => { if (l._url && !l._url.includes('tomtom.com')) baseUrl = l._url; });
+    }
+    const lon2x = (lon, z) => Math.floor((lon + 180) / 360 * Math.pow(2, z));
+    const lat2y = (lat, z) => Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, z));
+    const queue = [];
+    for (let z = 11; z <= 14; z++) {
+      for (let x = lon2x(-58.95, z); x <= lon2x(-57.90, z); x++) {
+        for (let y = lat2y(-34.35, z); y <= lat2y(-34.98, z); y++) queue.push({ z, x, y });
       }
-    };
-    addRange(AMBA_BOUNDS, 11, 13);
-    addRange({ minLat: -34.82, maxLat: -34.42, minLon: -58.78, maxLon: -58.30 }, 14, 15);
-    return list;
+    }
+    for (let z = 15; z <= 16; z++) {
+      for (let x = lon2x(-58.72, z); x <= lon2x(-58.25, z); x++) {
+        for (let y = lat2y(-34.48, z); y <= lat2y(-34.80, z); y++) queue.push({ z, x, y });
+      }
+    }
+    let done = 0, saved = 0;
+    const subs = ['a', 'b', 'c'];
+    for (const t of queue) {
+      if (!ambaDownloading) break;
+      const key = `${t.z}/${t.x}/${t.y}`;
+      const ex = await dbGet('tiles', key);
+      if (!ex) {
+        const u = baseUrl.replace('{s}', subs[(t.x + t.y) % 3]).replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y);
+        try {
+          const r = await fetch(u, { mode: 'cors' });
+          if (r.ok) {
+            const blob = await r.blob();
+            await dbPut('tiles', { key, blob, zone: 'amba', size: blob.size, ts: Date.now() });
+            saved++;
+          }
+        } catch (e) {}
+        await new Promise(r => setTimeout(r, 45));
+      }
+      done++;
+      if (done % 15 === 0 || done === queue.length) {
+        statusEl.textContent = `Descargando AMBA: ${Math.round((done / queue.length) * 100)}% (${saved} nuevos)`;
+      }
+    }
+    ambaDownloading = false;
+    statusEl.textContent = `AMBA listo (${done} cuadrantes verificados).`;
   }
 
   async function renderMapsTab() {
     setActiveTab(tabMaps);
     listEl.innerHTML = '';
-    const stats = await getTileStats();
-    const ambaMB = (stats.ambaBytes / (1024 * 1024)).toFixed(1);
-    const roamMB = (stats.roamBytes / (1024 * 1024)).toFixed(1);
-
-    const card1 = document.createElement('div'); card1.className = 'trip-card';
-    card1.innerHTML = `<div class="trip-top"><span class="trip-date">🗺️ Mapa Permanente CABA + GBA</span><span class="trip-km">${ambaMB} MB (${stats.ambaCount})</span></div><div class="trip-route">Descarga una sola vez CABA y Gran Buenos Aires para uso sin internet.</div>`;
-    const prog = document.createElement('div');
-    prog.style.cssText = 'font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:8px;display:none;';
-    const btnDl = makeBtn('📥 Descargar CABA + GBA Offline', '#0284c7', async () => {
-      if (ambaDownloading) return;
-      const tpl = window._tpBaseTileTemplate || 'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png';
-      const tiles = buildAmbaTileList();
-      ambaDownloading = true;
-      prog.style.display = 'block';
-      let done = 0;
-      for (const t of tiles) {
-        if (!ambaDownloading) break;
-        const key = `${t.z}_${t.x}_${t.y}`;
-        const ex = await dbGet('tiles', key);
-        if (!ex) {
-          try {
-            const u = tpl.replace('{s}', 'a').replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y).replace('{r}', '');
-            const r = await fetch(u, { mode: 'cors' });
-            if (r.ok) {
-              const b = await r.blob();
-              await dbPut('tiles', { key, zone: 'amba', blob: b, size: b.size, ts: Date.now() });
-            }
-          } catch (e) {}
-          await new Promise(r => setTimeout(r, 45));
-        }
-        done++;
-        if (done % 15 === 0 || done === tiles.length) {
-          prog.textContent = `Descargando AMBA: ${Math.round(done * 100 / tiles.length)}% (${done}/${tiles.length})`;
-        }
-      }
-      ambaDownloading = false;
-      renderMapsTab();
+    const db = await getDB();
+    const tx = db.transaction('tiles', 'readonly');
+    const allTiles = await new Promise(res => { const r = tx.objectStore('tiles').getAll(); r.onsuccess = () => res(r.result || []); });
+    let ambaBytes = 0, ambaCnt = 0, roamBytes = 0, roamCnt = 0;
+    allTiles.forEach(t => {
+      if (t.zone === 'amba') { ambaCnt++; ambaBytes += (t.size || 15000); }
+      else { roamCnt++; roamBytes += (t.size || 15000); }
     });
-    card1.append(prog, btnDl);
-
-    const card2 = document.createElement('div'); card2.className = 'trip-card';
-    card2.innerHTML = `<div class="trip-top"><span class="trip-date">🧳 Mapas Temporales de Viajes</span><span class="trip-km">${roamMB} MB (${stats.roamCount})</span></div><div class="trip-route">Se cargan automáticamente fuera de AMBA (El Calafate, Córdoba, rutas). Podés vaciarlos sin borrar CABA + GBA.</div>`;
-    const btnClr = makeBtn('🧹 Vaciar mapas de viajes (Mantener AMBA)', '#dc2626', async () => {
-      await clearRoamingTiles();
-      if (typeof speakText === 'function') speakText('Mapas de viajes vaciados');
-      renderMapsTab();
+    const card = document.createElement('div'); card.className = 'trip-card';
+    card.innerHTML = `<div class="trip-top"><span class="trip-date">🗺️ Almacenamiento Offline</span></div>` +
+      `<div class="trip-route">• <b>CABA + GBA (Fijo):</b> ${ambaCnt} cuadrantes (${(ambaBytes / 1048576).toFixed(1)} MB)<br>` +
+      `• <b>Viajes (Calafate/Córdoba/Otros):</b> ${roamCnt} cuadrantes (${(roamBytes / 1048576).toFixed(1)} MB)</div>` +
+      `<div id="amba-prog" style="font-size:12px;color:#38bdf8;margin-bottom:8px;"></div>`;
+    const progEl = card.querySelector('#amba-prog');
+    const btns = document.createElement('div'); btns.className = 'trip-btns';
+    const bDl = makeBtn('📥 Descargar AMBA', '#0284c7', () => downloadAmbaTiles(progEl));
+    const bClean = makeBtn('🧹 Vaciar Viajes', '#dc2626', async () => {
+      const wtx = db.transaction('tiles', 'readwrite');
+      const idx = wtx.objectStore('tiles').index('by_zone');
+      const req = idx.openCursor('roaming');
+      req.onsuccess = e => { const c = e.target.result; if (c) { c.delete(); c.continue(); } };
+      wtx.oncomplete = () => renderMapsTab();
     });
-    card2.append(btnClr);
-    listEl.append(card1, card2);
+    btns.append(bDl, bClean); card.appendChild(btns); listEl.appendChild(card);
   }
 
   document.getElementById('tp-btn-trips').onclick = () => { modal.classList.add('open'); renderTripsTab(); };
   tabTrips.onclick = renderTripsTab;
   tabPois.onclick = renderPoisTab;
-  if (tabMaps) tabMaps.onclick = renderMapsTab;
+  tabMaps.onclick = renderMapsTab;
   document.getElementById('btn-close-modal').onclick = () => { ambaDownloading = false; modal.classList.remove('open'); };
 })();
