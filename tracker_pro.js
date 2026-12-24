@@ -1,28 +1,29 @@
-/* tracker_pro.js v6.4 - Parte 1: Estilos, UI, Círculos Superiores, Malvinas y Altura */
+/* tracker_pro.js v7.2 - Parte 1: Altímetro Fijo Arriba Izquierda, Botones Redondos a la Derecha, Malvinas Centro */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
 
-  const TOMTOM_API_KEY = ""; // Opcional: clave gratuita TomTom
-  const MALVINAS_ICON = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5Ojf/2wBDAQoKCg0MDRoPDxo3JR8lNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzf/wAARCAAsAD4DASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAABAUCAwYBB//EAC0QAAIBAwMDAgYCAwEAAAAAAAECAwAEEQUSITFBURNxBhQiMmGBkaFikrHh/8QAGQEAAwEBAQAAAAAAAAAAAAAAAQIEAAMF/8QAIREAAgICAgIDAQAAAAAAAAAAAQIAAxIhETETIgRBgaH/2gAMAwEAAhEDEQA/AFrXLW0oDltrj6cISPY46U1026jmXmQAj7gTS+22SK28jgULC4hcxRyRqzksGuG2q/8Aju7HuK88Ln6juUk47M1yTQuMI+498UPcMGOV/vvWdtrtbeQ24i2zlgEiTClh15J484IPNTN5dWbNHdW8jiMnJHDgHkZP2n+j4FEfHYbgNq9R3Hk884q8EhSWPH4pVM8zkW0TKZygkBTwehI6gUY0Ulvbb57kxR7QXXAYoT1we4zTD41r88DqA31rxye5Xd3BXIAPvml7XA74oj5S6uQxiaJ0DELIGGGHkUrldklZGGGU4YfmlNToPYQ5qx0ZRHdqJDGWUc468n9eKutrKXUbl7dGt/UaMvEXYJkDngscE9/YGgLW6ktb6KYLHIm/lWUBh2yD+OoB4zTCTS7i/wB0ggdVZsenNxtA6YPPP6812qqLbWI9gXTTU/DKwvFdW+qRR3klku71LPO1AMjDZUL1GMpn9UTPqmmRaLc3jWkhmjdUiiE+BIzfnHGBkn2pdJ8WS6Avyirl5SZXSO3DBix+o5P74/is5Pey67rkDTL6UZJEUQQIEA5OVHBJPJ8jA7VS3lVwA35OK+NlJKxtodg97qg1G5sjJaGZfWnEuDbksAAGP3AA4I68k8V6Q3w9puCpWX/f/wArGXmv/J2qafMI4rSX6cLbDZz5Pbnv+PxS2X4o1myVLa01q0nCSiFRNEGdT2DNke3P/afx2VjZ/sXNLD1NLffDek2izW7axLYQrtkjC3IDpgc53dia89uvSkv5/lryW7jVsCdwo3e23g+4qc1zLrl383q0kczrwoEe1V9gef2a5M8ceFj24HgVFbbl6yhE43FyRLL9MgBU8EHuKItmvLDeLWX1kdNgErEen3B8nHYUDGxznPNFxyNjrSB2Q8qYxUNoidSO4LNNdTNLMRyzdh4qFjqUlhcCVVEpDHem4biuOnv1I/ijrZmPBPWqbhEV94jTeRjdjnFBLmV8vuZqwy4/UHnvp7iKaCGUXVszkoZyd6fvt1PB/kVy3s45EzKoAxtKKTtx4x396saNJHG9Qcc+KvLYAUAAUbLmczJWFlbssQEa8BRxVLu5YkLmoXJywz3qMsjLjbSgajGf/9k=";
+  const TOMTOM_API_KEY = ""; // Opcional: solo para alerta hablada a 2 km
+  const MALVINAS_ICON = "data:image/jpeg;base64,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";
 
   const style = document.createElement('style');
   style.textContent = [
-    '#street-name { display:none !important; }',
-    '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:14px !important; left:12px !important; }',
+    '#street-name, #street-bar, .street-header, [id*="street"] { display:none !important; visibility:hidden !important; height:0 !important; overflow:hidden !important; }',
+    '#tp-alt-badge { position:fixed !important; top:12px !important; left:10px !important; right:auto !important; z-index:1100 !important; height:38px !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:13px !important; font-weight:900 !important; color:#38bdf8 !important; background:rgba(15,23,42,0.94) !important; border:2px solid rgba(56,189,248,0.6) !important; border-radius:19px !important; padding:0 11px !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; box-shadow:0 4px 12px rgba(0,0,0,0.7) !important; box-sizing:border-box !important; }',
+    '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:60px !important; left:12px !important; }',
     '#limit-number { font-size:70px !important; letter-spacing:-3px !important; }',
-    '#radar-alert { left:174px !important; top:14px !important; }',
-    '#tp-top-circles { position:fixed; top:14px; right:12px; z-index:1060; display:flex; flex-direction:column; gap:10px; }',
-    '.tp-circle-btn { width:48px; height:48px; border-radius:50%; border:2px solid rgba(255,255,255,0.28); font-size:20px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.65); padding:0; }',
+    '#radar-alert { left:174px !important; top:60px !important; }',
+    '#tp-top-circles { position:fixed !important; top:12px !important; right:10px !important; left:auto !important; z-index:1090 !important; display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-end !important; gap:4px !important; }',
+    '.tp-circle-btn { width:36px !important; height:36px !important; min-width:36px !important; min-height:36px !important; border-radius:50% !important; border:2px solid rgba(255,255,255,0.28) !important; font-size:15px !important; display:flex !important; align-items:center !important; justify-content:center !important; cursor:pointer !important; box-shadow:0 4px 12px rgba(0,0,0,0.65) !important; padding:0 !important; margin:0 !important; flex-shrink:0 !important; box-sizing:border-box !important; }',
     '.tp-circle-btn:active { transform:scale(0.92); }',
     '.tp-toggle-on { background:#0284c7 !important; border-color:#bae6fd !important; color:#fff !important; }',
     '.tp-toggle-off { background:#1e293b !important; border-color:rgba(255,255,255,0.15) !important; color:#64748b !important; opacity:0.8; }',
     '#bottom-card { flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:9px !important; }',
-    '#tp-metrics-row { display:flex; width:100%; align-items:center; gap:6px; }',
-    '#col-speed, #col-odo { flex:1; min-width:0; }',
-    '#tp-center-badge { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:68px; }',
-    '#tp-malvinas-img { width:54px; height:36px; object-fit:cover; border-radius:6px; border:1px solid rgba(255,255,255,0.35); box-shadow:0 2px 6px rgba(0,0,0,0.6); }',
-    '#tp-alt-badge { font-size:12px; font-weight:800; color:#38bdf8; background:#0f172a; border:1px solid rgba(56,189,248,0.4); border-radius:8px; padding:2px 6px; white-space:nowrap; font-variant-numeric:tabular-nums; }',
+    '#tp-metrics-row { display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:6px !important; }',
+    '#col-speed, #col-odo { display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; flex:1 1 0 !important; min-width:0 !important; visibility:visible !important; opacity:1 !important; border:none !important; box-shadow:none !important; }',
+    '#col-speed::before, #col-speed::after, #col-odo::before, #col-odo::after { display:none !important; content:none !important; }',
+    '#tp-center-badge { display:flex !important; align-items:center; justify-content:center; flex:0 0 auto; padding:0 2px; border:none !important; background:transparent !important; }',
+    '#tp-malvinas-img { width:76px; height:50px; object-fit:cover; border-radius:8px; border:none !important; box-shadow:0 3px 10px rgba(0,0,0,0.75); display:block; }',
     '#speed-val { font-size:clamp(38px, 11vw, 52px) !important; font-variant-numeric:tabular-nums; }',
     '#odo-val { font-size:clamp(34px, 10vw, 46px) !important; font-variant-numeric:tabular-nums; }',
     '#reset-odo-btn { display:none !important; }',
@@ -55,7 +56,7 @@
     '.chk-wrap input { width:18px; height:18px; accent-color:#38bdf8; }',
     '#poi-input, #trip-lbl-input { width:100%; padding:12px; border-radius:10px; border:1px solid #38bdf8; background:#1e293b; color:#fff; font-size:16px; font-weight:700; margin:12px 0; user-select:text; }',
     '.poi-pin { width:22px; height:22px; background:#0d9488; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.6); }',
-    '#jam-banner { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:990; background:#b91c1c; border:2px solid #facc15; color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; font-weight:800; display:none; box-shadow:0 6px 20px rgba(0,0,0,.6); }',
+    '#jam-banner { position:fixed; top:60px; left:50%; transform:translateX(-50%); z-index:990; background:#b91c1c; border:2px solid #facc15; color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; font-weight:800; display:none; box-shadow:0 6px 20px rgba(0,0,0,.6); }',
     '#tp-btn-recenter { position:fixed; bottom:162px; right:14px; z-index:1050; background:#0284c7; border:2px solid #bae6fd; color:#fff; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:800; display:none; align-items:center; gap:6px; box-shadow:0 6px 18px rgba(0,0,0,.65); cursor:pointer; }'
   ].join('\n');
   document.head.appendChild(style);
@@ -65,19 +66,33 @@
   window._tpCurrentStreet = '';
   window._tpCurrentAlt = null;
 
+  const stElOrig = document.getElementById('street-name');
+  if (stElOrig) {
+    if (stElOrig.parentElement && stElOrig.parentElement !== document.body && stElOrig.parentElement.children.length === 1) {
+      stElOrig.parentElement.style.display = 'none';
+    }
+    stElOrig.style.display = 'none';
+  }
+
   const bottomCard = document.getElementById('bottom-card');
   const colSpeed = document.getElementById('col-speed');
   const colOdo = document.getElementById('col-odo');
   if (bottomCard && colSpeed && colOdo) {
-    Array.from(bottomCard.children).forEach(ch => { ch.style.display = 'none'; });
     const metricsRow = document.createElement('div');
     metricsRow.id = 'tp-metrics-row';
     const centerBadge = document.createElement('div');
     centerBadge.id = 'tp-center-badge';
-    centerBadge.innerHTML = '<img id="tp-malvinas-img" src="' + MALVINAS_ICON + '" alt="Malvinas"><div id="tp-alt-badge">⛰️ -- m</div>';
+    centerBadge.innerHTML = '<img id="tp-malvinas-img" src="' + MALVINAS_ICON + '" alt="Malvinas">';
+    colSpeed.style.display = 'flex';
+    colSpeed.style.borderRight = 'none';
+    colOdo.style.display = 'flex';
+    colOdo.style.borderLeft = 'none';
     metricsRow.appendChild(colSpeed);
     metricsRow.appendChild(centerBadge);
     metricsRow.appendChild(colOdo);
+    Array.from(bottomCard.children).forEach(ch => {
+      if (ch !== metricsRow && !ch.contains(colSpeed) && !ch.contains(colOdo)) ch.style.display = 'none';
+    });
     bottomCard.appendChild(metricsRow);
     bottomCard.insertAdjacentHTML('beforeend',
       '<div id="tp-btn-bar">' +
@@ -90,6 +105,7 @@
   }
 
   document.body.insertAdjacentHTML('beforeend',
+    '<div id="tp-alt-badge">⛰️ -- m</div>' +
     '<div id="tp-top-circles">' +
       '<button id="tp-btn-cong" class="tp-circle-btn" title="Congestión">🚦</button>' +
       '<button id="tp-btn-rad" class="tp-circle-btn" title="Radares">📡</button>' +
@@ -97,7 +113,7 @@
     '<button id="tp-btn-recenter">🎯 Mi ubicación</button>' +
     '<div id="jam-banner">⚠️ Embotellamiento a 2 km</div>' +
     '<div id="trips-modal" class="tp-modal"><div class="modal-box">' +
-      '<div class="modal-header"><div style="display:flex;align-items:center;gap:8px;"><img src="' + MALVINAS_ICON + '" style="width:32px;height:22px;border-radius:4px;"><h3>Guardados y Mapas</h3></div><button id="btn-close-modal" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>' +
+      '<div class="modal-header"><div style="display:flex;align-items:center;gap:8px;"><img src="' + MALVINAS_ICON + '" style="width:34px;height:22px;border-radius:4px;"><h3>Guardados y Mapas</h3></div><button id="btn-close-modal" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>' +
       '<div class="tp-tabs"><button id="tab-trips" class="tp-tab active">Recorridos</button><button id="tab-pois" class="tp-tab">POIs</button><button id="tab-maps" class="tp-tab">Mapas</button></div>' +
       '<div id="tp-toolbar"><label class="chk-wrap"><input type="checkbox" id="chk-show-pois"> Mostrar POIs</label><button id="btn-export-csv" class="t-btn" style="background:#16a34a;flex:0 0 auto;padding:7px 12px;">📤 CSV</button></div>' +
       '<div id="tp-list"></div>' +
@@ -115,6 +131,29 @@
       '<button id="btn-confirm-trip-lbl" class="t-btn" style="background:#16a34a;padding:12px;font-size:14px;">Confirmar</button>' +
     '</div></div>'
   );
+
+  // Mover TODOS los botones redondos superiores (incluso si estaban a la izquierda) al contenedor derecho y dejar el altímetro fijo arriba a la izquierda
+  setTimeout(() => {
+    const topCircles = document.getElementById('tp-top-circles');
+    const existingRoundBtns = Array.from(document.querySelectorAll('button, .btn-round, [class*="round"]')).filter(b => {
+      if (b.tagName !== 'BUTTON' || b.closest('#tp-top-circles') || b.closest('#bottom-card') || b.closest('.tp-modal')) return false;
+      const r = b.getBoundingClientRect();
+      return r.top >= 0 && r.top <= 52 && r.width >= 28 && r.width <= 60 && Math.abs(r.width - r.height) <= 10;
+    });
+
+    if (topCircles) {
+      existingRoundBtns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      existingRoundBtns.forEach(btn => {
+        const parent = btn.parentElement;
+        btn.classList.add('tp-circle-btn');
+        btn.style.position = 'static';
+        topCircles.appendChild(btn);
+        if (parent && parent !== document.body && parent.children.length === 0) {
+          parent.style.display = 'none';
+        }
+      });
+    }
+  }, 180);
   /* Parte 2: Controles de Reset, Congestión, Radares, IndexedDB v3 y Caché Offline AMBA */
   let resetTimer = null;
   const tpReset = document.getElementById('tp-btn-reset');
@@ -261,12 +300,30 @@
       return tile;
     };
   }
-  /* Parte 3: Foco Libre, Toggles Congestión/Radares y Motor Híbrido TomTom + Overpass */
+  /* Parte 3: Foco Libre, Tráfico Directo Sin Clave, Radares On/Off y Motor Híbrido */
   let userCustomZoom = null;
   let trafficLayer = null;
+  let hiddenRadarLayers = [];
   const btnRecenter = document.getElementById('tp-btn-recenter');
   const btnCong = document.getElementById('tp-btn-cong');
   const btnRad = document.getElementById('tp-btn-rad');
+
+  function isRadarLeafletLayer(layer) {
+    if (!layer) return false;
+    const html = String(layer.options?.icon?.options?.html || '').toLowerCase();
+    const cls = String(layer.options?.icon?.options?.className || '').toLowerCase();
+    const pop = String(layer._popup?.getContent?.() || '').toLowerCase();
+    const col = String(layer.options?.color || layer.options?.fillColor || '').toLowerCase();
+    return html.includes('radar') || html.includes('cam') || html.includes('📷') || html.includes('📡') ||
+      cls.includes('radar') || pop.includes('radar') || pop.includes('cámara') || pop.includes('fotocontrol') ||
+      (layer instanceof L.Circle && (col === '#ef4444' || col === 'red' || col === '#dc2626'));
+  }
+
+  function isTrafficLeafletLayer(layer) {
+    if (!layer || layer === trafficLayer) return false;
+    const u = String(layer._url || '').toLowerCase();
+    return u.includes('traffic') || u.includes('flow') || u.includes('congestion');
+  }
 
   function syncTrafficState() {
     if (btnCong) {
@@ -276,17 +333,36 @@
     if (!congestionEnabled) {
       const jb = document.getElementById('jam-banner');
       if (jb) jb.style.display = 'none';
-      if (trafficLayer && typeof map !== 'undefined' && map) map.removeLayer(trafficLayer);
-    } else if (TOMTOM_API_KEY && typeof map !== 'undefined' && map && typeof L !== 'undefined') {
-      if (!map.getPane('trafficPane')) {
-        map.createPane('trafficPane');
-        map.getPane('trafficPane').style.zIndex = 450;
+      if (typeof map !== 'undefined' && map) {
+        if (trafficLayer && map.hasLayer(trafficLayer)) map.removeLayer(trafficLayer);
+        map.eachLayer(l => {
+          if (isTrafficLeafletLayer(l)) map.removeLayer(l);
+        });
       }
-      if (!trafficLayer) {
-        const ttTileBase = 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=';
-        trafficLayer = L.tileLayer(ttTileBase + TOMTOM_API_KEY, { pane: 'trafficPane', opacity: 0.85, maxZoom: 19 });
+      document.querySelectorAll('.leaflet-traffic-pane, [class*="traffic"]').forEach(el => {
+        if (!el.closest('#tp-top-circles') && !el.closest('.tp-modal')) el.style.display = 'none';
+      });
+    } else {
+      document.querySelectorAll('.leaflet-traffic-pane, [class*="traffic"]').forEach(el => {
+        if (!el.closest('#tp-top-circles') && !el.closest('.tp-modal')) el.style.display = '';
+      });
+      if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
+        if (!map.getPane('trafficPane')) {
+          map.createPane('trafficPane');
+          map.getPane('trafficPane').style.zIndex = 450;
+          map.getPane('trafficPane').style.pointerEvents = 'none';
+        }
+        if (!trafficLayer) {
+          if (TOMTOM_API_KEY) {
+            const ttTileBase = 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=';
+            trafficLayer = L.tileLayer(ttTileBase + TOMTOM_API_KEY, { pane: 'trafficPane', opacity: 0.85, maxZoom: 19 });
+          } else {
+            const gTrafficBase = 'https://mt0.google.com/vt?lyrs=h@159000000,traffic|seconds_into_week:-1&style=3&x={x}&y={y}&z={z}';
+            trafficLayer = L.tileLayer(gTrafficBase, { pane: 'trafficPane', opacity: 0.88, maxZoom: 20 });
+          }
+        }
+        if (!map.hasLayer(trafficLayer)) trafficLayer.addTo(map);
       }
-      if (!map.hasLayer(trafficLayer)) trafficLayer.addTo(map);
     }
   }
 
@@ -296,26 +372,71 @@
       btnRad.classList.toggle('tp-toggle-off', !radarsEnabled);
     }
     const ra = document.getElementById('radar-alert');
-    if (ra && !radarsEnabled) ra.style.display = 'none';
+    if (ra) {
+      ra.style.visibility = radarsEnabled ? 'visible' : 'hidden';
+      if (!radarsEnabled) ra.style.display = 'none';
+    }
+    if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
+      if (!radarsEnabled) {
+        map.eachLayer(l => {
+          if (isRadarLeafletLayer(l) && !hiddenRadarLayers.includes(l)) {
+            hiddenRadarLayers.push(l);
+            map.removeLayer(l);
+          }
+        });
+      } else if (hiddenRadarLayers.length > 0) {
+        hiddenRadarLayers.forEach(l => {
+          if (!map.hasLayer(l)) l.addTo(map);
+        });
+        hiddenRadarLayers = [];
+      }
+    }
+    document.querySelectorAll('[class*="radar"], [id*="radar"]').forEach(el => {
+      if (el.id === 'tp-btn-rad' || el.closest('#tp-top-circles')) return;
+      el.style.visibility = radarsEnabled ? 'visible' : 'hidden';
+      if (!radarsEnabled && el.id === 'radar-alert') el.style.display = 'none';
+    });
   }
 
-  if (typeof window.speakText === 'function' && !window._tpSpeakPatched) {
-    window._tpSpeakPatched = true;
-    const origSpeak = window.speakText;
-    window.speakText = function (txt) {
-      if (!radarsEnabled && /radar|cámara|camara|fotocontrol|velocidad máxima/i.test(String(txt))) return;
-      return origSpeak.apply(this, arguments);
-    };
+  function installRuntimeInterceptors() {
+    if (typeof window.speakText === 'function' && !window._tpSpeakPatched) {
+      window._tpSpeakPatched = true;
+      const origSpeak = window.speakText;
+      window.speakText = function (txt) {
+        const s = String(txt || '');
+        if (!radarsEnabled && /radar|cámara|camara|fotocontrol|velocidad máxima|precaución/i.test(s)) return;
+        if (!congestionEnabled && /embotellamiento|congestión|congestion|tránsito|trafico/i.test(s)) return;
+        return origSpeak.apply(this, arguments);
+      };
+    }
+    if (typeof map !== 'undefined' && map && !map._tpAddLayerPatched) {
+      map._tpAddLayerPatched = true;
+      const origAddLayer = map.addLayer.bind(map);
+      map.addLayer = function (layer) {
+        if (!radarsEnabled && isRadarLeafletLayer(layer)) {
+          if (!hiddenRadarLayers.includes(layer)) hiddenRadarLayers.push(layer);
+          return map;
+        }
+        if (!congestionEnabled && (layer === trafficLayer || isTrafficLeafletLayer(layer))) {
+          return map;
+        }
+        return origAddLayer(layer);
+      };
+    }
   }
+  installRuntimeInterceptors();
+  setTimeout(installRuntimeInterceptors, 800);
+  setInterval(() => {
+    installRuntimeInterceptors();
+    if (!radarsEnabled) syncRadarState();
+    if (!congestionEnabled) syncTrafficState();
+  }, 1500);
 
   if (btnCong) {
     btnCong.onclick = () => {
       congestionEnabled = !congestionEnabled;
       localStorage.setItem('rv_congestion_on', String(congestionEnabled));
       syncTrafficState();
-      if (congestionEnabled && !TOMTOM_API_KEY && typeof speakText === 'function') {
-        speakText('Congestión activada. Falta clave TomTom');
-      }
     };
   }
   if (btnRad) {
