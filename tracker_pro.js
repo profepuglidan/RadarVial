@@ -1,24 +1,25 @@
-/* tracker_pro.js v7.2 - Parte 1: Altímetro Fijo Arriba Izquierda, Botones Redondos a la Derecha, Malvinas Centro */
+/* tracker_pro.js v7.4 - Parte 1: Botones Generales (Congestión, Radares, Trayectos, POIs), Sin Toggle Panel Inferior */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
 
   const TOMTOM_API_KEY = ""; // Opcional: solo para alerta hablada a 2 km
-  const MALVINAS_ICON = "data:image/jpeg;base64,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";
+  const MALVINAS_ICON = "data:image/jpeg;base64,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";
 
   const style = document.createElement('style');
   style.textContent = [
-    '#street-name, #street-bar, .street-header, [id*="street"] { display:none !important; visibility:hidden !important; height:0 !important; overflow:hidden !important; }',
-    '#tp-alt-badge { position:fixed !important; top:12px !important; left:10px !important; right:auto !important; z-index:1100 !important; height:38px !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:13px !important; font-weight:900 !important; color:#38bdf8 !important; background:rgba(15,23,42,0.94) !important; border:2px solid rgba(56,189,248,0.6) !important; border-radius:19px !important; padding:0 11px !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; box-shadow:0 4px 12px rgba(0,0,0,0.7) !important; box-sizing:border-box !important; }',
-    '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:60px !important; left:12px !important; }',
+    '#street-name, #street-bar, .street-header { display:none !important; visibility:hidden !important; height:0 !important; overflow:hidden !important; }',
+    '#toggle-bottom-btn, #btn-toggle-bottom, #hide-bottom-btn, [id*="toggle-card"], [id*="toggle-bottom"], [id*="panel-toggle"] { display:none !important; visibility:hidden !important; pointer-events:none !important; }',
+    '#bottom-card { display:flex !important; visibility:visible !important; opacity:1 !important; transform:none !important; flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:9px !important; }',
+    '#tp-alt-badge { position:fixed !important; top:12px !important; left:8px !important; right:auto !important; z-index:1100 !important; height:36px !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:12px !important; font-weight:900 !important; color:#38bdf8 !important; background:rgba(15,23,42,0.94) !important; border:2px solid rgba(56,189,248,0.6) !important; border-radius:18px !important; padding:0 9px !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; box-shadow:0 4px 12px rgba(0,0,0,0.7) !important; box-sizing:border-box !important; }',
+    '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:58px !important; left:12px !important; }',
     '#limit-number { font-size:70px !important; letter-spacing:-3px !important; }',
-    '#radar-alert { left:174px !important; top:60px !important; }',
-    '#tp-top-circles { position:fixed !important; top:12px !important; right:10px !important; left:auto !important; z-index:1090 !important; display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-end !important; gap:4px !important; }',
-    '.tp-circle-btn { width:36px !important; height:36px !important; min-width:36px !important; min-height:36px !important; border-radius:50% !important; border:2px solid rgba(255,255,255,0.28) !important; font-size:15px !important; display:flex !important; align-items:center !important; justify-content:center !important; cursor:pointer !important; box-shadow:0 4px 12px rgba(0,0,0,0.65) !important; padding:0 !important; margin:0 !important; flex-shrink:0 !important; box-sizing:border-box !important; }',
+    '#radar-alert { left:174px !important; top:58px !important; }',
+    '#tp-top-circles { position:fixed !important; top:12px !important; right:8px !important; left:auto !important; z-index:1090 !important; display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-end !important; gap:4px !important; }',
+    '.tp-circle-btn { width:35px !important; height:35px !important; min-width:35px !important; min-height:35px !important; border-radius:50% !important; border:2px solid rgba(255,255,255,0.28) !important; font-size:15px !important; display:flex !important; align-items:center !important; justify-content:center !important; cursor:pointer !important; box-shadow:0 4px 12px rgba(0,0,0,0.65) !important; padding:0 !important; margin:0 !important; flex-shrink:0 !important; box-sizing:border-box !important; }',
     '.tp-circle-btn:active { transform:scale(0.92); }',
     '.tp-toggle-on { background:#0284c7 !important; border-color:#bae6fd !important; color:#fff !important; }',
     '.tp-toggle-off { background:#1e293b !important; border-color:rgba(255,255,255,0.15) !important; color:#64748b !important; opacity:0.8; }',
-    '#bottom-card { flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:9px !important; }',
     '#tp-metrics-row { display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:6px !important; }',
     '#col-speed, #col-odo { display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; flex:1 1 0 !important; min-width:0 !important; visibility:visible !important; opacity:1 !important; border:none !important; box-shadow:none !important; }',
     '#col-speed::before, #col-speed::after, #col-odo::before, #col-odo::after { display:none !important; content:none !important; }',
@@ -56,13 +57,15 @@
     '.chk-wrap input { width:18px; height:18px; accent-color:#38bdf8; }',
     '#poi-input, #trip-lbl-input { width:100%; padding:12px; border-radius:10px; border:1px solid #38bdf8; background:#1e293b; color:#fff; font-size:16px; font-weight:700; margin:12px 0; user-select:text; }',
     '.poi-pin { width:22px; height:22px; background:#0d9488; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.6); }',
-    '#jam-banner { position:fixed; top:60px; left:50%; transform:translateX(-50%); z-index:990; background:#b91c1c; border:2px solid #facc15; color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; font-weight:800; display:none; box-shadow:0 6px 20px rgba(0,0,0,.6); }',
+    '#jam-banner { position:fixed; top:58px; left:50%; transform:translateX(-50%); z-index:990; background:#b91c1c; border:2px solid #facc15; color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; font-weight:800; display:none; box-shadow:0 6px 20px rgba(0,0,0,.6); }',
     '#tp-btn-recenter { position:fixed; bottom:162px; right:14px; z-index:1050; background:#0284c7; border:2px solid #bae6fd; color:#fff; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:800; display:none; align-items:center; gap:6px; box-shadow:0 6px 18px rgba(0,0,0,.65); cursor:pointer; }'
   ].join('\n');
   document.head.appendChild(style);
 
   let congestionEnabled = localStorage.getItem('rv_congestion_on') !== 'false';
   let radarsEnabled = localStorage.getItem('rv_radars_on') !== 'false';
+  let allTripsEnabled = localStorage.getItem('rv_all_trips_on') !== 'false';
+  let poisVisible = localStorage.getItem('rv_pois_visible') !== 'false';
   window._tpCurrentStreet = '';
   window._tpCurrentAlt = null;
 
@@ -109,6 +112,8 @@
     '<div id="tp-top-circles">' +
       '<button id="tp-btn-cong" class="tp-circle-btn" title="Congestión">🚦</button>' +
       '<button id="tp-btn-rad" class="tp-circle-btn" title="Radares">📡</button>' +
+      '<button id="tp-btn-all-trips" class="tp-circle-btn" title="Trayectos en mapa">🛣️</button>' +
+      '<button id="tp-btn-all-pois" class="tp-circle-btn" title="POIs en mapa">📍</button>' +
     '</div>' +
     '<button id="tp-btn-recenter">🎯 Mi ubicación</button>' +
     '<div id="jam-banner">⚠️ Embotellamiento a 2 km</div>' +
@@ -132,29 +137,35 @@
     '</div></div>'
   );
 
-  // Mover TODOS los botones redondos superiores (incluso si estaban a la izquierda) al contenedor derecho y dejar el altímetro fijo arriba a la izquierda
+  // Eliminar botón de colapsar panel inferior y agrupar los demás botones redondos arriba a la derecha
   setTimeout(() => {
     const topCircles = document.getElementById('tp-top-circles');
-    const existingRoundBtns = Array.from(document.querySelectorAll('button, .btn-round, [class*="round"]')).filter(b => {
-      if (b.tagName !== 'BUTTON' || b.closest('#tp-top-circles') || b.closest('#bottom-card') || b.closest('.tp-modal')) return false;
+    const existingRoundBtns = Array.from(document.querySelectorAll('button')).filter(b => {
+      if (b.closest('#tp-top-circles') || b.closest('#bottom-card') || b.closest('.tp-modal')) return false;
       const r = b.getBoundingClientRect();
-      return r.top >= 0 && r.top <= 52 && r.width >= 28 && r.width <= 60 && Math.abs(r.width - r.height) <= 10;
+      return r.top >= 0 && r.top <= 56 && r.width >= 26 && r.width <= 60 && Math.abs(r.width - r.height) <= 10;
     });
 
-    if (topCircles) {
-      existingRoundBtns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-      existingRoundBtns.forEach(btn => {
-        const parent = btn.parentElement;
+    existingRoundBtns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    existingRoundBtns.forEach(btn => {
+      const txt = (btn.textContent || '') + ' ' + (btn.title || '') + ' ' + (btn.id || '') + ' ' + (btn.className || '');
+      const isBottomToggle = /panel|bottom|card|ocultar|mostrar|▼|▲|⬇|⬆|eye|👁/i.test(txt) ||
+        btn.getAttribute('onclick')?.includes('bottom') || btn.getAttribute('onclick')?.includes('card');
+      const parent = btn.parentElement;
+      if (isBottomToggle) {
+        btn.style.display = 'none';
+        btn.remove();
+      } else if (topCircles) {
         btn.classList.add('tp-circle-btn');
         btn.style.position = 'static';
         topCircles.appendChild(btn);
-        if (parent && parent !== document.body && parent.children.length === 0) {
-          parent.style.display = 'none';
-        }
-      });
-    }
+      }
+      if (parent && parent !== document.body && parent.children.length === 0) {
+        parent.style.display = 'none';
+      }
+    });
   }, 180);
-  /* Parte 2: Controles de Reset, Congestión, Radares, IndexedDB v3 y Caché Offline AMBA */
+  /* Parte 2: Reinicio Odómetro, IndexedDB v3 y Caché Offline AMBA vs Viajes (Excluyendo Tráfico Vivo) */
   let resetTimer = null;
   const tpReset = document.getElementById('tp-btn-reset');
   if (tpReset) {
@@ -177,6 +188,18 @@
     };
   }
 
+  const AMBA_BOUNDS = { minLat: -35.05, maxLat: -34.25, minLon: -59.05, maxLon: -57.85 };
+  function isCoordInAmba(lat, lon) {
+    return lat >= AMBA_BOUNDS.minLat && lat <= AMBA_BOUNDS.maxLat &&
+           lon >= AMBA_BOUNDS.minLon && lon <= AMBA_BOUNDS.maxLon;
+  }
+  function tileToLatLon(x, y, z) {
+    const n = Math.pow(2, z);
+    const lon = x / n * 360 - 180;
+    const latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n)));
+    return { lat: latRad * 180 / Math.PI, lon };
+  }
+
   let dbPromise = null;
   function getDB() {
     if (!dbPromise) {
@@ -197,6 +220,7 @@
     }
     return dbPromise;
   }
+
   async function dbPut(store, item) {
     const db = await getDB();
     return new Promise((res, rej) => {
@@ -232,63 +256,101 @@
       tx.oncomplete = () => res();
     });
   }
-  function escHtml(s) {
-    return String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&#39;', '"': '&quot;' }[c]));
+
+  async function getTileStats() {
+    const db = await getDB();
+    return new Promise(res => {
+      const tx = db.transaction('tiles', 'readonly');
+      const req = tx.objectStore('tiles').getAll();
+      req.onsuccess = () => {
+        let ambaCount = 0, ambaBytes = 0, roamCount = 0, roamBytes = 0;
+        (req.result || []).forEach(t => {
+          const sz = t.size || (t.blob ? t.blob.size : 0);
+          if (t.zone === 'amba') { ambaCount++; ambaBytes += sz; }
+          else { roamCount++; roamBytes += sz; }
+        });
+        res({ ambaCount, ambaBytes, roamCount, roamBytes });
+      };
+      req.onerror = () => res({ ambaCount: 0, ambaBytes: 0, roamCount: 0, roamBytes: 0 });
+    });
   }
 
-  function isCoordInAmba(lat, lon) {
-    return lat >= -35.05 && lat <= -34.30 && lon >= -59.05 && lon <= -57.85;
-  }
-
-  async function pruneRoamingTiles() {
-    try {
-      const db = await getDB();
+  async function clearRoamingTiles() {
+    const db = await getDB();
+    return new Promise(res => {
       const tx = db.transaction('tiles', 'readwrite');
       const idx = tx.objectStore('tiles').index('by_zone');
-      const req = idx.getAll('roaming');
-      req.onsuccess = () => {
-        const items = req.result || [];
-        let totalBytes = items.reduce((acc, it) => acc + (it.size || 15000), 0);
-        if (totalBytes <= 60 * 1024 * 1024) return;
-        items.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-        for (const it of items) {
-          if (totalBytes <= 45 * 1024 * 1024) break;
-          tx.objectStore('tiles').delete(it.key);
-          totalBytes -= (it.size || 15000);
-        }
+      const req = idx.openCursor(IDBKeyRange.only('roaming'));
+      let deleted = 0;
+      req.onsuccess = e => {
+        const cursor = e.target.result;
+        if (cursor) { cursor.delete(); deleted++; cursor.continue(); }
       };
-    } catch (e) {}
+      tx.oncomplete = () => res(deleted);
+      tx.onerror = () => res(deleted);
+    });
   }
 
-  if (typeof L !== 'undefined' && L.TileLayer && !L.TileLayer.prototype._tpOfflinePatched) {
+  let lastPruneCheck = 0;
+  async function pruneRoamingIfNeeded() {
+    const now = Date.now();
+    if (now - lastPruneCheck < 45000) return;
+    lastPruneCheck = now;
+    const stats = await getTileStats();
+    if (stats.roamBytes <= 60 * 1024 * 1024) return;
+    const db = await getDB();
+    const tx = db.transaction('tiles', 'readwrite');
+    const idx = tx.objectStore('tiles').index('by_zone');
+    const req = idx.getAll(IDBKeyRange.only('roaming'));
+    req.onsuccess = () => {
+      const items = (req.result || []).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      let freed = 0;
+      const targetFree = stats.roamBytes - (45 * 1024 * 1024);
+      const store = tx.objectStore('tiles');
+      for (const it of items) {
+        if (freed >= targetFree) break;
+        store.delete(it.key);
+        freed += (it.size || 12000);
+      }
+    };
+  }
+
+  window._tpBaseTileTemplate = null;
+  function installOfflineTileInterceptor() {
+    if (typeof L === 'undefined' || !L.TileLayer || L.TileLayer.prototype._tpOfflinePatched) return;
     L.TileLayer.prototype._tpOfflinePatched = true;
     const origCreateTile = L.TileLayer.prototype.createTile;
     L.TileLayer.prototype.createTile = function (coords, done) {
       const url = this.getTileUrl(coords);
-      if (url.includes('tomtom.com')) return origCreateTile.call(this, coords, done);
+      const lowUrl = url.toLowerCase();
+      if (lowUrl.includes('traffic') || lowUrl.includes('flow') || lowUrl.includes('congestion')) {
+        return origCreateTile.call(this, coords, done);
+      }
+      if (!window._tpBaseTileTemplate && this._url) window._tpBaseTileTemplate = this._url;
       const tile = document.createElement('img');
       tile.alt = '';
       tile.setAttribute('role', 'presentation');
-      if (this.options.crossOrigin || this.options.crossOrigin === '') tile.crossOrigin = this.options.crossOrigin === true ? '' : this.options.crossOrigin;
-      const tileKey = `${coords.z}/${coords.x}/${coords.y}`;
-      dbGet('tiles', tileKey).then(rec => {
-        if (rec && rec.blob) {
-          const objUrl = URL.createObjectURL(rec.blob);
+      if (this.options.crossOrigin || this.options.crossOrigin === '') tile.crossOrigin = this.options.crossOrigin;
+      const key = `${coords.z}_${coords.x}_${coords.y}`;
+      const center = tileToLatLon(coords.x + 0.5, coords.y + 0.5, coords.z);
+      const zone = isCoordInAmba(center.lat, center.lon) ? 'amba' : 'roaming';
+
+      dbGet('tiles', key).then(cached => {
+        if (cached && cached.blob) {
+          const objUrl = URL.createObjectURL(cached.blob);
           tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
           tile.onerror = () => { URL.revokeObjectURL(objUrl); tile.src = url; };
           tile.src = objUrl;
         } else {
-          fetch(url, { mode: 'cors' }).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
-            const n = Math.pow(2, coords.z);
-            const lon = (coords.x / n) * 360 - 180;
-            const latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * coords.y / n)));
-            const lat = latRad * 180 / Math.PI;
-            const zone = isCoordInAmba(lat, lon) ? 'amba' : 'roaming';
-            dbPut('tiles', { key: tileKey, blob, zone, size: blob.size, ts: Date.now() }).then(() => {
-              if (zone === 'roaming' && Math.random() < 0.05) pruneRoamingTiles();
-            });
+          fetch(url, { mode: 'cors' }).then(r => {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.blob();
+          }).then(blob => {
+            dbPut('tiles', { key, zone, blob, size: blob.size, ts: Date.now() }).catch(() => {});
+            if (zone === 'roaming') pruneRoamingIfNeeded();
             const objUrl = URL.createObjectURL(blob);
             tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
+            tile.onerror = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
             tile.src = objUrl;
           }).catch(() => {
             tile.onload = () => done(null, tile);
@@ -300,19 +362,28 @@
       return tile;
     };
   }
-  /* Parte 3: Foco Libre, Tráfico Directo Sin Clave, Radares On/Off y Motor Híbrido */
+  installOfflineTileInterceptor();
+
+  function escHtml(s) {
+    return String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&#39;', '"': '&quot;' }[c]));
+  }
+  /* Parte 3: Controles Generales (Congestión, Radares, Trayectos, POIs), Foco Libre y Motor Híbrido */
   let userCustomZoom = null;
   let trafficLayer = null;
   let hiddenRadarLayers = [];
   const btnRecenter = document.getElementById('tp-btn-recenter');
   const btnCong = document.getElementById('tp-btn-cong');
   const btnRad = document.getElementById('tp-btn-rad');
+  const btnAllTrips = document.getElementById('tp-btn-all-trips');
+  const btnAllPois = document.getElementById('tp-btn-all-pois');
 
   function isRadarLeafletLayer(layer) {
-    if (!layer) return false;
+    if (!layer || layer._tpTripLayer || typeof L === 'undefined') return false;
+    if (layer instanceof L.Polyline || layer instanceof L.LayerGroup) return false;
     const html = String(layer.options?.icon?.options?.html || '').toLowerCase();
     const cls = String(layer.options?.icon?.options?.className || '').toLowerCase();
     const pop = String(layer._popup?.getContent?.() || '').toLowerCase();
+    if (cls.includes('poi-pin') || pop.startsWith('📍')) return false;
     const col = String(layer.options?.color || layer.options?.fillColor || '').toLowerCase();
     return html.includes('radar') || html.includes('cam') || html.includes('📷') || html.includes('📡') ||
       cls.includes('radar') || pop.includes('radar') || pop.includes('cámara') || pop.includes('fotocontrol') ||
@@ -320,7 +391,7 @@
   }
 
   function isTrafficLeafletLayer(layer) {
-    if (!layer || layer === trafficLayer) return false;
+    if (!layer || layer === trafficLayer || layer._tpTripLayer) return false;
     const u = String(layer._url || '').toLowerCase();
     return u.includes('traffic') || u.includes('flow') || u.includes('congestion');
   }
@@ -339,13 +410,9 @@
           if (isTrafficLeafletLayer(l)) map.removeLayer(l);
         });
       }
-      document.querySelectorAll('.leaflet-traffic-pane, [class*="traffic"]').forEach(el => {
-        if (!el.closest('#tp-top-circles') && !el.closest('.tp-modal')) el.style.display = 'none';
-      });
+      document.querySelectorAll('.leaflet-traffic-pane').forEach(el => { el.style.display = 'none'; });
     } else {
-      document.querySelectorAll('.leaflet-traffic-pane, [class*="traffic"]').forEach(el => {
-        if (!el.closest('#tp-top-circles') && !el.closest('.tp-modal')) el.style.display = '';
-      });
+      document.querySelectorAll('.leaflet-traffic-pane').forEach(el => { el.style.display = ''; });
       if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
         if (!map.getPane('trafficPane')) {
           map.createPane('trafficPane');
@@ -357,8 +424,8 @@
             const ttTileBase = 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=';
             trafficLayer = L.tileLayer(ttTileBase + TOMTOM_API_KEY, { pane: 'trafficPane', opacity: 0.85, maxZoom: 19 });
           } else {
-            const gTrafficBase = 'https://mt0.google.com/vt?lyrs=h@159000000,traffic|seconds_into_week:-1&style=3&x={x}&y={y}&z={z}';
-            trafficLayer = L.tileLayer(gTrafficBase, { pane: 'trafficPane', opacity: 0.88, maxZoom: 20 });
+            const gTrafficBase = 'https://{s}.google.com/vt?lyrs=h@159000000,traffic|seconds_into_week:-1&style=3&x={x}&y={y}&z={z}';
+            trafficLayer = L.tileLayer(gTrafficBase, { subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], pane: 'trafficPane', opacity: 0.88, maxZoom: 20 });
           }
         }
         if (!map.hasLayer(trafficLayer)) trafficLayer.addTo(map);
@@ -398,6 +465,17 @@
     });
   }
 
+  function syncTopMasterButtons() {
+    if (btnAllTrips) {
+      btnAllTrips.classList.toggle('tp-toggle-on', allTripsEnabled);
+      btnAllTrips.classList.toggle('tp-toggle-off', !allTripsEnabled);
+    }
+    if (btnAllPois) {
+      btnAllPois.classList.toggle('tp-toggle-on', poisVisible);
+      btnAllPois.classList.toggle('tp-toggle-off', !poisVisible);
+    }
+  }
+
   function installRuntimeInterceptors() {
     if (typeof window.speakText === 'function' && !window._tpSpeakPatched) {
       window._tpSpeakPatched = true;
@@ -430,7 +508,7 @@
     installRuntimeInterceptors();
     if (!radarsEnabled) syncRadarState();
     if (!congestionEnabled) syncTrafficState();
-  }, 1500);
+  }, 3000);
 
   if (btnCong) {
     btnCong.onclick = () => {
@@ -446,8 +524,25 @@
       syncRadarState();
     };
   }
+  if (btnAllTrips) {
+    btnAllTrips.onclick = () => {
+      allTripsEnabled = !allTripsEnabled;
+      localStorage.setItem('rv_all_trips_on', String(allTripsEnabled));
+      syncTopMasterButtons();
+      if (typeof window._tpRefreshAllTrips === 'function') window._tpRefreshAllTrips();
+    };
+  }
+  if (btnAllPois) {
+    btnAllPois.onclick = () => {
+      poisVisible = !poisVisible;
+      localStorage.setItem('rv_pois_visible', String(poisVisible));
+      syncTopMasterButtons();
+      if (typeof window._tpRefreshAllPois === 'function') window._tpRefreshAllPois();
+    };
+  }
   syncTrafficState();
   syncRadarState();
+  syncTopMasterButtons();
 
   function setFreeExploration(locked) {
     window._tpFocusLock = locked;
