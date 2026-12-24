@@ -1,4 +1,4 @@
-/* tracker_pro.js v6.3 - Parte 1: Estilos, UI, Emblema Malvinas, Altura e IndexedDB v3 */
+/* tracker_pro.js v6.4 - Parte 1: Estilos, UI, Círculos Superiores, Malvinas y Altura */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
@@ -12,7 +12,12 @@
     '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:14px !important; left:12px !important; }',
     '#limit-number { font-size:70px !important; letter-spacing:-3px !important; }',
     '#radar-alert { left:174px !important; top:14px !important; }',
-    '#bottom-card { flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:8px !important; }',
+    '#tp-top-circles { position:fixed; top:14px; right:12px; z-index:1060; display:flex; flex-direction:column; gap:10px; }',
+    '.tp-circle-btn { width:48px; height:48px; border-radius:50%; border:2px solid rgba(255,255,255,0.28); font-size:20px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.65); padding:0; }',
+    '.tp-circle-btn:active { transform:scale(0.92); }',
+    '.tp-toggle-on { background:#0284c7 !important; border-color:#bae6fd !important; color:#fff !important; }',
+    '.tp-toggle-off { background:#1e293b !important; border-color:rgba(255,255,255,0.15) !important; color:#64748b !important; opacity:0.8; }',
+    '#bottom-card { flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:9px !important; }',
     '#tp-metrics-row { display:flex; width:100%; align-items:center; gap:6px; }',
     '#col-speed, #col-odo { flex:1; min-width:0; }',
     '#tp-center-badge { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:68px; }',
@@ -21,15 +26,13 @@
     '#speed-val { font-size:clamp(38px, 11vw, 52px) !important; font-variant-numeric:tabular-nums; }',
     '#odo-val { font-size:clamp(34px, 10vw, 46px) !important; font-variant-numeric:tabular-nums; }',
     '#reset-odo-btn { display:none !important; }',
-    '#tp-btn-bar { display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; width:100%; }',
-    '.tp-action-btn { height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:#1e293b; color:#f8fafc; font-size:clamp(10px, 2.7vw, 12px); font-weight:800; display:flex; align-items:center; justify-content:center; gap:3px; cursor:pointer; white-space:nowrap; overflow:hidden; padding:0 3px; }',
+    '#tp-btn-bar { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; width:100%; }',
+    '.tp-action-btn { height:40px; border-radius:12px; border:1px solid rgba(255,255,255,0.2); background:#1e293b; color:#f8fafc; font-size:clamp(11px, 3.1vw, 13px); font-weight:800; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; white-space:nowrap; overflow:hidden; padding:0 4px; }',
     '.tp-action-btn:active { transform:scale(0.95); }',
     '#tp-btn-poi { background:#0f766e; border-color:#5eead4; }',
     '#tp-btn-rec.recording { background:#dc2626; border-color:#fca5a5; animation:pulseRec 1.4s infinite; }',
     '#tp-btn-reset.confirm { background:#dc2626; border-color:#facc15; }',
-    '.tp-toggle-on { background:#0369a1 !important; border-color:#7dd3fc !important; color:#fff !important; }',
-    '.tp-toggle-off { background:#334155 !important; border-color:rgba(255,255,255,0.12) !important; color:#94a3b8 !important; }',
-    '.rec-dot { width:7px; height:7px; border-radius:50%; background:#94a3b8; flex-shrink:0; }',
+    '.rec-dot { width:8px; height:8px; border-radius:50%; background:#94a3b8; flex-shrink:0; }',
     '#tp-btn-rec.recording .rec-dot { background:#fff; }',
     '@keyframes pulseRec { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.7)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,0)} }',
     '.tp-modal { position:fixed; inset:0; z-index:1200; background:rgba(2,6,23,.86); display:none; padding:14px; }',
@@ -50,7 +53,7 @@
     '.t-btn { flex:1; padding:8px 6px; border-radius:8px; border:none; font-size:12px; font-weight:700; color:#fff; cursor:pointer; }',
     '.chk-wrap { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#e2e8f0; cursor:pointer; user-select:none; }',
     '.chk-wrap input { width:18px; height:18px; accent-color:#38bdf8; }',
-    '#poi-input { width:100%; padding:12px; border-radius:10px; border:1px solid #38bdf8; background:#1e293b; color:#fff; font-size:16px; font-weight:700; margin:12px 0; user-select:text; }',
+    '#poi-input, #trip-lbl-input { width:100%; padding:12px; border-radius:10px; border:1px solid #38bdf8; background:#1e293b; color:#fff; font-size:16px; font-weight:700; margin:12px 0; user-select:text; }',
     '.poi-pin { width:22px; height:22px; background:#0d9488; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.6); }',
     '#jam-banner { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:990; background:#b91c1c; border:2px solid #facc15; color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; font-weight:800; display:none; box-shadow:0 6px 20px rgba(0,0,0,.6); }',
     '#tp-btn-recenter { position:fixed; bottom:162px; right:14px; z-index:1050; background:#0284c7; border:2px solid #bae6fd; color:#fff; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:800; display:none; align-items:center; gap:6px; box-shadow:0 6px 18px rgba(0,0,0,.65); cursor:pointer; }'
@@ -81,14 +84,16 @@
         '<button id="tp-btn-poi" class="tp-action-btn">📍 POI</button>' +
         '<button id="tp-btn-trips" class="tp-action-btn">📁 Datos</button>' +
         '<button id="tp-btn-rec" class="tp-action-btn"><span class="rec-dot"></span><span id="tp-rec-lbl">REC</span></button>' +
-        '<button id="tp-btn-cong" class="tp-action-btn">🚦 Tráf</button>' +
-        '<button id="tp-btn-rad" class="tp-action-btn">📡 Rad</button>' +
         '<button id="tp-btn-reset" class="tp-action-btn">↻ 0.0</button>' +
       '</div>'
     );
   }
 
   document.body.insertAdjacentHTML('beforeend',
+    '<div id="tp-top-circles">' +
+      '<button id="tp-btn-cong" class="tp-circle-btn" title="Congestión">🚦</button>' +
+      '<button id="tp-btn-rad" class="tp-circle-btn" title="Radares">📡</button>' +
+    '</div>' +
     '<button id="tp-btn-recenter">🎯 Mi ubicación</button>' +
     '<div id="jam-banner">⚠️ Embotellamiento a 2 km</div>' +
     '<div id="trips-modal" class="tp-modal"><div class="modal-box">' +
@@ -102,6 +107,12 @@
       '<div id="poi-meta" style="font-size:12px;color:#94a3b8;margin-top:8px;"></div>' +
       '<input id="poi-input" type="text" maxlength="40" value="AUTO" placeholder="Etiqueta..." />' +
       '<button id="btn-save-poi" class="t-btn" style="background:#0d9488;padding:12px;font-size:14px;">Guardar POI</button>' +
+    '</div></div>' +
+    '<div id="trip-lbl-modal" class="tp-modal"><div class="modal-box" style="padding:16px;">' +
+      '<div class="modal-header" style="padding:0 0 10px 0;"><h3>Etiqueta del Trayecto</h3><button id="btn-close-trip-lbl" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>' +
+      '<div id="trip-lbl-meta" style="font-size:12px;color:#94a3b8;margin-top:8px;"></div>' +
+      '<input id="trip-lbl-input" type="text" maxlength="40" placeholder="Ej: Viaje_Calafate (opcional)..." />' +
+      '<button id="btn-confirm-trip-lbl" class="t-btn" style="background:#16a34a;padding:12px;font-size:14px;">Confirmar</button>' +
     '</div></div>'
   );
   /* Parte 2: Controles de Reset, Congestión, Radares, IndexedDB v3 y Caché Offline AMBA */
@@ -685,7 +696,7 @@
     for (let i = 0; i < n; i++) if (keep[i]) out.push(pts[i]);
     return out;
   }
-  /* Parte 6: Persistencia de Trayectos, WatchPosition 3D y POIs con Altitud */
+  /* Parte 6: Persistencia de Trayectos, Etiqueta al Guardar y WatchPosition 3D */
   function toggleTripOnMap(trip, show) {
     if (typeof map === 'undefined' || !map || typeof L === 'undefined') return;
     if (activeTripLayers.has(trip.id)) {
@@ -697,8 +708,9 @@
       const latlngs = trip.points.map(p => [Number(p[0]), Number(p[1])]);
       if (latlngs.length >= 2) {
         const col = routeColors[trip.id % routeColors.length];
+        const titleTag = trip.label ? '[' + escHtml(trip.label) + '] ' : '';
         const grp = L.layerGroup([
-          L.polyline(latlngs, { color: col, weight: 6, opacity: 0.92 }).bindPopup(escHtml(trip.date) + ' - ' + escHtml(trip.route) + ' (' + escHtml(trip.km) + ' km)'),
+          L.polyline(latlngs, { color: col, weight: 6, opacity: 0.92 }).bindPopup(titleTag + escHtml(trip.date) + ' - ' + escHtml(trip.route) + ' (' + escHtml(trip.km) + ' km)'),
           L.circleMarker(latlngs[0], { radius: 6, color: '#fff', fillColor: '#22c55e', fillOpacity: 1 }),
           L.circleMarker(latlngs[latlngs.length - 1], { radius: 6, color: '#fff', fillColor: '#ef4444', fillOpacity: 1 })
         ]).addTo(map);
@@ -724,12 +736,13 @@
   const btnRec = document.getElementById('tp-btn-rec');
   const recLbl = document.getElementById('tp-rec-lbl');
 
-  async function flushTrip(completed) {
-    if (!sessionId || ramPoints.length < 2) return;
+  async function flushTrip(completed, customLabel) {
+    if (!sessionId || ramPoints.length < 2) return null;
     const cleanPts = completed ? simplifyDPIterative(ramPoints, 3) : ramPoints.slice();
     const tripObj = {
       id: sessionId,
       date: startTimeStr,
+      label: (customLabel || '').trim(),
       route: (startStreet || 'Origen') + ' -> ' + (endStreet || 'Destino'),
       km: (tripMeters / 1000).toFixed(2),
       altRange: calcMinMaxAlt(cleanPts),
@@ -742,6 +755,7 @@
       localStorage.removeItem(EMERGENCY_KEY);
       toggleTripOnMap(tripObj, true);
     }
+    return tripObj;
   }
 
   dbGetAll('trips').then(async trips => {
@@ -778,7 +792,7 @@
       } else if (pts.length >= 2) {
         const closedPts = simplifyDPIterative(pts, 3);
         const closed = {
-          id: active.id, date: active.date,
+          id: active.id, date: active.date, label: 'Recuperado',
           route: (active.route || 'Ruta') + ' (Recuperado)',
           km: ((emerg && emerg.id === active.id ? emerg.tripMeters / 1000 : parseFloat(active.km || '0'))).toFixed(2),
           altRange: calcMinMaxAlt(closedPts),
@@ -794,6 +808,27 @@
     }
     trips.forEach(t => { if (t.completed !== false && visibleTripIds.has(t.id)) toggleTripOnMap(t, true); });
   }).catch(() => {});
+
+  const tripLblModal = document.getElementById('trip-lbl-modal');
+  const tripLblInput = document.getElementById('trip-lbl-input');
+  let onTripLabelConfirm = null;
+
+  function askTripLabel(metaText, initialVal, cb) {
+    onTripLabelConfirm = cb;
+    document.getElementById('trip-lbl-meta').textContent = metaText;
+    tripLblInput.value = initialVal || '';
+    tripLblModal.classList.add('open');
+    setTimeout(() => { tripLblInput.focus(); tripLblInput.select(); }, 80);
+  }
+  document.getElementById('btn-confirm-trip-lbl').onclick = () => {
+    const val = (tripLblInput.value || '').trim();
+    tripLblModal.classList.remove('open');
+    if (onTripLabelConfirm) { const fn = onTripLabelConfirm; onTripLabelConfirm = null; fn(val); }
+  };
+  document.getElementById('btn-close-trip-lbl').onclick = () => {
+    tripLblModal.classList.remove('open');
+    if (onTripLabelConfirm) { const fn = onTripLabelConfirm; onTripLabelConfirm = null; fn(''); }
+  };
 
   if (btnRec) {
     btnRec.onclick = async () => {
@@ -820,9 +855,12 @@
         isRecording = false; btnRec.classList.remove('recording'); recLbl.textContent = 'REC';
         stopBackgroundKeepAlive();
         if (liveLine && typeof map !== 'undefined' && map) { map.removeLayer(liveLine); liveLine = null; }
-        await flushTrip(true);
-        sessionId = null; ramPoints = [];
-        if (typeof speakText === 'function') speakText('Recorrido guardado');
+        const kmTxt = (tripMeters / 1000).toFixed(2) + ' km';
+        askTripLabel('Recorrido: ' + kmTxt + ' • Escribí una etiqueta para el archivo:', '', async lbl => {
+          await flushTrip(true, lbl);
+          sessionId = null; ramPoints = [];
+          if (typeof speakText === 'function') speakText('Recorrido guardado');
+        });
       }
     };
   }
@@ -869,7 +907,7 @@
       }, error, opts);
     };
   }
-  /* Parte 7: POIs 3D, Exportación KML/GPX/CSV, Modal y Gestor Offline AMBA vs Viajes */
+  /* Parte 7: POIs 3D, Exportación AAAA-MM-DD_HH-MM_Etiqueta y Gestor Offline AMBA */
   let poisVisible = localStorage.getItem('rv_pois_visible') !== 'false';
   const poiMarkersMap = new Map();
   const poiLayerGroup = typeof L !== 'undefined' ? L.layerGroup() : null;
@@ -934,16 +972,34 @@
     });
   }
 
-  async function shareTripFiles(trip) {
-    const kmlCoords = trip.points.map(p => p[1] + ',' + p[0] + ',' + (typeof p[3] === 'number' ? p[3] : 0)).join('\n');
-    const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(trip.route) + '</name><Placemark><name>' + escHtml(trip.date) + ' (' + trip.km + ' km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
-    const gpxPts = trip.points.map(p => '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (typeof p[3] === 'number' ? '<ele>' + p[3] + '</ele>' : '') + '<time>' + new Date(p[2] || trip.id).toISOString() + '</time></trkpt>').join('');
-    const gpx = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + escHtml(trip.route) + '</name><trkseg>' + gpxPts + '</trkseg></trk></gpx>';
-    const slug = trip.date.replace(/[\/:,\s]+/g, '_');
-    await shareFilesUniversal([
-      new File([kml], 'recorrido_' + slug + '.kml', { type: 'application/vnd.google-earth.kml+xml' }),
-      new File([gpx], 'recorrido_' + slug + '.gpx', { type: 'application/gpx+xml' })
-    ], 'Recorrido ' + trip.date);
+  function formatTripFilenamePrefix(trip, customLabel) {
+    const d = new Date(trip.id || Date.now());
+    const pad = n => String(n).padStart(2, '0');
+    const base = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}`;
+    const cleanLbl = (customLabel || '').trim()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    return cleanLbl ? `${base}_${cleanLbl}` : base;
+  }
+
+  async function exportTripWithPrompt(trip) {
+    askTripLabel('Nombre/etiqueta para el archivo (opcional):', trip.label || '', async lbl => {
+      if (lbl !== (trip.label || '')) {
+        trip.label = lbl;
+        await dbPut('trips', trip);
+      }
+      const prefix = formatTripFilenamePrefix(trip, lbl);
+      const docTitle = (lbl ? lbl + ' - ' : '') + trip.route;
+      const kmlCoords = trip.points.map(p => p[1] + ',' + p[0] + ',' + (typeof p[3] === 'number' ? p[3] : 0)).join('\n');
+      const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(docTitle) + '</name><Placemark><name>' + escHtml(prefix) + ' (' + trip.km + ' km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
+      const gpxPts = trip.points.map(p => '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (typeof p[3] === 'number' ? '<ele>' + p[3] + '</ele>' : '') + '<time>' + new Date(p[2] || trip.id).toISOString() + '</time></trkpt>').join('');
+      const gpx = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + escHtml(docTitle) + '</name><trkseg>' + gpxPts + '</trkseg></trk></gpx>';
+      await shareFilesUniversal([
+        new File([kml], prefix + '.kml', { type: 'application/vnd.google-earth.kml+xml' }),
+        new File([gpx], prefix + '.gpx', { type: 'application/gpx+xml' })
+      ], prefix);
+      if (modal.classList.contains('open')) renderTripsTab();
+    });
   }
 
   document.getElementById('btn-export-csv').onclick = async () => {
@@ -952,8 +1008,9 @@
     const escCsv = v => '"' + String(v).replace(/["<>{}|]/g, '').trim() + '"';
     const rows = ['Nombre,Fecha,Calle,Latitud,Longitud,Altitud_m'];
     pois.forEach(p => rows.push([escCsv(p.label), escCsv(p.date), escCsv(p.street), p.lat, p.lon, typeof p.alt === 'number' ? p.alt : ''].join(',')));
-    const slug = new Date().toLocaleDateString('es-AR').replace(/\//g, '-');
-    await shareFilesUniversal([new File([rows.join('\n')], 'pois_' + slug + '.csv', { type: 'text/csv;charset=utf-8' })], 'POIs Radar Vial');
+    const d = new Date(); const pad = n => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}`;
+    await shareFilesUniversal([new File([rows.join('\n')], stamp + '_pois.csv', { type: 'text/csv;charset=utf-8' })], 'POIs Radar Vial');
   };
 
   const modal = document.getElementById('trips-modal'), listEl = document.getElementById('tp-list'), toolbarEl = document.getElementById('tp-toolbar');
@@ -1001,7 +1058,8 @@
       const lbl = document.createElement('label'); lbl.className = 'chk-wrap';
       const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = visibleTripIds.has(t.id);
       chk.onchange = () => toggleTripOnMap(t, chk.checked);
-      const spDate = document.createElement('span'); spDate.className = 'trip-date'; spDate.textContent = t.date;
+      const spDate = document.createElement('span'); spDate.className = 'trip-date';
+      spDate.textContent = (t.label ? '🏷️ ' + t.label + ' • ' : '') + t.date;
       lbl.append(chk, spDate);
       const altStr = t.altRange ? ` • ⛰️ ${t.altRange.min}-${t.altRange.max}m` : '';
       const spKm = document.createElement('span'); spKm.className = 'trip-km'; spKm.textContent = t.km + ' km' + altStr;
@@ -1013,7 +1071,7 @@
         const pts = t.points.map(p => [Number(p[0]), Number(p[1])]);
         if (pts.length >= 2) centerAndHold(pts);
       });
-      const bShare = makeBtn('📤 Enviar', '#16a34a', () => shareTripFiles(t));
+      const bShare = makeBtn('📤 Enviar', '#16a34a', () => exportTripWithPrompt(t));
       const bDel = makeBtn('🗑', '#dc2626', async () => { toggleTripOnMap(t, false); await dbDel('trips', t.id); card.remove(); });
       bDel.style.flex = '0 0 40px';
       btns.append(bFocus, bShare, bDel); card.append(top, rt, btns); listEl.appendChild(card);
