@@ -1,39 +1,43 @@
-/* tracker_pro.js v6.1 - Optimizado, Anti-Suspension J4+, Reanudacion Automatica y Filtro Autopista/Colectora */
+/* tracker_pro.js v6.3 - Parte 1: Estilos, UI, Emblema Malvinas, Altura e IndexedDB v3 */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
 
-  const TOMTOM_API_KEY = ""; // Opcional: clave gratuita TomTom para alerta a 2 km
-  const RESUME_WINDOW_MS = 45 * 60 * 1000; // 45 min para retomar viaje interrumpido
+  const TOMTOM_API_KEY = ""; // Opcional: clave gratuita TomTom
+  const MALVINAS_ICON = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5Ojf/2wBDAQoKCg0MDRoPDxo3JR8lNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzf/wAARCAAsAD4DASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAABAUCAwYBB//EAC0QAAIBAwMDAgYCAwEAAAAAAAECAwAEEQUSITFBURNxBhQiMmGBkaFikrHh/8QAGQEAAwEBAQAAAAAAAAAAAAAAAQIEAAMF/8QAIREAAgICAgIDAQAAAAAAAAAAAQIAAxIhETETIgRBgaH/2gAMAwEAAhEDEQA/AFrXLW0oDltrj6cISPY46U1026jmXmQAj7gTS+22SK28jgULC4hcxRyRqzksGuG2q/8Aju7HuK88Ln6juUk47M1yTQuMI+498UPcMGOV/vvWdtrtbeQ24i2zlgEiTClh15J484IPNTN5dWbNHdW8jiMnJHDgHkZP2n+j4FEfHYbgNq9R3Hk884q8EhSWPH4pVM8zkW0TKZygkBTwehI6gUY0Ulvbb57kxR7QXXAYoT1we4zTD41r88DqA31rxye5Xd3BXIAPvml7XA74oj5S6uQxiaJ0DELIGGGHkUrldklZGGGU4YfmlNToPYQ5qx0ZRHdqJDGWUc468n9eKutrKXUbl7dGt/UaMvEXYJkDngscE9/YGgLW6ktb6KYLHIm/lWUBh2yD+OoB4zTCTS7i/wB0ggdVZsenNxtA6YPPP6812qqLbWI9gXTTU/DKwvFdW+qRR3klku71LPO1AMjDZUL1GMpn9UTPqmmRaLc3jWkhmjdUiiE+BIzfnHGBkn2pdJ8WS6Avyirl5SZXSO3DBix+o5P74/is5Pey67rkDTL6UZJEUQQIEA5OVHBJPJ8jA7VS3lVwA35OK+NlJKxtodg97qg1G5sjJaGZfWnEuDbksAAGP3AA4I68k8V6Q3w9puCpWX/f/wArGXmv/J2qafMI4rSX6cLbDZz5Pbnv+PxS2X4o1myVLa01q0nCSiFRNEGdT2DNke3P/afx2VjZ/sXNLD1NLffDek2izW7axLYQrtkjC3IDpgc53dia89uvSkv5/lryW7jVsCdwo3e23g+4qc1zLrl383q0kczrwoEe1V9gef2a5M8ceFj24HgVFbbl6yhE43FyRLL9MgBU8EHuKItmvLDeLWX1kdNgErEen3B8nHYUDGxznPNFxyNjrSB2Q8qYxUNoidSO4LNNdTNLMRyzdh4qFjqUlhcCVVEpDHem4biuOnv1I/ijrZmPBPWqbhEV94jTeRjdjnFBLmV8vuZqwy4/UHnvp7iKaCGUXVszkoZyd6fvt1PB/kVy3s45EzKoAxtKKTtx4x396saNJHG9Qcc+KvLYAUAAUbLmczJWFlbssQEa8BRxVLu5YkLmoXJywz3qMsjLjbSgajGf/9k=";
 
   const style = document.createElement('style');
   style.textContent = [
-    '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:76px !important; left:12px !important; }',
+    '#street-name { display:none !important; }',
+    '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:14px !important; left:12px !important; }',
     '#limit-number { font-size:70px !important; letter-spacing:-3px !important; }',
-    '#radar-alert { left:174px !important; top:76px !important; }',
-    '#bottom-card { flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:10px !important; }',
-    '#tp-metrics-row { display:flex; width:100%; align-items:stretch; }',
-    '#col-speed, #col-odo { flex:1; min-width:0; cursor:pointer; }',
-    '#speed-val { font-size:clamp(40px, 11.5vw, 54px) !important; font-variant-numeric:tabular-nums; }',
-    '#odo-val { font-size:clamp(36px, 10.5vw, 48px) !important; font-variant-numeric:tabular-nums; }',
+    '#radar-alert { left:174px !important; top:14px !important; }',
+    '#bottom-card { flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:8px !important; }',
+    '#tp-metrics-row { display:flex; width:100%; align-items:center; gap:6px; }',
+    '#col-speed, #col-odo { flex:1; min-width:0; }',
+    '#tp-center-badge { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:68px; }',
+    '#tp-malvinas-img { width:54px; height:36px; object-fit:cover; border-radius:6px; border:1px solid rgba(255,255,255,0.35); box-shadow:0 2px 6px rgba(0,0,0,0.6); }',
+    '#tp-alt-badge { font-size:12px; font-weight:800; color:#38bdf8; background:#0f172a; border:1px solid rgba(56,189,248,0.4); border-radius:8px; padding:2px 6px; white-space:nowrap; font-variant-numeric:tabular-nums; }',
+    '#speed-val { font-size:clamp(38px, 11vw, 52px) !important; font-variant-numeric:tabular-nums; }',
+    '#odo-val { font-size:clamp(34px, 10vw, 46px) !important; font-variant-numeric:tabular-nums; }',
     '#reset-odo-btn { display:none !important; }',
-    '#tp-btn-bar { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; width:100%; }',
-    '.tp-action-btn { height:40px; border-radius:12px; border:1px solid rgba(255,255,255,0.2); background:#1e293b; color:#f8fafc; font-size:clamp(11px, 3.1vw, 13px); font-weight:800; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; white-space:nowrap; overflow:hidden; padding:0 4px; }',
+    '#tp-btn-bar { display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; width:100%; }',
+    '.tp-action-btn { height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:#1e293b; color:#f8fafc; font-size:clamp(10px, 2.7vw, 12px); font-weight:800; display:flex; align-items:center; justify-content:center; gap:3px; cursor:pointer; white-space:nowrap; overflow:hidden; padding:0 3px; }',
     '.tp-action-btn:active { transform:scale(0.95); }',
     '#tp-btn-poi { background:#0f766e; border-color:#5eead4; }',
     '#tp-btn-rec.recording { background:#dc2626; border-color:#fca5a5; animation:pulseRec 1.4s infinite; }',
     '#tp-btn-reset.confirm { background:#dc2626; border-color:#facc15; }',
-    '.rec-dot { width:8px; height:8px; border-radius:50%; background:#94a3b8; flex-shrink:0; }',
+    '.tp-toggle-on { background:#0369a1 !important; border-color:#7dd3fc !important; color:#fff !important; }',
+    '.tp-toggle-off { background:#334155 !important; border-color:rgba(255,255,255,0.12) !important; color:#94a3b8 !important; }',
+    '.rec-dot { width:7px; height:7px; border-radius:50%; background:#94a3b8; flex-shrink:0; }',
     '#tp-btn-rec.recording .rec-dot { background:#fff; }',
     '@keyframes pulseRec { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.7)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,0)} }',
-    '#tp-btn-recenter { position:fixed; right:14px; bottom:168px; z-index:1050; background:#0284c7; color:#fff; border:2px solid #bae6fd; border-radius:999px; padding:10px 16px; font-size:13px; font-weight:800; box-shadow:0 6px 18px rgba(0,0,0,.65); display:none; align-items:center; gap:6px; cursor:pointer; }',
-    '#tp-btn-recenter.show { display:flex; }',
     '.tp-modal { position:fixed; inset:0; z-index:1200; background:rgba(2,6,23,.86); display:none; padding:14px; }',
     '.tp-modal.open { display:flex; }',
     '.modal-box { background:#0f172a; border:1px solid rgba(255,255,255,.2); border-radius:20px; width:100%; max-width:500px; margin:auto; max-height:86vh; display:flex; flex-direction:column; overflow:hidden; }',
     '.modal-header { padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.12); display:flex; justify-content:space-between; align-items:center; }',
     '.tp-tabs { display:flex; border-bottom:1px solid rgba(255,255,255,.12); background:#1e293b; }',
-    '.tp-tab { flex:1; padding:11px; text-align:center; font-size:13px; font-weight:800; color:#94a3b8; border:none; background:none; cursor:pointer; }',
+    '.tp-tab { flex:1; padding:10px; text-align:center; font-size:12px; font-weight:800; color:#94a3b8; border:none; background:none; cursor:pointer; }',
     '.tp-tab.active { color:#fff; border-bottom:3px solid #38bdf8; background:#0f172a; }',
     '#tp-toolbar { padding:10px 14px; background:#1e293b; border-bottom:1px solid rgba(255,255,255,.1); display:none; justify-content:space-between; align-items:center; gap:8px; }',
     '#tp-list { padding:12px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; }',
@@ -48,27 +52,37 @@
     '.chk-wrap input { width:18px; height:18px; accent-color:#38bdf8; }',
     '#poi-input { width:100%; padding:12px; border-radius:10px; border:1px solid #38bdf8; background:#1e293b; color:#fff; font-size:16px; font-weight:700; margin:12px 0; user-select:text; }',
     '.poi-pin { width:22px; height:22px; background:#0d9488; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.6); }',
-    '#jam-banner { position:fixed; top:74px; left:50%; transform:translateX(-50%); z-index:990; background:#b91c1c; border:2px solid #facc15; color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; font-weight:800; display:none; box-shadow:0 6px 20px rgba(0,0,0,.6); }'
+    '#jam-banner { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:990; background:#b91c1c; border:2px solid #facc15; color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; font-weight:800; display:none; box-shadow:0 6px 20px rgba(0,0,0,.6); }',
+    '#tp-btn-recenter { position:fixed; bottom:162px; right:14px; z-index:1050; background:#0284c7; border:2px solid #bae6fd; color:#fff; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:800; display:none; align-items:center; gap:6px; box-shadow:0 6px 18px rgba(0,0,0,.65); cursor:pointer; }'
   ].join('\n');
   document.head.appendChild(style);
+
+  let congestionEnabled = localStorage.getItem('rv_congestion_on') !== 'false';
+  let radarsEnabled = localStorage.getItem('rv_radars_on') !== 'false';
+  window._tpCurrentStreet = '';
+  window._tpCurrentAlt = null;
 
   const bottomCard = document.getElementById('bottom-card');
   const colSpeed = document.getElementById('col-speed');
   const colOdo = document.getElementById('col-odo');
   if (bottomCard && colSpeed && colOdo) {
-    Array.from(bottomCard.children).forEach(ch => {
-      if (ch !== colSpeed && ch !== colOdo) ch.style.display = 'none';
-    });
+    Array.from(bottomCard.children).forEach(ch => { ch.style.display = 'none'; });
     const metricsRow = document.createElement('div');
     metricsRow.id = 'tp-metrics-row';
+    const centerBadge = document.createElement('div');
+    centerBadge.id = 'tp-center-badge';
+    centerBadge.innerHTML = '<img id="tp-malvinas-img" src="' + MALVINAS_ICON + '" alt="Malvinas"><div id="tp-alt-badge">⛰️ -- m</div>';
     metricsRow.appendChild(colSpeed);
+    metricsRow.appendChild(centerBadge);
     metricsRow.appendChild(colOdo);
     bottomCard.appendChild(metricsRow);
     bottomCard.insertAdjacentHTML('beforeend',
       '<div id="tp-btn-bar">' +
         '<button id="tp-btn-poi" class="tp-action-btn">📍 POI</button>' +
-        '<button id="tp-btn-trips" class="tp-action-btn">📁 Viajes</button>' +
+        '<button id="tp-btn-trips" class="tp-action-btn">📁 Datos</button>' +
         '<button id="tp-btn-rec" class="tp-action-btn"><span class="rec-dot"></span><span id="tp-rec-lbl">REC</span></button>' +
+        '<button id="tp-btn-cong" class="tp-action-btn">🚦 Tráf</button>' +
+        '<button id="tp-btn-rad" class="tp-action-btn">📡 Rad</button>' +
         '<button id="tp-btn-reset" class="tp-action-btn">↻ 0.0</button>' +
       '</div>'
     );
@@ -78,9 +92,9 @@
     '<button id="tp-btn-recenter">🎯 Mi ubicación</button>' +
     '<div id="jam-banner">⚠️ Embotellamiento a 2 km</div>' +
     '<div id="trips-modal" class="tp-modal"><div class="modal-box">' +
-      '<div class="modal-header"><h3>Guardados</h3><button id="btn-close-modal" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>' +
-      '<div class="tp-tabs"><button id="tab-trips" class="tp-tab active">Recorridos</button><button id="tab-pois" class="tp-tab">POIs</button></div>' +
-      '<div id="tp-toolbar"><label class="chk-wrap"><input type="checkbox" id="chk-show-pois"> Mostrar POIs en el mapa</label><button id="btn-export-csv" class="t-btn" style="background:#16a34a;flex:0 0 auto;padding:7px 12px;">📤 CSV</button></div>' +
+      '<div class="modal-header"><div style="display:flex;align-items:center;gap:8px;"><img src="' + MALVINAS_ICON + '" style="width:32px;height:22px;border-radius:4px;"><h3>Guardados y Mapas</h3></div><button id="btn-close-modal" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>' +
+      '<div class="tp-tabs"><button id="tab-trips" class="tp-tab active">Recorridos</button><button id="tab-pois" class="tp-tab">POIs</button><button id="tab-maps" class="tp-tab">Mapas</button></div>' +
+      '<div id="tp-toolbar"><label class="chk-wrap"><input type="checkbox" id="chk-show-pois"> Mostrar POIs</label><button id="btn-export-csv" class="t-btn" style="background:#16a34a;flex:0 0 auto;padding:7px 12px;">📤 CSV</button></div>' +
       '<div id="tp-list"></div>' +
     '</div></div>' +
     '<div id="poi-modal" class="tp-modal"><div class="modal-box" style="padding:16px;">' +
@@ -90,7 +104,7 @@
       '<button id="btn-save-poi" class="t-btn" style="background:#0d9488;padding:12px;font-size:14px;">Guardar POI</button>' +
     '</div></div>'
   );
-
+  /* Parte 2: Controles de Reset, Congestión, Radares, IndexedDB v3 y Caché Offline AMBA */
   let resetTimer = null;
   const tpReset = document.getElementById('tp-btn-reset');
   if (tpReset) {
@@ -115,21 +129,22 @@
 
   let dbPromise = null;
   function getDB() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((res, rej) => {
-      const req = indexedDB.open('RadarVialDB', 2);
-      req.onupgradeneeded = e => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains('trips')) db.createObjectStore('trips', { keyPath: 'id' });
-        if (!db.objectStoreNames.contains('pois')) db.createObjectStore('pois', { keyPath: 'id' });
-      };
-      req.onsuccess = e => {
-        const db = e.target.result;
-        db.onversionchange = () => { db.close(); dbPromise = null; };
-        res(db);
-      };
-      req.onerror = e => { dbPromise = null; rej(e.target.error); };
-    });
+    if (!dbPromise) {
+      dbPromise = new Promise((res, rej) => {
+        const req = indexedDB.open('RadarVialDB', 3);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('trips')) db.createObjectStore('trips', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('pois')) db.createObjectStore('pois', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('tiles')) {
+            const ts = db.createObjectStore('tiles', { keyPath: 'key' });
+            ts.createIndex('by_zone', 'zone', { unique: false });
+          }
+        };
+        req.onsuccess = e => res(e.target.result);
+        req.onerror = e => { dbPromise = null; rej(e.target.error); };
+      });
+    }
     return dbPromise;
   }
   async function dbPut(store, item) {
@@ -141,123 +156,201 @@
       tx.onerror = e => rej(e.target.error);
     });
   }
+  async function dbGet(store, key) {
+    const db = await getDB();
+    return new Promise(res => {
+      const tx = db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).get(key);
+      req.onsuccess = () => res(req.result || null);
+      req.onerror = () => res(null);
+    });
+  }
   async function dbGetAll(store) {
     const db = await getDB();
     return new Promise((res, rej) => {
       const tx = db.transaction(store, 'readonly');
       const req = tx.objectStore(store).getAll();
-      req.onsuccess = () => res((req.result || []).sort((a, b) => b.id - a.id));
+      req.onsuccess = () => res(req.result.sort((a, b) => (b.id || 0) - (a.id || 0)));
       req.onerror = e => rej(e.target.error);
     });
   }
   async function dbDel(store, id) {
     const db = await getDB();
-    return new Promise((res, rej) => {
+    return new Promise(res => {
       const tx = db.transaction(store, 'readwrite');
       tx.objectStore(store).delete(id);
       tx.oncomplete = () => res();
-      tx.onerror = e => rej(e.target.error);
     });
   }
   function escHtml(s) {
     return String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&#39;', '"': '&quot;' }[c]));
   }
-  function getSafeCoords() {
-    const lat = (typeof lastLat === 'number' && !isNaN(lastLat)) ? lastLat : null;
-    const lon = (typeof lastLon === 'number' && !isNaN(lastLon)) ? lastLon : null;
-    return (lat !== null && lon !== null) ? { lat, lon } : null;
+
+  function isCoordInAmba(lat, lon) {
+    return lat >= -35.05 && lat <= -34.30 && lon >= -59.05 && lon <= -57.85;
   }
 
-  let wakeLockObj = null, silentAudio = null, silentBlobUrl = null, audioCtx = null;
-  function createModulatedWavUrl() {
-    const sampleRate = 8000, samples = sampleRate * 2;
-    const buf = new ArrayBuffer(44 + samples);
-    const view = new DataView(buf);
-    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-    writeStr(0, 'RIFF'); view.setUint32(4, 36 + samples, true); writeStr(8, 'WAVE');
-    writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true);
-    view.setUint16(32, 1, true); view.setUint16(34, 8, true); writeStr(36, 'data'); view.setUint32(40, samples, true);
-    const bytes = new Uint8Array(buf, 44);
-    for (let i = 0; i < samples; i++) bytes[i] = 128 + Math.round(Math.sin(i * 0.03) * 2);
-    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-  }
-  async function startBackgroundKeepAlive() {
+  async function pruneRoamingTiles() {
     try {
-      if ('wakeLock' in navigator && !wakeLockObj) {
-        wakeLockObj = await navigator.wakeLock.request('screen');
-        wakeLockObj.addEventListener('release', () => { wakeLockObj = null; });
-      }
+      const db = await getDB();
+      const tx = db.transaction('tiles', 'readwrite');
+      const idx = tx.objectStore('tiles').index('by_zone');
+      const req = idx.getAll('roaming');
+      req.onsuccess = () => {
+        const items = req.result || [];
+        let totalBytes = items.reduce((acc, it) => acc + (it.size || 15000), 0);
+        if (totalBytes <= 60 * 1024 * 1024) return;
+        items.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        for (const it of items) {
+          if (totalBytes <= 45 * 1024 * 1024) break;
+          tx.objectStore('tiles').delete(it.key);
+          totalBytes -= (it.size || 15000);
+        }
+      };
     } catch (e) {}
-    try {
-      if (!silentAudio) {
-        silentBlobUrl = createModulatedWavUrl();
-        silentAudio = new Audio(silentBlobUrl);
-        silentAudio.loop = true;
-        silentAudio.volume = 0.02;
-      }
-      await silentAudio.play();
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: 'Radar Vial GPS', artist: 'Grabando recorrido activo' });
-        navigator.mediaSession.playbackState = 'playing';
-      }
-    } catch (e) {}
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && !audioCtx) {
-        audioCtx = new AC();
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.frequency.value = 18; gain.gain.value = 0.001;
-        osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
-      } else if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
-    } catch (e) {}
-  }
-  function stopBackgroundKeepAlive() {
-    if (wakeLockObj) { try { wakeLockObj.release(); } catch (e) {} wakeLockObj = null; }
-    if (silentAudio) { try { silentAudio.pause(); } catch (e) {} }
-    if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = 'none'; } catch (e) {} }
-    if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
   }
 
+  if (typeof L !== 'undefined' && L.TileLayer && !L.TileLayer.prototype._tpOfflinePatched) {
+    L.TileLayer.prototype._tpOfflinePatched = true;
+    const origCreateTile = L.TileLayer.prototype.createTile;
+    L.TileLayer.prototype.createTile = function (coords, done) {
+      const url = this.getTileUrl(coords);
+      if (url.includes('tomtom.com')) return origCreateTile.call(this, coords, done);
+      const tile = document.createElement('img');
+      tile.alt = '';
+      tile.setAttribute('role', 'presentation');
+      if (this.options.crossOrigin || this.options.crossOrigin === '') tile.crossOrigin = this.options.crossOrigin === true ? '' : this.options.crossOrigin;
+      const tileKey = `${coords.z}/${coords.x}/${coords.y}`;
+      dbGet('tiles', tileKey).then(rec => {
+        if (rec && rec.blob) {
+          const objUrl = URL.createObjectURL(rec.blob);
+          tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
+          tile.onerror = () => { URL.revokeObjectURL(objUrl); tile.src = url; };
+          tile.src = objUrl;
+        } else {
+          fetch(url, { mode: 'cors' }).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
+            const n = Math.pow(2, coords.z);
+            const lon = (coords.x / n) * 360 - 180;
+            const latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * coords.y / n)));
+            const lat = latRad * 180 / Math.PI;
+            const zone = isCoordInAmba(lat, lon) ? 'amba' : 'roaming';
+            dbPut('tiles', { key: tileKey, blob, zone, size: blob.size, ts: Date.now() }).then(() => {
+              if (zone === 'roaming' && Math.random() < 0.05) pruneRoamingTiles();
+            });
+            const objUrl = URL.createObjectURL(blob);
+            tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
+            tile.src = objUrl;
+          }).catch(() => {
+            tile.onload = () => done(null, tile);
+            tile.onerror = e => done(e, tile);
+            tile.src = url;
+          });
+        }
+      });
+      return tile;
+    };
+  }
+  /* Parte 3: Foco Libre, Toggles Congestión/Radares y Motor Híbrido TomTom + Overpass */
   let userCustomZoom = null;
-  const recenterBtn = document.getElementById('tp-btn-recenter');
-  function setFreeExploreMode(lock) {
-    window._tpFocusLock = lock;
-    if (recenterBtn) recenterBtn.classList.toggle('show', Boolean(lock));
-  }
-  function recenterToUser() {
-    userCustomZoom = null;
-    setFreeExploreMode(false);
-    const c = getSafeCoords();
-    if (c && typeof map !== 'undefined' && map) {
-      map.setView(new L.LatLng(c.lat, c.lon), 16, { _tpResetZoom: true, _tpForce: true });
+  let trafficLayer = null;
+  const btnRecenter = document.getElementById('tp-btn-recenter');
+  const btnCong = document.getElementById('tp-btn-cong');
+  const btnRad = document.getElementById('tp-btn-rad');
+
+  function syncTrafficState() {
+    if (btnCong) {
+      btnCong.classList.toggle('tp-toggle-on', congestionEnabled);
+      btnCong.classList.toggle('tp-toggle-off', !congestionEnabled);
+    }
+    if (!congestionEnabled) {
+      const jb = document.getElementById('jam-banner');
+      if (jb) jb.style.display = 'none';
+      if (trafficLayer && typeof map !== 'undefined' && map) map.removeLayer(trafficLayer);
+    } else if (TOMTOM_API_KEY && typeof map !== 'undefined' && map && typeof L !== 'undefined') {
+      if (!map.getPane('trafficPane')) {
+        map.createPane('trafficPane');
+        map.getPane('trafficPane').style.zIndex = 450;
+      }
+      if (!trafficLayer) {
+        const ttTileBase = 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=';
+        trafficLayer = L.tileLayer(ttTileBase + TOMTOM_API_KEY, { pane: 'trafficPane', opacity: 0.85, maxZoom: 19 });
+      }
+      if (!map.hasLayer(trafficLayer)) trafficLayer.addTo(map);
     }
   }
-  if (recenterBtn) recenterBtn.onclick = recenterToUser;
 
+  function syncRadarState() {
+    if (btnRad) {
+      btnRad.classList.toggle('tp-toggle-on', radarsEnabled);
+      btnRad.classList.toggle('tp-toggle-off', !radarsEnabled);
+    }
+    const ra = document.getElementById('radar-alert');
+    if (ra && !radarsEnabled) ra.style.display = 'none';
+  }
+
+  if (typeof window.speakText === 'function' && !window._tpSpeakPatched) {
+    window._tpSpeakPatched = true;
+    const origSpeak = window.speakText;
+    window.speakText = function (txt) {
+      if (!radarsEnabled && /radar|cámara|camara|fotocontrol|velocidad máxima/i.test(String(txt))) return;
+      return origSpeak.apply(this, arguments);
+    };
+  }
+
+  if (btnCong) {
+    btnCong.onclick = () => {
+      congestionEnabled = !congestionEnabled;
+      localStorage.setItem('rv_congestion_on', String(congestionEnabled));
+      syncTrafficState();
+      if (congestionEnabled && !TOMTOM_API_KEY && typeof speakText === 'function') {
+        speakText('Congestión activada. Falta clave TomTom');
+      }
+    };
+  }
+  if (btnRad) {
+    btnRad.onclick = () => {
+      radarsEnabled = !radarsEnabled;
+      localStorage.setItem('rv_radars_on', String(radarsEnabled));
+      syncRadarState();
+    };
+  }
+  syncTrafficState();
+  syncRadarState();
+
+  function setFreeExploration(locked) {
+    window._tpFocusLock = locked;
+    if (btnRecenter) btnRecenter.style.display = locked ? 'flex' : 'none';
+  }
+
+  let origMapSetView = null;
   if (typeof map !== 'undefined' && map) {
-    const origSetView = map.setView.bind(map);
+    origMapSetView = map.setView.bind(map);
     map.setView = function (center, zoom, opts) {
       if (window._tpFocusLock && !opts?._tpForce) return map;
       const targetZoom = (userCustomZoom !== null && !opts?._tpResetZoom) ? userCustomZoom : zoom;
-      return origSetView(center, targetZoom, opts);
+      return origMapSetView(center, targetZoom, opts);
     };
-    map.on('dragstart', () => setFreeExploreMode(true));
-    map.on('zoomend', () => { if (!window._tpFocusLock) userCustomZoom = map.getZoom(); });
-    const colSpd = document.getElementById('col-speed');
-    if (colSpd) colSpd.onclick = recenterToUser;
+    map.on('dragstart', () => setFreeExploration(true));
+    map.on('zoomend', () => {
+      if (!window._tpFocusLock) userCustomZoom = map.getZoom();
+    });
 
-    if (TOMTOM_API_KEY) {
-      map.createPane('trafficPane');
-      map.getPane('trafficPane').style.zIndex = 450;
-      L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=' + TOMTOM_API_KEY, { pane: 'trafficPane', opacity: 0.85, maxZoom: 19 }).addTo(map);
-    }
+    const recenterNow = () => {
+      userCustomZoom = null;
+      setFreeExploration(false);
+      if (typeof lastLat === 'number' && typeof lastLon === 'number' && typeof L !== 'undefined') {
+        origMapSetView(new L.LatLng(lastLat, lastLon), 16, { _tpResetZoom: true, _tpForce: true });
+      }
+    };
+    if (btnRecenter) btnRecenter.onclick = recenterNow;
+    const colSpd = document.getElementById('col-speed');
+    if (colSpd) colSpd.onclick = recenterNow;
   }
 
   const wayCache = new Map();
   let spatialCache = { lat: null, lon: null, ways: [], fetching: false };
-  let lastWayId = null, lastWayLayer = null, lastWayIsLink = false, lastWayIsHighway = false, lastWayIsColectora = false;
-  let candidateWayId = null, candidateCount = 0, querySeqId = 0;
+  let lastWayId = null, lastWayLayer = null, lastWayIsLink = false, lastWayIsMainHighway = false;
+  let candidateWayId = null, candidateCount = 0;
 
   function fastDistM(lat1, lon1, lat2, lon2) {
     const cosLat = Math.cos(((lat1 + lat2) * 0.5) * 0.0174532925);
@@ -265,26 +358,31 @@
     const y = (lat2 - lat1) * 111320;
     return Math.hypot(x, y);
   }
-  function segDistAndBearing(lat, lon, a, b) {
-    const mLon = 111320 * Math.cos(lat * 0.0174532925);
-    const ax = a.lon * mLon, ay = a.lat * 111320;
-    const bx = b.lon * mLon, by = b.lat * 111320;
-    const px = lon * mLon, py = lat * 111320;
+
+  function segDistAndBearing(lat, lon, a, b, scaleX) {
+    const ax = a.lon * scaleX, ay = a.lat * 111320;
+    const bx = b.lon * scaleX, by = b.lat * 111320;
+    const px = lon * scaleX, py = lat * 111320;
     const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
     let t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
     t = Math.max(0, Math.min(1, t));
-    return { dist: Math.hypot(px - (ax + t * dx), py - (ay + t * dy)), brg: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360 };
+    const dist = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    const brg = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+    return { dist, brg };
   }
+
   function angleDiff(a, b) {
     const d = Math.abs(a - b) % 360;
     return d > 180 ? 360 - d : d;
   }
+
   function isWayColectora(tags) {
     const name = (tags.name || '').toLowerCase();
     const hw = tags.highway || '';
-    return name.includes('colectora') || name.includes('lateral') || name.includes('frentista') ||
-           hw === 'service' || tags.side_road === 'yes' || tags.frontage_road === 'yes';
+    return name.includes('colectora') || name.includes('lateral') ||
+      tags.side_road === 'yes' || hw === 'service';
   }
+
   function computeUniversalLimit(tags, lat, lon) {
     const hw = tags.highway || '';
     if (isWayColectora(tags)) return { limit: 40, est: false };
@@ -293,22 +391,56 @@
       if (!isNaN(m) && m >= 20 && m <= 130) return { limit: m, est: false };
     }
     if ((tags['zone:maxspeed'] || '').includes('30') || hw === 'living_street') return { limit: 30, est: false };
-    const inUrban = (lat >= -34.82 && lat <= -34.42 && lon >= -58.78 && lon <= -58.32);
-    if (hw === 'motorway' || hw === 'motorway_link') return { limit: inUrban ? 100 : 120, est: true };
-    if (hw === 'trunk' || hw === 'trunk_link') return { limit: inUrban ? 80 : 110, est: true };
+    const inAmba = isCoordInAmba(lat, lon);
+    if (hw === 'motorway' || hw === 'motorway_link') return { limit: inAmba ? 100 : 120, est: true };
+    if (hw === 'trunk' || hw === 'trunk_link') return { limit: inAmba ? 80 : 110, est: true };
     if (hw === 'primary' || hw === 'secondary' || hw === 'tertiary') return { limit: 60, est: true };
     return { limit: 40, est: true };
   }
+  /* Parte 4: Map-Matching Autopista/Colectora, TomTom Speeds y Caché Overpass */
+  let lastTomTomSpeedPos = null, lastTomTomOfficialLimit = null;
+
+  async function queryTomTomSpeedLimit(lat, lon) {
+    if (!TOMTOM_API_KEY) return null;
+    if (lastTomTomSpeedPos && fastDistM(lat, lon, lastTomTomSpeedPos.lat, lastTomTomSpeedPos.lon) < 160) {
+      return lastTomTomOfficialLimit;
+    }
+    lastTomTomSpeedPos = { lat, lon };
+    try {
+      const url = `https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${lat.toFixed(5)},${lon.toFixed(5)}&key=${TOMTOM_API_KEY}`;
+      const r = await fetch(url);
+      if (!r.ok) return null;
+      const d = await r.json();
+      const ff = d.flowSegmentData?.freeFlowSpeed;
+      if (ff && ff >= 20 && ff <= 130) {
+        const rounded = Math.round(ff / 10) * 10;
+        lastTomTomOfficialLimit = rounded;
+        return rounded;
+      }
+    } catch (e) {}
+    return null;
+  }
 
   function matchWayFromList(ways, lat, lon) {
-    const spd = typeof currentSpeed === 'number' ? currentSpeed : 0;
-    const hdg = typeof lastValidHeading === 'number' ? lastValidHeading : null;
+    if (!ways.length) return;
+    const spd = typeof currentSpeed !== 'undefined' ? currentSpeed : 0;
+    const hdg = typeof lastValidHeading !== 'undefined' ? lastValidHeading : null;
+    const scaleX = 111320 * Math.cos(lat * 0.0174532925);
     let best = null, bestScore = Infinity;
 
     for (const w of ways) {
+      const tags = w.tags || {};
+      const hw = tags.highway || '';
+      const isLink = hw.endsWith('_link');
+      const isMainHw = (hw === 'motorway' || hw === 'trunk');
+      const isCol = isWayColectora(tags);
+
+      if (lastWayIsMainHighway && spd > 62 && isCol && !isLink) continue;
+      if (!lastWayIsMainHighway && lastWayId !== null && spd < 56 && isMainHw && !lastWayIsLink) continue;
+
       let minD = Infinity, bestBrg = 0;
       for (let i = 0; i < w.geometry.length - 1; i++) {
-        const sb = segDistAndBearing(lat, lon, w.geometry[i], w.geometry[i + 1]);
+        const sb = segDistAndBearing(lat, lon, w.geometry[i], w.geometry[i + 1], scaleX);
         if (sb.dist < minD) { minD = sb.dist; bestBrg = sb.brg; }
       }
       if (minD > 35) continue;
@@ -318,29 +450,22 @@
         if (minAng > 32) continue;
       }
 
-      const tags = w.tags || {};
-      const hw = tags.highway || '';
       const wLayer = tags.layer || (tags.bridge === 'yes' ? '1' : '0');
-      const isLink = hw.endsWith('_link');
-      const isHw = (hw === 'motorway' || hw === 'trunk');
-      const isCol = isWayColectora(tags);
-
-      if (lastWayIsHighway && spd > 60 && isCol && !isLink && !lastWayIsLink) continue;
-      if (lastWayIsColectora && spd < 58 && isHw && !isLink && !lastWayIsLink) continue;
-
       let score = minD;
       if (w.id === lastWayId) score -= 14;
       if (lastWayLayer !== null && wLayer !== lastWayLayer && !isLink && !lastWayIsLink) score += 45;
-      if (spd > 65 && isHw) score -= 10;
-      if (spd < 50 && isCol) score -= 10;
+      if (lastWayIsMainHighway && !isMainHw && !isLink) score += 18;
 
-      if (score < bestScore) { bestScore = score; best = { way: w, dist: minD, layer: wLayer, isLink, isHw, isCol }; }
+      if (score < bestScore) {
+        bestScore = score;
+        best = { way: w, dist: minD, layer: wLayer, isLink, isMainHw };
+      }
     }
-    if (!best) return;
 
+    if (!best) return;
     const wId = best.way.id;
-    const isHwyVsColSwitch = (lastWayIsHighway && best.isCol) || (lastWayIsColectora && best.isHw);
-    const reqConfirm = isHwyVsColSwitch ? 4 : (best.dist > 13 ? 2 : 1);
+    const switchBlocked = (lastWayIsMainHighway !== best.isMainHw) && !best.isLink && !lastWayIsLink;
+    const reqConfirm = switchBlocked ? 4 : (best.dist > 13 ? 2 : 1);
 
     if (wId !== lastWayId && reqConfirm > 1) {
       if (candidateWayId === wId) candidateCount++;
@@ -348,9 +473,12 @@
       if (candidateCount < reqConfirm) return;
     }
 
-    lastWayId = wId; lastWayLayer = best.layer; lastWayIsLink = best.isLink;
-    lastWayIsHighway = best.isHw; lastWayIsColectora = best.isCol;
-    candidateWayId = null; candidateCount = 0;
+    lastWayId = wId;
+    lastWayLayer = best.layer;
+    lastWayIsLink = best.isLink;
+    lastWayIsMainHighway = best.isMainHw;
+    candidateWayId = null;
+    candidateCount = 0;
 
     let info = wayCache.get(wId);
     if (!info) {
@@ -358,36 +486,36 @@
       info = { name: best.way.tags?.name || 'Calle sin nombre', limit: lim.limit, est: lim.est };
       wayCache.set(wId, info);
     }
-    const stEl = document.getElementById('street-name');
-    if (stEl) stEl.textContent = info.name;
-    if (typeof applySpeedLimit === 'function') applySpeedLimit(info.limit, info.est);
+    window._tpCurrentStreet = info.name;
+
+    if (TOMTOM_API_KEY && !isWayColectora(best.way.tags || {})) {
+      queryTomTomSpeedLimit(lat, lon).then(ttLim => {
+        if (ttLim && typeof applySpeedLimit === 'function') applySpeedLimit(ttLim, false);
+        else if (typeof applySpeedLimit === 'function') applySpeedLimit(info.limit, info.est);
+      });
+    } else if (typeof applySpeedLimit === 'function') {
+      applySpeedLimit(info.limit, info.est);
+    }
   }
 
-  async function prefetchSpatialCache(lat, lon) {
+  async function fetchWaysAround(qLat, qLon) {
     if (spatialCache.fetching) return;
     spatialCache.fetching = true;
-    const seq = ++querySeqId;
-    const hdg = typeof lastValidHeading === 'number' ? lastValidHeading : null;
-    const spd = typeof currentSpeed === 'number' ? currentSpeed : 0;
-    let qLat = lat, qLon = lon;
-    if (spd > 25 && hdg !== null) {
-      const rad = hdg * Math.PI / 180;
-      qLat += (180 * Math.cos(rad)) / 111320;
-      qLon += (180 * Math.sin(rad)) / (111320 * Math.cos(lat * 0.0174532925));
-    }
     const q = `[out:json][timeout:5];way(around:420,${qLat.toFixed(5)},${qLon.toFixed(5)})["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service|motorway_link|trunk_link)$"];out geom;`;
-    const endpoints = ['https://overpass-api.de/api/interpreter', 'https://kumi.systems/api/interpreter'];
+    const endpoints = [
+      'https://overpass-api.de/api/interpreter',
+      'https://kumi.systems/api/interpreter'
+    ];
     for (const url of endpoints) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 4500);
       try {
         const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctrl.signal });
         clearTimeout(timer);
-        if (!res.ok || seq !== querySeqId) continue;
+        if (!res.ok) continue;
         const data = await res.json();
         const ways = (data.elements || []).filter(w => w.geometry && w.geometry.length >= 2);
         spatialCache = { lat: qLat, lon: qLon, ways, fetching: false };
-        matchWayFromList(ways, lat, lon);
         return;
       } catch (e) { clearTimeout(timer); }
     }
@@ -395,26 +523,38 @@
   }
 
   window.queryRoadData = async function (lat, lon) {
-    const distFromCenter = spatialCache.lat !== null ? fastDistM(lat, lon, spatialCache.lat, spatialCache.lon) : Infinity;
-    if (spatialCache.ways.length && distFromCenter < 290) {
+    const distCache = spatialCache.lat !== null ? fastDistM(lat, lon, spatialCache.lat, spatialCache.lon) : Infinity;
+    if (spatialCache.ways.length > 0 && distCache < 260) {
       matchWayFromList(spatialCache.ways, lat, lon);
-      if (distFromCenter > 170) prefetchSpatialCache(lat, lon);
+      if (distCache > 170 && !spatialCache.fetching) {
+        const hdg = typeof lastValidHeading !== 'undefined' ? lastValidHeading : null;
+        if (hdg !== null) {
+          const rad = hdg * Math.PI / 180;
+          const pLat = lat + (180 * Math.cos(rad)) / 111320;
+          const pLon = lon + (180 * Math.sin(rad)) / (111320 * Math.cos(lat * 0.0174532925));
+          fetchWaysAround(pLat, pLon);
+        } else {
+          fetchWaysAround(lat, lon);
+        }
+      }
       return;
     }
-    await prefetchSpatialCache(lat, lon);
+    await fetchWaysAround(lat, lon);
+    if (spatialCache.ways.length > 0) matchWayFromList(spatialCache.ways, lat, lon);
   };
-
+  /* Parte 5: Tráfico 2km, Anti-Suspensión J4+, Altitud Suavizada y Grabación con Reanudación */
   let lastJamCheck = 0, lastJamAlert = 0;
   async function checkTrafficAhead(lat, lon, hdg, spd) {
-    if (!TOMTOM_API_KEY || spd < 20 || hdg === null) return;
+    if (!congestionEnabled || !TOMTOM_API_KEY || spd < 20 || hdg === null) return;
     const now = Date.now();
     if (now - lastJamCheck < 30000) return;
     lastJamCheck = now;
     const rad = hdg * Math.PI / 180;
     const fLat = lat + (2000 * Math.cos(rad)) / 111320;
-    const fLon = lon + (2000 * Math.sin(rad)) / (111320 * Math.cos(lat * 0.0174532925));
+    const fLon = lon + (2000 * Math.sin(rad)) / (111320 * Math.cos(lat * Math.PI / 180));
     try {
-      const r = await fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${fLat.toFixed(5)},${fLon.toFixed(5)}&key=${TOMTOM_API_KEY}`);
+      const flowUrl = `https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${fLat.toFixed(5)},${fLon.toFixed(5)}&key=${TOMTOM_API_KEY}`;
+      const r = await fetch(flowUrl);
       if (!r.ok) return;
       const d = await r.json();
       const seg = d.flowSegmentData;
@@ -429,11 +569,95 @@
     } catch (e) {}
   }
 
+  let wakeLockObj = null, silentAudio = null, silentBlobUrl = null, audioCtx = null;
+  function createModulatedSilentWav() {
+    const sampleRate = 8000, numSamples = sampleRate * 2;
+    const buf = new ArrayBuffer(44 + numSamples);
+    const v = new DataView(buf);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); v.setUint32(4, 36 + numSamples, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); ws(36, 'data'); v.setUint32(40, numSamples, true);
+    const bytes = new Uint8Array(buf, 44);
+    for (let i = 0; i < numSamples; i++) bytes[i] = 128 + Math.round(Math.sin(i * 0.04) * 2);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+
+  async function startBackgroundKeepAlive() {
+    try {
+      if ('wakeLock' in navigator && !wakeLockObj) {
+        wakeLockObj = await navigator.wakeLock.request('screen');
+        wakeLockObj.addEventListener('release', () => { wakeLockObj = null; });
+      }
+    } catch (e) {}
+    try {
+      if (!silentAudio) {
+        silentBlobUrl = createModulatedSilentWav();
+        silentAudio = new Audio(silentBlobUrl);
+        silentAudio.loop = true;
+        silentAudio.volume = 0.02;
+      }
+      await silentAudio.play();
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: 'Grabando recorrido GPS', artist: 'Radar Vial Pro' });
+        navigator.mediaSession.playbackState = 'playing';
+      }
+    } catch (e) {}
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audioCtx) {
+        audioCtx = new AC();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = 18;
+        gain.gain.value = 0.001;
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start();
+      } else if (audioCtx && audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+    } catch (e) {}
+  }
+
+  function stopBackgroundKeepAlive() {
+    if (wakeLockObj) { try { wakeLockObj.release(); } catch (e) {} wakeLockObj = null; }
+    if (silentAudio) {
+      try { silentAudio.pause(); silentAudio.currentTime = 0; } catch (e) {}
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+    }
+    if (audioCtx && audioCtx.state === 'running') { try { audioCtx.suspend(); } catch (e) {} }
+  }
+
   let isRecording = false, sessionId = null, startTimeStr = '', startStreet = '', endStreet = '';
-  let ramPoints = [], tripMeters = 0, liveLine = null, lastFlushTs = 0, unsavedPts = 0;
+  let ramPoints = [], tripMeters = 0, liveLine = null, lastCheckpointMs = 0, ptsSinceSave = 0;
+  let altBuffer = [];
   const activeTripLayers = new Map();
   const visibleTripIds = new Set(JSON.parse(localStorage.getItem('rv_vis_trips') || '[]'));
   const routeColors = ['#facc15', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#22d3ee'];
+  const EMERGENCY_KEY = 'rv_emergency_trip';
+
+  function updateAltitudeUI(rawAlt) {
+    if (typeof rawAlt === 'number' && !isNaN(rawAlt)) {
+      altBuffer.push(rawAlt);
+      if (altBuffer.length > 5) altBuffer.shift();
+      const avg = Math.round(altBuffer.reduce((a, b) => a + b, 0) / altBuffer.length);
+      window._tpCurrentAlt = avg;
+      const el = document.getElementById('tp-alt-badge');
+      if (el) el.textContent = '⛰️ ' + avg + ' m';
+    }
+  }
+
+  function calcMinMaxAlt(pts) {
+    let minA = Infinity, maxA = -Infinity;
+    for (const p of pts) {
+      if (typeof p[3] === 'number' && !isNaN(p[3])) {
+        if (p[3] < minA) minA = p[3];
+        if (p[3] > maxA) maxA = p[3];
+      }
+    }
+    return minA <= maxA ? { min: Math.round(minA), max: Math.round(maxA) } : null;
+  }
 
   function simplifyDPIterative(pts, tol = 3) {
     const n = pts.length;
@@ -443,7 +667,7 @@
     const stack = [[0, n - 1]];
     while (stack.length) {
       const [s, e] = stack.pop();
-      let maxD = 0, idx = s;
+      let maxD = 0, idx = -1;
       const [x1, y1] = pts[s], [x2, y2] = pts[e];
       const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
       for (let i = s + 1; i < e; i++) {
@@ -452,7 +676,7 @@
         const d = fastDistM(pts[i][0], pts[i][1], x1 + t * dx, y1 + t * dy);
         if (d > maxD) { maxD = d; idx = i; }
       }
-      if (maxD > tol && idx > s && idx < e) {
+      if (maxD > tol && idx !== -1) {
         keep[idx] = 1;
         stack.push([s, idx], [idx, e]);
       }
@@ -461,16 +685,16 @@
     for (let i = 0; i < n; i++) if (keep[i]) out.push(pts[i]);
     return out;
   }
-
+  /* Parte 6: Persistencia de Trayectos, WatchPosition 3D y POIs con Altitud */
   function toggleTripOnMap(trip, show) {
-    if (typeof map === 'undefined' || !map) return;
+    if (typeof map === 'undefined' || !map || typeof L === 'undefined') return;
     if (activeTripLayers.has(trip.id)) {
       map.removeLayer(activeTripLayers.get(trip.id));
       activeTripLayers.delete(trip.id);
     }
     if (show) {
       visibleTripIds.add(trip.id);
-      const latlngs = (trip.points || []).map(p => [Number(p[0]), Number(p[1])]);
+      const latlngs = trip.points.map(p => [Number(p[0]), Number(p[1])]);
       if (latlngs.length >= 2) {
         const col = routeColors[trip.id % routeColors.length];
         const grp = L.layerGroup([
@@ -486,14 +710,14 @@
     localStorage.setItem('rv_vis_trips', JSON.stringify([...visibleTripIds]));
   }
 
-  function saveSyncEmergencyBackup() {
-    if (!isRecording || !sessionId || !ramPoints.length) return;
+  function saveEmergencyLocal() {
+    if (!sessionId || !ramPoints.length) return;
     try {
-      const snapshot = {
+      const tail = ramPoints.slice(-80);
+      localStorage.setItem(EMERGENCY_KEY, JSON.stringify({
         id: sessionId, date: startTimeStr, startStreet, endStreet,
-        meters: tripMeters, updatedAt: Date.now(), points: ramPoints.slice(-80)
-      };
-      localStorage.setItem('rv_emergency_trip', JSON.stringify(snapshot));
+        tripMeters, updatedAt: Date.now(), tail
+      }));
     } catch (e) {}
   }
 
@@ -501,96 +725,99 @@
   const recLbl = document.getElementById('tp-rec-lbl');
 
   async function flushTrip(completed) {
-    if (!sessionId || ramPoints.length < 1) return;
-    lastFlushTs = Date.now();
-    unsavedPts = 0;
+    if (!sessionId || ramPoints.length < 2) return;
     const cleanPts = completed ? simplifyDPIterative(ramPoints, 3) : ramPoints.slice();
     const tripObj = {
-      id: sessionId, date: startTimeStr, startStreet, endStreet,
+      id: sessionId,
+      date: startTimeStr,
       route: (startStreet || 'Origen') + ' -> ' + (endStreet || 'Destino'),
-      km: (tripMeters / 1000).toFixed(2), meters: tripMeters,
-      updatedAt: lastFlushTs, points: cleanPts, completed
+      km: (tripMeters / 1000).toFixed(2),
+      altRange: calcMinMaxAlt(cleanPts),
+      points: cleanPts,
+      completed,
+      updatedAt: Date.now()
     };
     await dbPut('trips', tripObj);
     if (completed) {
-      localStorage.removeItem('rv_emergency_trip');
+      localStorage.removeItem(EMERGENCY_KEY);
       toggleTripOnMap(tripObj, true);
     }
   }
 
   dbGetAll('trips').then(async trips => {
     let emerg = null;
-    try { emerg = JSON.parse(localStorage.getItem('rv_emergency_trip') || 'null'); } catch (e) {}
-    let activeTrip = trips.find(t => t.completed === false);
+    try { emerg = JSON.parse(localStorage.getItem(EMERGENCY_KEY) || 'null'); } catch (e) {}
+    const openTrip = trips.find(t => t.completed === false);
+    const active = openTrip || emerg;
 
-    if (emerg && (!activeTrip || emerg.id === activeTrip.id)) {
-      const basePts = activeTrip ? (activeTrip.points || []) : [];
-      const lastTs = basePts.length ? basePts[basePts.length - 1][2] : 0;
-      const extraPts = (emerg.points || []).filter(p => p[2] > lastTs);
-      activeTrip = {
-        id: emerg.id, date: emerg.date, startStreet: emerg.startStreet, endStreet: emerg.endStreet,
-        route: (emerg.startStreet || 'Origen') + ' -> ' + (emerg.endStreet || 'Destino'),
-        km: (Math.max(emerg.meters || 0, activeTrip?.meters || 0) / 1000).toFixed(2),
-        meters: Math.max(emerg.meters || 0, activeTrip?.meters || 0),
-        updatedAt: emerg.updatedAt || Date.now(),
-        points: [...basePts, ...extraPts], completed: false
-      };
-    }
-
-    for (const t of trips) {
-      if (t.completed === false && (!activeTrip || t.id !== activeTrip.id)) {
-        t.completed = true;
-        if (!t.route.includes('(Recuperado)')) t.route += ' (Recuperado)';
-        await dbPut('trips', t);
+    if (active) {
+      const pts = openTrip ? openTrip.points.slice() : [];
+      if (emerg && emerg.id === active.id && Array.isArray(emerg.tail)) {
+        const lastTs = pts.length ? (pts[pts.length - 1][2] || 0) : 0;
+        emerg.tail.forEach(p => { if ((p[2] || 0) > lastTs) pts.push(p); });
       }
-      if (t.completed !== false && visibleTripIds.has(t.id)) toggleTripOnMap(t, true);
-    }
+      const lastAct = (emerg && emerg.id === active.id ? emerg.updatedAt : active.updatedAt) || active.id;
+      const ageMin = (Date.now() - lastAct) / 60000;
 
-    if (activeTrip && activeTrip.points && activeTrip.points.length >= 1) {
-      const ageMs = Date.now() - (activeTrip.updatedAt || activeTrip.id);
-      if (ageMs <= RESUME_WINDOW_MS) {
-        isRecording = true; sessionId = activeTrip.id; startTimeStr = activeTrip.date;
-        startStreet = activeTrip.startStreet || 'Origen'; endStreet = activeTrip.endStreet || startStreet;
-        ramPoints = activeTrip.points.slice();
-        tripMeters = activeTrip.meters || (parseFloat(activeTrip.km || '0') * 1000);
-        if (btnRec) btnRec.classList.add('recording');
-        if (recLbl) recLbl.textContent = 'STOP';
-        if (typeof map !== 'undefined' && map) {
+      if (ageMin <= 45 && pts.length >= 1 && btnRec && recLbl) {
+        isRecording = true;
+        sessionId = active.id;
+        startTimeStr = active.date;
+        const parts = (active.route || '').split(' -> ');
+        startStreet = (emerg && emerg.startStreet) || parts[0] || 'Origen';
+        endStreet = (emerg && emerg.endStreet) || parts[1] || startStreet;
+        ramPoints = pts;
+        tripMeters = (emerg && emerg.id === active.id) ? emerg.tripMeters : (parseFloat(active.km || '0') * 1000);
+        btnRec.classList.add('recording');
+        recLbl.textContent = 'STOP';
+        if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
           liveLine = L.polyline(ramPoints.map(p => [p[0], p[1]]), { color: '#38bdf8', weight: 5 }).addTo(map);
         }
         startBackgroundKeepAlive();
-        if (typeof speakText === 'function') speakText('Grabación reanudada');
+        if (typeof speakText === 'function') speakText('Recorrido reanudado');
+      } else if (pts.length >= 2) {
+        const closedPts = simplifyDPIterative(pts, 3);
+        const closed = {
+          id: active.id, date: active.date,
+          route: (active.route || 'Ruta') + ' (Recuperado)',
+          km: ((emerg && emerg.id === active.id ? emerg.tripMeters / 1000 : parseFloat(active.km || '0'))).toFixed(2),
+          altRange: calcMinMaxAlt(closedPts),
+          points: closedPts, completed: true
+        };
+        await dbPut('trips', closed);
+        localStorage.removeItem(EMERGENCY_KEY);
+        toggleTripOnMap(closed, true);
       } else {
-        activeTrip.completed = true;
-        if (!activeTrip.route.includes('(Recuperado)')) activeTrip.route += ' (Recuperado)';
-        await dbPut('trips', activeTrip);
-        localStorage.removeItem('rv_emergency_trip');
-        toggleTripOnMap(activeTrip, true);
+        if (openTrip) await dbDel('trips', openTrip.id);
+        localStorage.removeItem(EMERGENCY_KEY);
       }
     }
+    trips.forEach(t => { if (t.completed !== false && visibleTripIds.has(t.id)) toggleTripOnMap(t, true); });
   }).catch(() => {});
 
   if (btnRec) {
     btnRec.onclick = async () => {
       if (!isRecording) {
-        const c = getSafeCoords();
-        if (!c) { if (typeof speakText === 'function') speakText('Esperando señal GPS'); return; }
-        isRecording = true; sessionId = Date.now(); lastFlushTs = sessionId; unsavedPts = 1;
-        startTimeStr = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
-        startStreet = document.getElementById('street-name')?.textContent || 'Inicio';
-        endStreet = startStreet;
-        ramPoints = [[Number(c.lat.toFixed(6)), Number(c.lon.toFixed(6)), sessionId]];
-        tripMeters = 0; btnRec.classList.add('recording'); if (recLbl) recLbl.textContent = 'STOP';
-        if (typeof map !== 'undefined' && map) {
-          if (liveLine) map.removeLayer(liveLine);
-          liveLine = L.polyline([[c.lat, c.lon]], { color: '#38bdf8', weight: 5 }).addTo(map);
+        if (typeof lastLat !== 'number' || typeof lastLon !== 'number') {
+          if (typeof speakText === 'function') speakText('Esperando señal GPS');
+          return;
         }
-        saveSyncEmergencyBackup();
-        await flushTrip(false);
+        isRecording = true; sessionId = Date.now();
+        startTimeStr = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+        startStreet = window._tpCurrentStreet || 'Inicio';
+        endStreet = startStreet;
+        ramPoints = [[Number(lastLat.toFixed(6)), Number(lastLon.toFixed(6)), Date.now(), window._tpCurrentAlt]];
+        tripMeters = 0; ptsSinceSave = 0; lastCheckpointMs = Date.now();
+        saveEmergencyLocal();
+        btnRec.classList.add('recording'); recLbl.textContent = 'STOP';
+        if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
+          if (liveLine) map.removeLayer(liveLine);
+          liveLine = L.polyline([[lastLat, lastLon]], { color: '#38bdf8', weight: 5 }).addTo(map);
+        }
         startBackgroundKeepAlive();
         if (typeof speakText === 'function') speakText('Grabación iniciada');
       } else {
-        isRecording = false; btnRec.classList.remove('recording'); if (recLbl) recLbl.textContent = 'REC';
+        isRecording = false; btnRec.classList.remove('recording'); recLbl.textContent = 'REC';
         stopBackgroundKeepAlive();
         if (liveLine && typeof map !== 'undefined' && map) { map.removeLayer(liveLine); liveLine = null; }
         await flushTrip(true);
@@ -601,7 +828,9 @@
   }
 
   const emergencySave = () => {
-    if (isRecording) { saveSyncEmergencyBackup(); flushTrip(false); }
+    if (!isRecording) return;
+    saveEmergencyLocal();
+    flushTrip(false).catch(() => {});
   };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') emergencySave();
@@ -610,34 +839,41 @@
   window.addEventListener('pagehide', emergencySave);
   window.addEventListener('beforeunload', emergencySave);
 
-  const origWatch = navigator.geolocation.watchPosition.bind(navigator.geolocation);
-  navigator.geolocation.watchPosition = function (success, error, opts) {
-    return origWatch(pos => {
-      success(pos);
-      const lat = pos.coords.latitude, lon = pos.coords.longitude;
-      const acc = pos.coords.accuracy || 999;
-      const spd = (pos.coords.speed || 0) * 3.6;
-      const hdg = typeof lastValidHeading === 'number' ? lastValidHeading : pos.coords.heading;
-      checkTrafficAhead(lat, lon, hdg, spd);
-      if (!isRecording || !ramPoints.length || acc > 65) return;
-      const last = ramPoints[ramPoints.length - 1];
-      const step = fastDistM(last[0], last[1], lat, lon);
-      if (step > 8 && step < 350 && spd > 2) {
-        tripMeters += step;
-        endStreet = document.getElementById('street-name')?.textContent || endStreet;
-        ramPoints.push([Number(lat.toFixed(6)), Number(lon.toFixed(6)), Date.now()]);
-        if (liveLine) liveLine.addLatLng([lat, lon]);
-        saveSyncEmergencyBackup();
-        unsavedPts++;
-        if (unsavedPts >= 8 || (Date.now() - lastFlushTs) >= 12000) flushTrip(false);
-      }
-    }, error, opts);
-  };
-
+  if (navigator.geolocation && navigator.geolocation.watchPosition) {
+    const origWatch = navigator.geolocation.watchPosition.bind(navigator.geolocation);
+    navigator.geolocation.watchPosition = function (success, error, opts) {
+      return origWatch(pos => {
+        if (typeof success === 'function') success(pos);
+        const lat = pos.coords.latitude, lon = pos.coords.longitude;
+        const acc = pos.coords.accuracy || 0;
+        const spd = (pos.coords.speed || 0) * 3.6;
+        const hdg = typeof lastValidHeading !== 'undefined' ? lastValidHeading : pos.coords.heading;
+        updateAltitudeUI(pos.coords.altitude);
+        checkTrafficAhead(lat, lon, hdg, spd);
+        if (!isRecording || !ramPoints.length || acc > 65) return;
+        const last = ramPoints[ramPoints.length - 1];
+        const step = fastDistM(last[0], last[1], lat, lon);
+        if (step > 8 && step < 450 && (spd > 2 || step > 18)) {
+          tripMeters += step;
+          endStreet = window._tpCurrentStreet || endStreet;
+          ramPoints.push([Number(lat.toFixed(6)), Number(lon.toFixed(6)), Date.now(), window._tpCurrentAlt]);
+          if (liveLine) liveLine.addLatLng([lat, lon]);
+          saveEmergencyLocal();
+          ptsSinceSave++;
+          const now = Date.now();
+          if (ptsSinceSave >= 8 || (now - lastCheckpointMs) >= 12000) {
+            ptsSinceSave = 0; lastCheckpointMs = now;
+            flushTrip(false).catch(() => {});
+          }
+        }
+      }, error, opts);
+    };
+  }
+  /* Parte 7: POIs 3D, Exportación KML/GPX/CSV, Modal y Gestor Offline AMBA vs Viajes */
   let poisVisible = localStorage.getItem('rv_pois_visible') !== 'false';
   const poiMarkersMap = new Map();
   const poiLayerGroup = typeof L !== 'undefined' ? L.layerGroup() : null;
-  if (poisVisible && poiLayerGroup && typeof map !== 'undefined' && map) poiLayerGroup.addTo(map);
+  if (poiLayerGroup && poisVisible && typeof map !== 'undefined' && map) poiLayerGroup.addTo(map);
 
   function renderPoiMarker(poi) {
     if (!poiLayerGroup || typeof L === 'undefined') return;
@@ -645,8 +881,9 @@
     const pinEl = document.createElement('div');
     pinEl.className = 'poi-pin';
     const icon = L.divIcon({ className: '', html: pinEl, iconSize: new L.Point(22, 22), iconAnchor: new L.Point(11, 22) });
+    const altTxt = typeof poi.alt === 'number' ? ' • ⛰️ ' + poi.alt + ' m' : '';
     const m = L.marker([poi.lat, poi.lon], { icon })
-      .bindPopup('📍 ' + escHtml(poi.label) + ' (' + escHtml(poi.date) + ') - ' + escHtml(poi.street))
+      .bindPopup('📍 ' + escHtml(poi.label) + ' (' + escHtml(poi.date) + altTxt + ') - ' + escHtml(poi.street))
       .addTo(poiLayerGroup);
     poiMarkersMap.set(poi.id, m);
   }
@@ -657,12 +894,15 @@
   let pendingPoi = null;
 
   document.getElementById('tp-btn-poi').onclick = () => {
-    const c = getSafeCoords();
-    if (!c) { if (typeof speakText === 'function') speakText('Esperando señal GPS'); return; }
+    if (typeof lastLat !== 'number' || typeof lastLon !== 'number') {
+      if (typeof speakText === 'function') speakText('Esperando señal GPS');
+      return;
+    }
     const nowStr = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
-    const st = document.getElementById('street-name')?.textContent || 'Ubicación GPS';
-    pendingPoi = { id: Date.now(), lat: Number(c.lat.toFixed(6)), lon: Number(c.lon.toFixed(6)), date: nowStr, street: st };
-    document.getElementById('poi-meta').textContent = nowStr + ' • ' + st;
+    const st = window._tpCurrentStreet || 'Ubicación GPS';
+    const altVal = typeof window._tpCurrentAlt === 'number' ? window._tpCurrentAlt : null;
+    pendingPoi = { id: Date.now(), lat: Number(lastLat.toFixed(6)), lon: Number(lastLon.toFixed(6)), alt: altVal, date: nowStr, street: st };
+    document.getElementById('poi-meta').textContent = nowStr + ' • ' + st + (altVal !== null ? ' • ⛰️ ' + altVal + ' m' : '');
     poiInput.value = 'AUTO'; poiModal.classList.add('open');
     setTimeout(() => { poiInput.focus(); poiInput.select(); }, 80);
   };
@@ -688,32 +928,37 @@
     }
     files.forEach(file => {
       const url = URL.createObjectURL(file);
-      const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+      const a = document.createElement('a');
+      a.href = url; a.download = file.name; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     });
   }
 
   async function shareTripFiles(trip) {
-    const kmlCoords = (trip.points || []).map(p => p[1] + ',' + p[0] + ',0').join('\n');
-    const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(trip.route) + '</name><Placemark><name>' + escHtml(trip.date) + ' (' + trip.km + ' km)</name><LineString><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
-    const gpxPts = (trip.points || []).map(p => '<trkpt lat="' + p[0] + '" lon="' + p[1] + '"><time>' + new Date(p[2] || trip.id).toISOString() + '</time></trkpt>').join('');
+    const kmlCoords = trip.points.map(p => p[1] + ',' + p[0] + ',' + (typeof p[3] === 'number' ? p[3] : 0)).join('\n');
+    const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(trip.route) + '</name><Placemark><name>' + escHtml(trip.date) + ' (' + trip.km + ' km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
+    const gpxPts = trip.points.map(p => '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (typeof p[3] === 'number' ? '<ele>' + p[3] + '</ele>' : '') + '<time>' + new Date(p[2] || trip.id).toISOString() + '</time></trkpt>').join('');
     const gpx = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + escHtml(trip.route) + '</name><trkseg>' + gpxPts + '</trkseg></trk></gpx>';
     const slug = trip.date.replace(/[\/:,\s]+/g, '_');
-    await shareFilesUniversal([new File([kml], 'recorrido_' + slug + '.kml', { type: 'text/plain' }), new File([gpx], 'recorrido_' + slug + '.gpx', { type: 'text/plain' })], 'Recorrido ' + trip.date);
+    await shareFilesUniversal([
+      new File([kml], 'recorrido_' + slug + '.kml', { type: 'application/vnd.google-earth.kml+xml' }),
+      new File([gpx], 'recorrido_' + slug + '.gpx', { type: 'application/gpx+xml' })
+    ], 'Recorrido ' + trip.date);
   }
 
   document.getElementById('btn-export-csv').onclick = async () => {
     const pois = await dbGetAll('pois');
     if (!pois.length) { if (typeof speakText === 'function') speakText('No hay puntos guardados'); return; }
     const escCsv = v => '"' + String(v).replace(/["<>{}|]/g, '').trim() + '"';
-    const rows = ['Nombre,Fecha,Calle,Latitud,Longitud'];
-    pois.forEach(p => rows.push([escCsv(p.label), escCsv(p.date), escCsv(p.street), p.lat, p.lon].join(',')));
+    const rows = ['Nombre,Fecha,Calle,Latitud,Longitud,Altitud_m'];
+    pois.forEach(p => rows.push([escCsv(p.label), escCsv(p.date), escCsv(p.street), p.lat, p.lon, typeof p.alt === 'number' ? p.alt : ''].join(',')));
     const slug = new Date().toLocaleDateString('es-AR').replace(/\//g, '-');
-    await shareFilesUniversal([new File([rows.join('\n')], 'pois_' + slug + '.csv', { type: 'text/plain' })], 'POIs Radar Vial');
+    await shareFilesUniversal([new File([rows.join('\n')], 'pois_' + slug + '.csv', { type: 'text/csv;charset=utf-8' })], 'POIs Radar Vial');
   };
 
   const modal = document.getElementById('trips-modal'), listEl = document.getElementById('tp-list'), toolbarEl = document.getElementById('tp-toolbar');
-  const tabTrips = document.getElementById('tab-trips'), tabPois = document.getElementById('tab-pois'), chkShowPois = document.getElementById('chk-show-pois');
+  const tabTrips = document.getElementById('tab-trips'), tabPois = document.getElementById('tab-pois'), tabMaps = document.getElementById('tab-maps');
+  const chkShowPois = document.getElementById('chk-show-pois');
   chkShowPois.checked = poisVisible;
   chkShowPois.onchange = () => {
     poisVisible = chkShowPois.checked; localStorage.setItem('rv_pois_visible', String(poisVisible));
@@ -723,8 +968,8 @@
 
   function centerAndHold(latlngs) {
     modal.classList.remove('open');
-    setFreeExploreMode(true);
-    if (typeof map === 'undefined' || !map) return;
+    setFreeExploration(true);
+    if (typeof map === 'undefined' || !map || typeof L === 'undefined') return;
     map.invalidateSize();
     if (latlngs.length === 1) map.setView(latlngs[0], 17, { _tpForce: true });
     else {
@@ -739,11 +984,18 @@
     return b;
   }
 
+  function setActiveTab(tab) {
+    [tabTrips, tabPois, tabMaps].forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    toolbarEl.style.display = tab === tabPois ? 'flex' : 'none';
+  }
+
   async function renderTripsTab() {
-    tabTrips.classList.add('active'); tabPois.classList.remove('active'); toolbarEl.style.display = 'none';
-    const trips = (await dbGetAll('trips')).filter(t => t.completed !== false);
-    listEl.textContent = trips.length ? '' : 'No hay recorridos grabados.';
-    trips.forEach(t => {
+    setActiveTab(tabTrips);
+    const trips = await dbGetAll('trips');
+    const finished = trips.filter(t => t.completed !== false);
+    listEl.textContent = finished.length ? '' : 'No hay recorridos grabados.';
+    finished.forEach(t => {
       const card = document.createElement('div'); card.className = 'trip-card';
       const top = document.createElement('div'); top.className = 'trip-top';
       const lbl = document.createElement('label'); lbl.className = 'chk-wrap';
@@ -751,13 +1003,14 @@
       chk.onchange = () => toggleTripOnMap(t, chk.checked);
       const spDate = document.createElement('span'); spDate.className = 'trip-date'; spDate.textContent = t.date;
       lbl.append(chk, spDate);
-      const spKm = document.createElement('span'); spKm.className = 'trip-km'; spKm.textContent = t.km + ' km';
+      const altStr = t.altRange ? ` • ⛰️ ${t.altRange.min}-${t.altRange.max}m` : '';
+      const spKm = document.createElement('span'); spKm.className = 'trip-km'; spKm.textContent = t.km + ' km' + altStr;
       top.append(lbl, spKm);
       const rt = document.createElement('div'); rt.className = 'trip-route'; rt.textContent = t.route;
       const btns = document.createElement('div'); btns.className = 'trip-btns';
       const bFocus = makeBtn('🎯 Enfocar', '#2563eb', () => {
         if (!chk.checked) { chk.checked = true; toggleTripOnMap(t, true); }
-        const pts = (t.points || []).map(p => [Number(p[0]), Number(p[1])]);
+        const pts = t.points.map(p => [Number(p[0]), Number(p[1])]);
         if (pts.length >= 2) centerAndHold(pts);
       });
       const bShare = makeBtn('📤 Enviar', '#16a34a', () => shareTripFiles(t));
@@ -768,14 +1021,15 @@
   }
 
   async function renderPoisTab() {
-    tabPois.classList.add('active'); tabTrips.classList.remove('active'); toolbarEl.style.display = 'flex'; chkShowPois.checked = poisVisible;
+    setActiveTab(tabPois); chkShowPois.checked = poisVisible;
     const pois = await dbGetAll('pois');
     listEl.textContent = pois.length ? '' : 'No hay POIs guardados.';
     pois.forEach(p => {
       const card = document.createElement('div'); card.className = 'trip-card';
       const top = document.createElement('div'); top.className = 'trip-top';
       const spLbl = document.createElement('span'); spLbl.className = 'trip-date'; spLbl.textContent = '📍 ' + p.label;
-      const spDate = document.createElement('span'); spDate.className = 'trip-km'; spDate.textContent = p.date;
+      const altTxt = typeof p.alt === 'number' ? ' • ⛰️ ' + p.alt + 'm' : '';
+      const spDate = document.createElement('span'); spDate.className = 'trip-km'; spDate.textContent = p.date + altTxt;
       top.append(spLbl, spDate);
       const rt = document.createElement('div'); rt.className = 'trip-route'; rt.textContent = p.street;
       const btns = document.createElement('div'); btns.className = 'trip-btns';
@@ -799,8 +1053,86 @@
     });
   }
 
+  let ambaDownloading = false;
+  async function downloadAmbaTiles(statusEl) {
+    if (ambaDownloading) return;
+    ambaDownloading = true;
+    let baseUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    if (typeof map !== 'undefined' && map) {
+      map.eachLayer(l => { if (l._url && !l._url.includes('tomtom.com')) baseUrl = l._url; });
+    }
+    const lon2x = (lon, z) => Math.floor((lon + 180) / 360 * Math.pow(2, z));
+    const lat2y = (lat, z) => Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, z));
+    const queue = [];
+    for (let z = 11; z <= 14; z++) {
+      for (let x = lon2x(-58.95, z); x <= lon2x(-57.90, z); x++) {
+        for (let y = lat2y(-34.35, z); y <= lat2y(-34.98, z); y++) queue.push({ z, x, y });
+      }
+    }
+    for (let z = 15; z <= 16; z++) {
+      for (let x = lon2x(-58.72, z); x <= lon2x(-58.25, z); x++) {
+        for (let y = lat2y(-34.48, z); y <= lat2y(-34.80, z); y++) queue.push({ z, x, y });
+      }
+    }
+    let done = 0, saved = 0;
+    const subs = ['a', 'b', 'c'];
+    for (const t of queue) {
+      if (!ambaDownloading) break;
+      const key = `${t.z}/${t.x}/${t.y}`;
+      const ex = await dbGet('tiles', key);
+      if (!ex) {
+        const u = baseUrl.replace('{s}', subs[(t.x + t.y) % 3]).replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y);
+        try {
+          const r = await fetch(u, { mode: 'cors' });
+          if (r.ok) {
+            const blob = await r.blob();
+            await dbPut('tiles', { key, blob, zone: 'amba', size: blob.size, ts: Date.now() });
+            saved++;
+          }
+        } catch (e) {}
+        await new Promise(r => setTimeout(r, 45));
+      }
+      done++;
+      if (done % 15 === 0 || done === queue.length) {
+        statusEl.textContent = `Descargando AMBA: ${Math.round((done / queue.length) * 100)}% (${saved} nuevos)`;
+      }
+    }
+    ambaDownloading = false;
+    statusEl.textContent = `AMBA listo (${done} cuadrantes verificados).`;
+  }
+
+  async function renderMapsTab() {
+    setActiveTab(tabMaps);
+    listEl.innerHTML = '';
+    const db = await getDB();
+    const tx = db.transaction('tiles', 'readonly');
+    const allTiles = await new Promise(res => { const r = tx.objectStore('tiles').getAll(); r.onsuccess = () => res(r.result || []); });
+    let ambaBytes = 0, ambaCnt = 0, roamBytes = 0, roamCnt = 0;
+    allTiles.forEach(t => {
+      if (t.zone === 'amba') { ambaCnt++; ambaBytes += (t.size || 15000); }
+      else { roamCnt++; roamBytes += (t.size || 15000); }
+    });
+    const card = document.createElement('div'); card.className = 'trip-card';
+    card.innerHTML = `<div class="trip-top"><span class="trip-date">🗺️ Almacenamiento Offline</span></div>` +
+      `<div class="trip-route">• <b>CABA + GBA (Fijo):</b> ${ambaCnt} cuadrantes (${(ambaBytes / 1048576).toFixed(1)} MB)<br>` +
+      `• <b>Viajes (Calafate/Córdoba/Otros):</b> ${roamCnt} cuadrantes (${(roamBytes / 1048576).toFixed(1)} MB)</div>` +
+      `<div id="amba-prog" style="font-size:12px;color:#38bdf8;margin-bottom:8px;"></div>`;
+    const progEl = card.querySelector('#amba-prog');
+    const btns = document.createElement('div'); btns.className = 'trip-btns';
+    const bDl = makeBtn('📥 Descargar AMBA', '#0284c7', () => downloadAmbaTiles(progEl));
+    const bClean = makeBtn('🧹 Vaciar Viajes', '#dc2626', async () => {
+      const wtx = db.transaction('tiles', 'readwrite');
+      const idx = wtx.objectStore('tiles').index('by_zone');
+      const req = idx.openCursor('roaming');
+      req.onsuccess = e => { const c = e.target.result; if (c) { c.delete(); c.continue(); } };
+      wtx.oncomplete = () => renderMapsTab();
+    });
+    btns.append(bDl, bClean); card.appendChild(btns); listEl.appendChild(card);
+  }
+
   document.getElementById('tp-btn-trips').onclick = () => { modal.classList.add('open'); renderTripsTab(); };
   tabTrips.onclick = renderTripsTab;
   tabPois.onclick = renderPoisTab;
-  document.getElementById('btn-close-modal').onclick = () => modal.classList.remove('open');
+  tabMaps.onclick = renderMapsTab;
+  document.getElementById('btn-close-modal').onclick = () => { ambaDownloading = false; modal.classList.remove('open'); };
 })();
