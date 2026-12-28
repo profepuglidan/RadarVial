@@ -1,4 +1,4 @@
-/* tracker_pro.js v10.5 - Optimizado, 37 fixes, formato AAAA-MM-DD HHMM ETIQUETA y velocidad maxima */
+/* tracker_pro.js v11.0 - Formato AAAA-MM-DD HHMM HHMM Etiqueta, sin calles en lista y exportacion directa */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
@@ -48,10 +48,10 @@
     '.tp-tabs { display:flex; border-bottom:1px solid rgba(255,255,255,.12); background:#1e293b; }',
     '.tp-tab { flex:1; padding:10px; text-align:center; font-size:12px; font-weight:800; color:#94a3b8; border:none; background:none; cursor:pointer; }',
     '.tp-tab.active { color:#fff; border-bottom:3px solid #38bdf8; background:#0f172a; }',
-    '#tp-toolbar { padding:10px 14px; background:#1e293b; border-bottom:1px solid rgba(255,255,255,.1); display:none; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }',
+    '#tp-toolbar { padding:10px 14px; background:#1e293b; border-bottom:1px solid rgba(255,255,255,.1); display:none; justify-content:space-between; align-items:center; gap:8px; }',
     '#tp-list { padding:12px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; }',
     '.trip-card { background:#1e293b; border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,.1); }',
-    '.trip-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px; }',
+    '.trip-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; }',
     '.trip-date { font-size:12px; font-weight:700; color:#38bdf8; }',
     '.trip-km { font-size:13px; font-weight:800; color:#f8fafc; white-space:nowrap; }',
     '.trip-route { font-size:13px; color:#cbd5e1; margin-bottom:8px; }',
@@ -78,32 +78,56 @@
   window._tpCurrentStreet = '';
   window._tpCurrentAlt = null;
 
-  function formatStampLabel(itemOrTs, labelOpt, forFilename) {
-    let tsNum = null, rawLbl = '';
-    if (itemOrTs && typeof itemOrTs === 'object') {
-      const n = Number(itemOrTs.id);
-      if (!isNaN(n) && n > 1600000000000) tsNum = n;
-      rawLbl = (itemOrTs.label || '').trim();
-      if (!tsNum && itemOrTs.date) {
-        const m = String(itemOrTs.date).match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})[,\s]+(\d{1,2}):(\d{2})/);
-        if (m) {
-          const yr = m[3].length === 2 ? '20' + m[3] : m[3];
-          const stamp = `${yr}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')} ${m[4].padStart(2, '0')}${m[5]}`;
-          const res = rawLbl && !rawLbl.startsWith(stamp) ? `${stamp} ${rawLbl}` : (rawLbl || stamp);
-          return forFilename ? res.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() : res;
-        }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function parseValidTs(val, fallbackDateStr) {
+    const n = Number(val);
+    if (!isNaN(n) && n > 1600000000000) return n;
+    if (fallbackDateStr) {
+      const m = String(fallbackDateStr).match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})[,\s]+(\d{1,2}):(\d{2})/);
+      if (m) {
+        const yr = Number(m[3].length === 2 ? '20' + m[3] : m[3]);
+        return new Date(yr, Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5])).getTime();
       }
+    }
+    return null;
+  }
+
+  function formatPoiStampLabel(poiOrTs, labelOpt, forFilename) {
+    let ts = null, rawLbl = '';
+    if (poiOrTs && typeof poiOrTs === 'object') {
+      ts = parseValidTs(poiOrTs.id, poiOrTs.date);
+      rawLbl = (poiOrTs.label || '').trim();
     } else {
-      const n = Number(itemOrTs);
-      tsNum = (!isNaN(n) && n > 1600000000000) ? n : Date.now();
+      ts = parseValidTs(poiOrTs, null) || Date.now();
       rawLbl = (labelOpt || '').trim();
     }
-    const d = new Date(tsNum || Date.now());
-    const pad = n => String(n).padStart(2, '0');
-    const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}${pad(d.getMinutes())}`;
-    const hasPrefix = /^\d{4}-\d{2}-\d{2}\s+\d{4}/.test(rawLbl);
-    const out = hasPrefix ? rawLbl : (rawLbl ? `${stamp} ${rawLbl}` : stamp);
+    const d = new Date(ts || Date.now());
+    const stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+    const cleanLbl = rawLbl.replace(/^\d{4}-\d{2}-\d{2}\s+\d{4}(?:\s+\d{4})?\s*/, '').trim();
+    const out = cleanLbl ? `${stamp} ${cleanLbl}` : stamp;
     return forFilename ? out.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() : out;
+  }
+
+  function formatRangeStampLabel(startTs, endTs, label, forFilename) {
+    const d1 = new Date(startTs || Date.now());
+    const d2 = new Date(endTs || startTs || Date.now());
+    const datePart = `${d1.getFullYear()}-${pad2(d1.getMonth() + 1)}-${pad2(d1.getDate())}`;
+    const hStart = `${pad2(d1.getHours())}${pad2(d1.getMinutes())}`;
+    const hEnd = `${pad2(d2.getHours())}${pad2(d2.getMinutes())}`;
+    const cleanLbl = String(label || '').replace(/^\d{4}-\d{2}-\d{2}\s+\d{4}(?:\s+\d{4})?\s*/, '').trim();
+    const out = cleanLbl ? `${datePart} ${hStart} ${hEnd} ${cleanLbl}` : `${datePart} ${hStart} ${hEnd}`;
+    return forFilename ? out.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() : out;
+  }
+
+  function formatTripHeader(trip, forFilename) {
+    const startTs = parseValidTs(trip.id, trip.date) || Date.now();
+    let endTs = parseValidTs(trip.endId, null);
+    if (!endTs && Array.isArray(trip.points) && trip.points.length > 0) {
+      const lastPt = trip.points[trip.points.length - 1];
+      endTs = parseValidTs(lastPt[2], null);
+    }
+    return formatRangeStampLabel(startTs, endTs || startTs, trip.label || '', forFilename);
   }
 
   function getCurCoords() {
@@ -169,7 +193,7 @@
     '<div id="trips-modal" class="tp-modal"><div class="modal-box">' +
       '<div class="modal-header"><div style="display:flex;align-items:center;gap:8px;"><img src="' + MALVINAS_ICON + '" style="width:34px;height:22px;border-radius:4px;"><h3>Guardados y Mapas</h3></div><button id="btn-close-modal" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>' +
       '<div class="tp-tabs"><button id="tab-trips" class="tp-tab active">Recorridos</button><button id="tab-pois" class="tp-tab">POIs</button><button id="tab-maps" class="tp-tab">Mapas</button></div>' +
-      '<div id="tp-toolbar"><label class="chk-wrap"><input type="checkbox" id="chk-show-pois"> Mostrar POIs</label><label class="chk-wrap"><input type="checkbox" id="chk-show-poi-lbls"> Nombres</label><button id="btn-export-csv" class="t-btn" style="background:#16a34a;flex:0 0 auto;padding:7px 12px;">📤 CSV</button></div>' +
+      '<div id="tp-toolbar"><label class="chk-wrap"><input type="checkbox" id="chk-show-poi-lbls"> Nombres</label><button id="btn-export-csv" class="t-btn" style="background:#16a34a;flex:0 0 auto;padding:7px 12px;">📤 CSV</button></div>' +
       '<div id="tp-list"></div>' +
     '</div></div>' +
     '<div id="poi-modal" class="tp-modal"><div class="modal-box" style="padding:16px;">' +
@@ -873,9 +897,9 @@
         const latlngs = trip.points.map(p => [Number(p[0]), Number(p[1])]);
         if (latlngs.length >= 2) {
           const col = routeColors[trip.id % routeColors.length];
-          const headTxt = formatStampLabel(trip, null, false);
+          const headTxt = formatTripHeader(trip, false);
           const poly = L.polyline(latlngs, { color: col, weight: 6, opacity: 0.92, smoothFactor: 1.5 })
-            .bindPopup(escHtml(headTxt) + ' - ' + escHtml(trip.route) + ' (' + escHtml(trip.km) + ' km)');
+            .bindPopup(escHtml(headTxt) + ' (' + escHtml(trip.km) + ' km)');
           const cStart = L.circleMarker(latlngs[0], { radius: 6, color: '#fff', fillColor: '#22c55e', fillOpacity: 1 });
           const cEnd = L.circleMarker(latlngs[latlngs.length - 1], { radius: 6, color: '#fff', fillColor: '#ef4444', fillOpacity: 1 });
           poly._tpUserTrip = true; cStart._tpUserTrip = true; cEnd._tpUserTrip = true;
@@ -916,12 +940,19 @@
 
   async function flushTrip(completed, customLabel) {
     if (!sessionId || ramPoints.length < 2) return null;
+    const nowEnd = Date.now();
     const cleanPts = completed ? simplifyDPIterative(ramPoints, 3) : ramPoints.slice();
     const tripObj = {
-      id: sessionId, date: startTimeStr, label: (customLabel || '').trim(),
+      id: sessionId,
+      endId: completed ? nowEnd : null,
+      date: startTimeStr,
+      label: (customLabel || '').trim(),
       route: (startStreet || 'Origen') + ' -> ' + (endStreet || 'Destino'),
-      km: (tripMeters / 1000).toFixed(2), altRange: calcMinMaxAlt(cleanPts),
-      points: cleanPts, completed, updatedAt: Date.now()
+      km: (tripMeters / 1000).toFixed(2),
+      altRange: calcMinMaxAlt(cleanPts),
+      points: cleanPts,
+      completed,
+      updatedAt: nowEnd
     };
     await dbPut('trips', tripObj);
     if (completed) { localStorage.removeItem(EMERGENCY_KEY); toggleTripOnMap(tripObj, true); }
@@ -930,7 +961,7 @@
 
   function startRecordingAt(lat, lon) {
     isArmedRec = false; isRecording = true; sessionId = Date.now();
-    startTimeStr = formatStampLabel(sessionId, '', false);
+    startTimeStr = formatPoiStampLabel(sessionId, '', false);
     startStreet = window._tpCurrentStreet || 'Origen'; endStreet = startStreet;
     smoothLat = lat; smoothLon = lon; lastRawSampleMs = Date.now();
     ramPoints = [[Number(lat.toFixed(6)), Number(lon.toFixed(6)), Date.now(), window._tpCurrentAlt]];
@@ -977,8 +1008,9 @@
         if (typeof speakText === 'function') speakText('Recorrido reanudado');
       } else if (pts.length >= 2) {
         const closedPts = simplifyDPIterative(pts, 3);
+        const lastPtTs = parseValidTs(closedPts[closedPts.length - 1][2], null) || lastAct || Date.now();
         const closed = {
-          id: active.id, date: active.date, label: 'Recuperado',
+          id: active.id, endId: lastPtTs, date: active.date, label: 'Recuperado',
           route: (active.route || 'Ruta') + ' (Recuperado)',
           km: ((emerg && emerg.id === active.id ? emerg.tripMeters / 1000 : parseFloat(active.km || '0'))).toFixed(2),
           altRange: calcMinMaxAlt(closedPts), points: closedPts, completed: true
@@ -1108,7 +1140,6 @@
     if (c) processTrackSample(c.lat, c.lon, 10, typeof currentSpeed === 'number' ? currentSpeed : null);
   }, 1500);
   const btnAllPois = document.getElementById('tp-btn-all-pois');
-  const chkShowPois = document.getElementById('chk-show-pois');
   const chkShowPoiLbls = document.getElementById('chk-show-poi-lbls');
   const poiMarkersMap = new Map();
   const poiLayerGroup = typeof L !== 'undefined' ? L.layerGroup() : null;
@@ -1127,7 +1158,6 @@
     poisVisible = show;
     localStorage.setItem('rv_pois_visible', String(poisVisible));
     if (btnAllPois) { btnAllPois.classList.toggle('tp-toggle-on', poisVisible); btnAllPois.classList.toggle('tp-toggle-off', !poisVisible); }
-    if (chkShowPois) chkShowPois.checked = poisVisible;
     whenMapReady(() => {
       if (!poiLayerGroup) return;
       if (poisVisible) { if (!map.hasLayer(poiLayerGroup)) poiLayerGroup.addTo(map); }
@@ -1150,7 +1180,7 @@
       const pinEl = document.createElement('div');
       pinEl.className = 'poi-pin';
       const icon = L.divIcon({ className: '', html: pinEl, iconSize: new L.Point(22, 22), iconAnchor: new L.Point(11, 22) });
-      const titleFmt = formatStampLabel(poi, null, false);
+      const titleFmt = formatPoiStampLabel(poi, null, false);
       const altTxt = typeof poi.alt === 'number' ? ' • ⛰️ ' + poi.alt + ' m' : '';
       const stClean = cleanPoiStreet(poi.street);
       const stTxt = stClean ? ' - ' + escHtml(stClean) : '';
@@ -1171,7 +1201,7 @@
     const c = getCurCoords();
     if (!c) { if (typeof speakText === 'function') speakText('Esperando señal GPS'); return; }
     const nowId = Date.now();
-    const nowStr = formatStampLabel(nowId, '', false);
+    const nowStr = formatPoiStampLabel(nowId, '', false);
     const st = cleanPoiStreet(window._tpCurrentStreet);
     const altVal = typeof window._tpCurrentAlt === 'number' ? window._tpCurrentAlt : null;
     pendingPoi = { id: nowId, lat: Number(c.lat.toFixed(6)), lon: Number(c.lon.toFixed(6)), alt: altVal, date: nowStr, street: st };
@@ -1208,21 +1238,17 @@
     });
   }
 
-  async function exportTripWithPrompt(trip) {
-    askTripLabel('Nombre/etiqueta para el archivo (opcional):', trip.label || '', async lbl => {
-      if (lbl !== (trip.label || '')) { trip.label = lbl; await dbPut('trips', trip); }
-      const filePrefix = formatStampLabel(trip, null, true);
-      const docTitle = formatStampLabel(trip, null, false);
-      const kmlCoords = trip.points.map(p => p[1] + ',' + p[0] + ',' + (typeof p[3] === 'number' ? p[3] : 0)).join('\n');
-      const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(docTitle) + '</name><Placemark><name>' + escHtml(docTitle) + ' (' + trip.km + ' km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
-      const gpxPts = trip.points.map(p => '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (typeof p[3] === 'number' ? '<ele>' + p[3] + '</ele>' : '') + '<time>' + new Date(p[2] || trip.id).toISOString() + '</time></trkpt>').join('');
-      const gpx = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + escHtml(docTitle) + '</name><trkseg>' + gpxPts + '</trkseg></trk></gpx>';
-      await shareFilesUniversal([
-        new File([kml], filePrefix + '.kml', { type: 'application/vnd.google-earth.kml+xml' }),
-        new File([gpx], filePrefix + '.gpx', { type: 'application/gpx+xml' })
-      ], docTitle);
-      if (modal.classList.contains('open')) renderTripsTab();
-    });
+  async function exportTripDirect(trip) {
+    const filePrefix = formatTripHeader(trip, true);
+    const docTitle = formatTripHeader(trip, false);
+    const kmlCoords = trip.points.map(p => p[1] + ',' + p[0] + ',' + (typeof p[3] === 'number' ? p[3] : 0)).join('\n');
+    const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(docTitle) + '</name><Placemark><name>' + escHtml(docTitle) + ' (' + trip.km + ' km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
+    const gpxPts = trip.points.map(p => '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (typeof p[3] === 'number' ? '<ele>' + p[3] + '</ele>' : '') + '<time>' + new Date(p[2] || trip.id).toISOString() + '</time></trkpt>').join('');
+    const gpx = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + escHtml(docTitle) + '</name><trkseg>' + gpxPts + '</trkseg></trk></gpx>';
+    await shareFilesUniversal([
+      new File([kml], filePrefix + '.kml', { type: 'application/vnd.google-earth.kml+xml' }),
+      new File([gpx], filePrefix + '.gpx', { type: 'application/gpx+xml' })
+    ], docTitle);
   }
 
   document.getElementById('btn-export-csv').onclick = async () => {
@@ -1230,18 +1256,22 @@
     if (!pois.length) { if (typeof speakText === 'function') speakText('No hay puntos guardados'); return; }
     const escCsv = v => '"' + String(v).replace(/["<>{}|]/g, '').trim() + '"';
     const rows = ['Nombre_Completo,Etiqueta,Fecha_Hora,Calle,Latitud,Longitud,Altitud_m'];
+    let minTs = Infinity, maxTs = -Infinity;
     pois.forEach(p => {
-      const fullTitle = formatStampLabel(p, null, false);
-      const stampOnly = formatStampLabel(p.id, '', false);
+      const ts = parseValidTs(p.id, p.date) || Date.now();
+      if (ts < minTs) minTs = ts;
+      if (ts > maxTs) maxTs = ts;
+      const fullTitle = formatPoiStampLabel(p, null, false);
+      const stampOnly = formatPoiStampLabel(ts, '', false);
       rows.push([escCsv(fullTitle), escCsv(p.label), escCsv(stampOnly), escCsv(cleanPoiStreet(p.street)), p.lat, p.lon, typeof p.alt === 'number' ? p.alt : ''].join(','));
     });
-    const fileStamp = formatStampLabel(Date.now(), 'POIs', true);
-    await shareFilesUniversal([new File([rows.join('\n')], fileStamp + '.csv', { type: 'text/csv;charset=utf-8' })], fileStamp);
+    const fileStamp = formatRangeStampLabel(minTs, maxTs, 'POIs', true);
+    const docTitle = formatRangeStampLabel(minTs, maxTs, 'POIs', false);
+    await shareFilesUniversal([new File([rows.join('\n')], fileStamp + '.csv', { type: 'text/csv;charset=utf-8' })], docTitle);
   };
 
   const modal = document.getElementById('trips-modal'), listEl = document.getElementById('tp-list'), toolbarEl = document.getElementById('tp-toolbar');
   const tabTrips = document.getElementById('tab-trips'), tabPois = document.getElementById('tab-pois'), tabMaps = document.getElementById('tab-maps');
-  if (chkShowPois) { chkShowPois.checked = poisVisible; chkShowPois.onchange = () => setPoisVisibility(chkShowPois.checked, false); }
 
   function centerAndHold(latlngs) {
     modal.classList.remove('open'); setFreeExploration(true);
@@ -1290,7 +1320,7 @@
         const pts = item.points.map(p => [Number(p[0]), Number(p[1])]);
         if (pts.length >= 2) centerAndHold(pts);
       } else if (act === 'share') {
-        exportTripWithPrompt(item);
+        exportTripDirect(item);
       } else if (act === 'del') {
         card.dataset.busy = '1'; toggleTripOnMap(item, false); await dbDel('trips', id);
         itemsCacheMap.delete(id); card.remove();
@@ -1331,23 +1361,21 @@
         syncAllTripsBtnVisual(allChks.length > 0 && allChks.every(c => c.checked));
       };
       const spDate = document.createElement('span'); spDate.className = 'trip-date';
-      spDate.textContent = formatStampLabel(t, null, false);
+      spDate.textContent = formatTripHeader(t, false);
       lbl.append(chk, spDate);
       const altStr = t.altRange ? ` • ⛰️ ${t.altRange.min}-${t.altRange.max}m` : '';
       const spKm = document.createElement('span'); spKm.className = 'trip-km'; spKm.textContent = t.km + ' km' + altStr;
       top.append(lbl, spKm);
-      const rt = document.createElement('div'); rt.className = 'trip-route'; rt.textContent = t.route;
       const btns = document.createElement('div'); btns.className = 'trip-btns';
       const bFocus = makeBtn('🎯 Enfocar', '#2563eb', 'focus');
       const bShare = makeBtn('📤 Enviar', '#16a34a', 'share');
       const bDel = makeBtn('🗑', '#dc2626', 'del'); bDel.style.flex = '0 0 40px';
-      btns.append(bFocus, bShare, bDel); card.append(top, rt, btns); listEl.appendChild(card);
+      btns.append(bFocus, bShare, bDel); card.append(top, btns); listEl.appendChild(card);
     });
   }
 
   async function renderPoisTab() {
     currentListMode = 'pois'; setActiveTab(tabPois); itemsCacheMap.clear();
-    if (chkShowPois) chkShowPois.checked = poisVisible;
     if (chkShowPoiLbls) chkShowPoiLbls.checked = poiLabelsVisible;
     const pois = await dbGetAll('pois');
     listEl.textContent = pois.length ? '' : 'No hay POIs guardados.';
@@ -1356,7 +1384,7 @@
       const card = document.createElement('div'); card.className = 'trip-card'; card.dataset.id = p.id;
       const top = document.createElement('div'); top.className = 'trip-top';
       const spLbl = document.createElement('span'); spLbl.className = 'trip-date';
-      spLbl.textContent = '📍 ' + formatStampLabel(p, null, false);
+      spLbl.textContent = '📍 ' + formatPoiStampLabel(p, null, false);
       const spDate = document.createElement('span'); spDate.className = 'trip-km';
       spDate.textContent = typeof p.alt === 'number' ? '⛰️ ' + p.alt + 'm' : '';
       top.append(spLbl, spDate);
