@@ -1,9 +1,9 @@
-/* tracker_pro.js v11.4 - Optimizado, sin código muerto y auditado */
+/* tracker_pro.js v11.5 - Optimizado, sin código muerto y auditado */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
 
-  const TP_VERSION = 'v11.4';
+  const TP_VERSION = 'v11.5';
   const MALVINAS_ICON = "data:image/jpeg;base64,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";
 
   const style = document.createElement('style');
@@ -642,29 +642,20 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
     if (wakeLockObj) { try { wakeLockObj.release(); } catch (e) {} wakeLockObj = null; }
     if (silentAudio) { try { silentAudio.pause(); } catch (e) {} }
   }
-
   function simplifyDPIterative(pts, tol) {
     if (!Array.isArray(pts) || pts.length <= 2) return pts || [];
     const keep = new Uint8Array(pts.length); keep[0] = 1; keep[pts.length - 1] = 1;
     const stack = [[0, pts.length - 1]];
     while (stack.length) {
       const [s, e] = stack.pop(); let maxD = 0, idx = -1;
-      for (let i = s + 1; i < e; i++) {
-        const d = distPtToSegM(pts[i][0], pts[i][1], pts[s][0], pts[s][1], pts[e][0], pts[e][1]);
-        if (d > maxD) { maxD = d; idx = i; }
-      }
+      for (let i = s + 1; i < e; i++) { const d = distPtToSegM(pts[i][0], pts[i][1], pts[s][0], pts[s][1], pts[e][0], pts[e][1]); if (d > maxD) { maxD = d; idx = i; } }
       if (maxD > tol && idx !== -1) { keep[idx] = 1; stack.push([s, idx], [idx, e]); }
     }
     return pts.filter((_, i) => keep[i]);
   }
-
   const btnAllTrips = document.getElementById('tp-btn-all-trips'); let tripsToggleSeq = 0;
-  function syncAllTripsBtnVisual(active) {
-    allTripsShown = active; localStorage.setItem('rv_all_trips_on', String(active));
-    if (btnAllTrips) { btnAllTrips.classList.toggle('tp-toggle-on', active); btnAllTrips.classList.toggle('tp-toggle-off', !active); }
-  }
+  function syncAllTripsBtnVisual(active) { allTripsShown = active; localStorage.setItem('rv_all_trips_on', String(active)); if (btnAllTrips) { btnAllTrips.classList.toggle('tp-toggle-on', active); btnAllTrips.classList.toggle('tp-toggle-off', !active); } }
   syncAllTripsBtnVisual(allTripsShown);
-
   function toggleTripOnMap(trip, show) {
     const tid = String(trip.id);
     whenMapReady(() => {
@@ -685,7 +676,6 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
       localStorage.setItem('rv_vis_trips', JSON.stringify([...visibleTripIds]));
     });
   }
-
   async function setAllTripsVisibility(show) {
     const seq = ++tripsToggleSeq; syncAllTripsBtnVisual(show);
     const finished = (await dbGetAll('trips')).filter(t => t.completed !== false);
@@ -694,10 +684,8 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
     if (typeof speakText === 'function') speakText(show ? `Mostrando ${finished.length} trayectos` : 'Trayectos ocultos');
   }
   if (btnAllTrips) btnAllTrips.onclick = () => setAllTripsVisibility(!allTripsShown);
-
   const saveEmergencyLocal = () => { if (sessionId && ramPoints.length) try { localStorage.setItem(EMERGENCY_KEY, JSON.stringify({ id: sessionId, date: startTimeStr, startStreet, endStreet, tripMeters, updatedAt: Date.now(), tail: ramPoints.slice(-80) })); } catch (e) {} };
   const btnRec = document.getElementById('tp-btn-rec'), recLbl = document.getElementById('tp-rec-lbl');
-
   async function flushTrip(completed, customLabel) {
     if (!sessionId || ramPoints.length < 2) return null;
     const nowEnd = Date.now(), cleanPts = completed ? simplifyDPIterative(ramPoints, 3) : ramPoints.slice();
@@ -706,7 +694,6 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
     if (completed) { localStorage.removeItem(EMERGENCY_KEY); toggleTripOnMap(tripObj, true); }
     return tripObj;
   }
-
   function startRecordingAt(lat, lon) {
     isArmedRec = false; isRecording = true; sessionId = Date.now();
     startTimeStr = formatPoiStampLabel(sessionId, '', false); startStreet = window._tpCurrentStreet || 'Origen'; endStreet = startStreet;
@@ -718,16 +705,12 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
     startBackgroundKeepAlive();
     if (typeof speakText === 'function') speakText('Grabación iniciada');
   }
-
   dbGetAll('trips').then(async trips => {
     let emerg = null; try { emerg = JSON.parse(localStorage.getItem(EMERGENCY_KEY) || 'null'); } catch (e) {}
     const openTrip = trips.find(t => t.completed === false), active = openTrip || emerg;
     if (active) {
       const pts = Array.isArray(openTrip?.points) ? openTrip.points.slice() : [];
-      if (emerg?.id === active.id && Array.isArray(emerg.tail)) {
-        const lastTs = pts.length ? (pts[pts.length - 1][2] || 0) : 0;
-        emerg.tail.forEach(p => { if ((p[2] || 0) > lastTs) pts.push(p); });
-      }
+      if (emerg?.id === active.id && Array.isArray(emerg.tail)) { const lastTs = pts.length ? (pts[pts.length - 1][2] || 0) : 0; emerg.tail.forEach(p => { if ((p[2] || 0) > lastTs) pts.push(p); }); }
       const lastAct = (emerg?.id === active.id ? emerg.updatedAt : active.updatedAt) || Number(active.id) || Date.now();
       if ((Date.now() - lastAct) / 60000 <= 45 && pts.length >= 1 && btnRec && recLbl) {
         isRecording = true; sessionId = active.id; startTimeStr = active.date;
@@ -737,8 +720,7 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
         tripMeters = emerg?.id === active.id ? emerg.tripMeters : (parseFloat(active.km || '0') * 1000);
         btnRec.classList.add('recording'); recLbl.textContent = 'STOP';
         whenMapReady(() => { liveLine = L.polyline(ramPoints.map(p => [Number(p[0]), Number(p[1])]), { color: '#38bdf8', weight: 5 }); liveLine._tpUserTrip = true; liveLine.addTo(map); });
-        startBackgroundKeepAlive();
-        if (typeof speakText === 'function') speakText('Recorrido reanudado');
+        startBackgroundKeepAlive(); if (typeof speakText === 'function') speakText('Recorrido reanudado');
       } else if (pts.length >= 2) {
         const closedPts = simplifyDPIterative(pts, 3);
         const closed = { id: active.id, endId: parseValidTs(closedPts[closedPts.length - 1][2], null) || lastAct || Date.now(), date: active.date, label: 'Recuperado', route: `${active.route || 'Ruta'} (Recuperado)`, km: (emerg?.id === active.id ? emerg.tripMeters / 1000 : parseFloat(active.km || '0')).toFixed(2), altRange: calcMinMaxAlt(closedPts), points: closedPts, completed: true };
@@ -747,7 +729,6 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
     }
     trips.filter(t => t.completed !== false).forEach(t => { if (allTripsShown || visibleTripIds.has(String(t.id))) toggleTripOnMap(t, true); });
   }).catch(() => {});
-
   const tripLblModal = document.getElementById('trip-lbl-modal'), tripLblInput = document.getElementById('trip-lbl-input'), btnConfirmTripLbl = document.getElementById('btn-confirm-trip-lbl');
   let onTripLabelConfirm = null;
   function askTripLabel(metaText, initialVal, cb) {
@@ -764,23 +745,26 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
     tripLblModal.classList.remove('open');
     if (onTripLabelConfirm) { const fn = onTripLabelConfirm; onTripLabelConfirm = null; fn(''); }
   };
-
   if (btnRec) btnRec.onclick = async () => {
     if (!isRecording && !isArmedRec) {
       const c = getCurCoords();
-      if (!c) { isArmedRec = true; btnRec.classList.add('armed'); recLbl.textContent = 'GPS...'; if (typeof speakText === 'function') speakText('Esperando señal GPS para iniciar'); return; }
+      if (!c) { isArmedRec = true; btnRec.classList.add('armed'); recLbl.textContent = 'GPS...'; return typeof speakText === 'function' && speakText('Esperando señal GPS para iniciar'); }
       startRecordingAt(c.lat, c.lon);
     } else if (isArmedRec && !isRecording) { isArmedRec = false; btnRec.classList.remove('armed'); recLbl.textContent = 'REC'; }
     else {
       isRecording = isArmedRec = false; btnRec.classList.remove('recording', 'armed'); recLbl.textContent = 'REC'; stopBackgroundKeepAlive();
       if (liveLine && typeof map !== 'undefined' && map) { map.removeLayer(liveLine); liveLine = null; }
+      if (ramPoints.length < 2) {
+        if (sessionId) await dbDel('trips', sessionId);
+        localStorage.removeItem(EMERGENCY_KEY); sessionId = smoothLat = smoothLon = null; ramPoints = [];
+        return typeof speakText === 'function' && speakText('Sin desplazamiento suficiente, recorrido descartado');
+      }
       askTripLabel(`Recorrido: ${(tripMeters / 1000).toFixed(2)} km • Escribí una etiqueta:`, '', async lbl => {
         await flushTrip(true, lbl); sessionId = smoothLat = smoothLon = null; ramPoints = [];
         if (typeof speakText === 'function') speakText('Recorrido guardado');
       });
     }
   };
-
   const emergencySave = () => { if (isRecording) { saveEmergencyLocal(); flushTrip(false).catch(() => {}); } };
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? emergencySave() : (isRecording && startBackgroundKeepAlive()));
   document.addEventListener('pointerdown', () => { if (isRecording && silentAudio?.paused) try { silentAudio.play(); } catch (e) {} }, { passive: true });
