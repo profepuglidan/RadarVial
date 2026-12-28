@@ -252,37 +252,6 @@
   }
   setTimeout(hidePanelToggleAndAlignTop, 180);
   setTimeout(hidePanelToggleAndAlignTop, 800);
-  const btnTel = document.getElementById('tp-btn-tel');
-  const telBox = document.getElementById('tp-telemetry-box');
-  const telLatEl = document.getElementById('tp-tel-lat');
-  const telLonEl = document.getElementById('tp-tel-lon');
-  const telAltEl = document.getElementById('tp-tel-alt');
-
-  function updateTelemetryOverlay(lat, lon, alt) {
-    if (!telemetryEnabled) return;
-    if (telLatEl && typeof lat === 'number') telLatEl.textContent = lat.toFixed(6);
-    if (telLonEl && typeof lon === 'number') telLonEl.textContent = lon.toFixed(6);
-    if (telAltEl) telAltEl.textContent = (typeof alt === 'number' && !isNaN(alt)) ? alt + ' m' : '-- m';
-  }
-
-  function syncTelemetryState() {
-    if (btnTel) {
-      btnTel.classList.toggle('tp-toggle-on', telemetryEnabled);
-      btnTel.classList.toggle('tp-toggle-off', !telemetryEnabled);
-    }
-    if (telBox) telBox.style.display = telemetryEnabled ? 'flex' : 'none';
-    const c = getCurCoords();
-    if (telemetryEnabled && c) updateTelemetryOverlay(c.lat, c.lon, window._tpCurrentAlt);
-  }
-  if (btnTel) {
-    btnTel.onclick = () => {
-      telemetryEnabled = !telemetryEnabled;
-      localStorage.setItem('rv_telemetry_on', String(telemetryEnabled));
-      syncTelemetryState();
-    };
-  }
-  syncTelemetryState();
-
   const btnLimit = document.getElementById('tp-btn-limit');
   function syncLimitSignState() {
     if (btnLimit) {
@@ -290,16 +259,50 @@
       btnLimit.classList.toggle('tp-toggle-off', !limitSignEnabled);
     }
     document.body.classList.toggle('tp-hide-limit-sign', !limitSignEnabled);
+    const signEl = document.getElementById('limit-sign');
+    if (signEl && !limitSignEnabled) signEl.style.setProperty('display', 'none', 'important');
+    else if (signEl && limitSignEnabled) signEl.style.removeProperty('display');
   }
   if (btnLimit) {
     btnLimit.onclick = () => {
       limitSignEnabled = !limitSignEnabled;
       localStorage.setItem('rv_limit_sign_on', String(limitSignEnabled));
       syncLimitSignState();
-      if (typeof speakText === 'function') speakText(limitSignEnabled ? 'Velocidad máxima visible' : 'Velocidad máxima oculta');
+      if (typeof speakText === 'function') speakText(limitSignEnabled ? 'Velocidad máxima activada' : 'Velocidad máxima desactivada');
     };
   }
   syncLimitSignState();
+
+  const origAudioPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    if (!limitSignEnabled && this !== silentAudio) {
+      const src = (this.currentSrc || this.src || '').toLowerCase();
+      const radarEl = document.getElementById('radar-alert');
+      const radarVisible = radarEl && getComputedStyle(radarEl).display !== 'none' && radarsEnabled;
+      if (!radarVisible || /speed|limit|exceso|veloc|beep|alarm/i.test(src)) {
+        return Promise.resolve();
+      }
+    }
+    return origAudioPlay.apply(this, arguments);
+  };
+
+  if (typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined') {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const origCreateOsc = AC.prototype.createOscillator;
+    AC.prototype.createOscillator = function () {
+      const osc = origCreateOsc.apply(this, arguments);
+      const origStart = osc.start;
+      osc.start = function () {
+        if (!limitSignEnabled) {
+          const radarEl = document.getElementById('radar-alert');
+          const radarVisible = radarEl && getComputedStyle(radarEl).display !== 'none' && radarsEnabled;
+          if (!radarVisible) return;
+        }
+        return origStart.apply(this, arguments);
+      };
+      return osc;
+    };
+  }
 
   let resetTimer = null;
   const tpReset = document.getElementById('tp-btn-reset');
@@ -352,8 +355,13 @@
       tx.objectStore(store).put(item);
       tx.oncomplete = () => res();
       tx.onerror = e => {
-        if (e.target.error && e.target.error.name === 'QuotaExceededError' && store === 'tiles') {
-          pruneRoamingTiles();
+        if (e.target && e.target.error && e.target.error.name === 'QuotaExceededError') {
+          try {
+            const ctx = db.transaction('tiles', 'readwrite');
+            const req = ctx.objectStore('tiles').index('by_zone').openCursor('roaming');
+            let delCnt = 0;
+            req.onsuccess = ev => { const c = ev.target.result; if (c && delCnt < 60) { c.delete(); delCnt++; c.continue(); } };
+          } catch (err) {}
         }
         rej(e.target.error);
       };
@@ -370,104 +378,69 @@
   }
   async function dbGetAll(store) {
     const db = await getDB();
-    return new Promise((res, rej) => {
+    return new Promise(res => {
       const tx = db.transaction(store, 'readonly');
       const req = tx.objectStore(store).getAll();
-      req.onsuccess = () => res(req.result.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0)));
-      req.onerror = e => rej(e.target.error);
+      req.onsuccess = () => res((req.result || []).sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0)));
+      req.onerror = () => res([]);
     });
   }
-  async function dbDel(store, id) {
+  async function dbDel(store, key) {
     const db = await getDB();
     return new Promise(res => {
       const tx = db.transaction(store, 'readwrite');
-      tx.objectStore(store).delete(id);
+      tx.objectStore(store).delete(key);
       tx.oncomplete = () => res();
+      tx.onerror = () => res();
     });
   }
-  function escHtml(s) {
-    return String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&#39;', '"': '&quot;' }[c]));
-  }
-  function isCoordInAmba(lat, lon) {
-    return lat >= -35.05 && lat <= -34.30 && lon >= -59.05 && lon <= -57.85;
-  }
 
-  let pruningLock = false;
-  async function pruneRoamingTiles() {
-    if (pruningLock) return;
-    pruningLock = true;
-    try {
-      const db = await getDB();
-      const tx = db.transaction('tiles', 'readwrite');
-      const req = tx.objectStore('tiles').index('by_zone').getAll('roaming');
-      req.onsuccess = () => {
-        const items = req.result || [];
-        let totalBytes = items.reduce((acc, it) => acc + (it.size || 15000), 0);
-        if (totalBytes <= 60 * 1024 * 1024) return;
-        items.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-        for (const it of items) {
-          if (totalBytes <= 45 * 1024 * 1024) break;
-          tx.objectStore('tiles').delete(it.key);
-          totalBytes -= (it.size || 15000);
+  let offlineLayerInstalled = false;
+  function installOfflineTileCache() {
+    if (offlineLayerInstalled || typeof L === 'undefined' || !L.TileLayer) return;
+    offlineLayerInstalled = true;
+    const origCreateTile = L.TileLayer.prototype.createTile;
+    L.TileLayer.prototype.createTile = function (coords, done) {
+      const tile = origCreateTile.call(this, coords, done);
+      if (this.options && this.options._tpNoCache) return tile;
+      const url = this.getTileUrl(coords);
+      if (!url || url.startsWith('data:') || url.startsWith('blob:')) return tile;
+      const key = `${coords.z}/${coords.x}/${coords.y}`;
+      tile.onerror = () => {};
+      dbGet('tiles', key).then(rec => {
+        if (rec && rec.blob) {
+          const objUrl = URL.createObjectURL(rec.blob);
+          tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
+          tile.src = objUrl;
+        } else if (navigator.onLine !== false) {
+          fetch(url, { mode: 'cors' }).then(r => r.ok ? r.blob() : null).then(blob => {
+            if (blob && blob.size > 100) {
+              const inAmba = coords.z >= 11 && coords.z <= 14;
+              dbPut('tiles', { key, blob, zone: inAmba ? 'amba' : 'roaming', size: blob.size, ts: Date.now() }).catch(() => {});
+            }
+          }).catch(() => {});
         }
-      };
-      tx.oncomplete = () => { pruningLock = false; };
-      tx.onerror = () => { pruningLock = false; };
-    } catch (e) { pruningLock = false; }
+      }).catch(() => {});
+      return tile;
+    };
   }
-
-  whenMapReady(() => {
-    if (L.TileLayer && !L.TileLayer.prototype._tpOfflinePatched) {
-      L.TileLayer.prototype._tpOfflinePatched = true;
-      L.TileLayer.prototype.createTile = function (coords, done) {
-        const url = this.getTileUrl(coords);
-        const tile = document.createElement('img');
-        tile.alt = '';
-        tile.setAttribute('role', 'presentation');
-        if (this.options.crossOrigin || this.options.crossOrigin === '') {
-          tile.crossOrigin = this.options.crossOrigin === true ? '' : this.options.crossOrigin;
-        }
-        const tileKey = `${coords.z}/${coords.x}/${coords.y}`;
-        dbGet('tiles', tileKey).then(rec => {
-          if (rec && rec.blob) {
-            const objUrl = URL.createObjectURL(rec.blob);
-            tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
-            tile.onerror = () => { URL.revokeObjectURL(objUrl); done(new Error('TileBlobError'), tile); };
-            tile.src = objUrl;
-          } else {
-            fetch(url, { mode: 'cors' }).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
-              const n = Math.pow(2, coords.z);
-              const lon = (coords.x / n) * 360 - 180;
-              const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * coords.y / n))) * 180 / Math.PI;
-              const zone = isCoordInAmba(lat, lon) ? 'amba' : 'roaming';
-              dbPut('tiles', { key: tileKey, blob, zone, size: blob.size, ts: Date.now() }).then(() => {
-                if (zone === 'roaming' && Math.random() < 0.05) pruneRoamingTiles();
-              }).catch(() => {});
-              const objUrl = URL.createObjectURL(blob);
-              tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
-              tile.onerror = () => { URL.revokeObjectURL(objUrl); done(new Error('TileBlobError'), tile); };
-              tile.src = objUrl;
-            }).catch(e => done(e, tile));
-          }
-        });
-        return tile;
-      };
-    }
-  });
-  let userCustomZoom = null;
-  let hiddenRadarLayers = [];
-  const btnRecenter = document.getElementById('tp-btn-recenter');
+  installOfflineTileCache();
   const btnRad = document.getElementById('tp-btn-rad');
-
   function isRadarLeafletLayer(layer) {
     if (!layer || layer._tpUserTrip) return false;
-    const html = String(layer.options?.icon?.options?.html || '').toLowerCase();
-    const cls = String(layer.options?.icon?.options?.className || '').toLowerCase();
-    const pop = String(layer._popup?.getContent?.() || '').toLowerCase();
-    const col = String(layer.options?.color || layer.options?.fillColor || '').toLowerCase();
-    return html.includes('radar') || html.includes('cam') || html.includes('📷') || html.includes('📡') ||
-      cls.includes('radar') || pop.includes('radar') || pop.includes('cámara') || pop.includes('fotocontrol') ||
-      (typeof L !== 'undefined' && layer instanceof L.Circle && (col === '#ef4444' || col === 'red' || col === '#dc2626'));
+    const opt = layer.options || {};
+    if (opt.pane === 'tilePane' || layer._url) return false;
+    const txt = (opt.className || '') + ' ' + (opt.title || '') + ' ' + (opt.alt || '');
+    if (/radar|camera|camara|speed|fijo|movil|semaforo|fotocontrol/i.test(txt)) return true;
+    if (typeof layer.getPopup === 'function' && layer.getPopup()) {
+      const p = String(layer.getPopup().getContent() || '');
+      if (/radar|cámara|camara|fotocontrol|velocidad|km\/h/i.test(p)) return true;
+    }
+    if (layer instanceof L.Circle || layer instanceof L.CircleMarker) {
+      const col = String(opt.color || opt.fillColor || '').toLowerCase();
+      if (col.includes('ef4444') || col.includes('dc2626') || col.includes('f59e0b') || col.includes('red') || col.includes('orange')) return true;
+    }
+    return false;
   }
 
   function syncRadarState() {
@@ -475,299 +448,249 @@
       btnRad.classList.toggle('tp-toggle-on', radarsEnabled);
       btnRad.classList.toggle('tp-toggle-off', !radarsEnabled);
     }
-    const ra = document.getElementById('radar-alert');
-    if (ra) {
-      ra.style.visibility = radarsEnabled ? 'visible' : 'hidden';
-      if (!radarsEnabled) ra.style.display = 'none';
-    }
-    if (typeof map !== 'undefined' && map) {
-      if (!radarsEnabled) {
-        map.eachLayer(l => {
-          if (isRadarLeafletLayer(l) && !hiddenRadarLayers.includes(l)) {
-            hiddenRadarLayers.push(l); map.removeLayer(l);
-          }
-        });
-      } else if (hiddenRadarLayers.length > 0) {
-        hiddenRadarLayers.forEach(l => { if (!map.hasLayer(l)) l.addTo(map); });
-        hiddenRadarLayers = [];
-      }
-    }
-    document.querySelectorAll('[class*="radar"], [id*="radar"]').forEach(el => {
-      if (el.id === 'tp-btn-rad' || el.closest('#tp-top-circles')) return;
-      el.style.visibility = radarsEnabled ? 'visible' : 'hidden';
-      if (!radarsEnabled && el.id === 'radar-alert') el.style.display = 'none';
-    });
-  }
-
-  function installRuntimeInterceptors() {
-    if (typeof window.speakText === 'function' && !window._tpSpeakPatched) {
-      window._tpSpeakPatched = true;
-      const origSpeak = window.speakText;
-      window.speakText = function (txt) {
-        if (!radarsEnabled && /radar|cámara|camara|fotocontrol|velocidad máxima|precaución/i.test(String(txt || ''))) return;
-        return origSpeak.apply(this, arguments);
-      };
-    }
-    if (typeof window.applySpeedLimit === 'function' && !window._tpLimitPatched) {
-      window._tpLimitPatched = true;
-      const origLimit = window.applySpeedLimit;
-      window.applySpeedLimit = function () {
-        const res = origLimit.apply(this, arguments);
-        if (!limitSignEnabled) document.body.classList.add('tp-hide-limit-sign');
-        return res;
-      };
-    }
-    if (typeof map !== 'undefined' && map && !map._tpAddLayerPatched) {
-      map._tpAddLayerPatched = true;
-      const origAddLayer = map.addLayer.bind(map);
-      map.addLayer = function (layer) {
-        if (!radarsEnabled && isRadarLeafletLayer(layer)) {
-          if (!hiddenRadarLayers.includes(layer)) hiddenRadarLayers.push(layer);
-          return map;
-        }
-        return origAddLayer(layer);
-      };
+    const alertEl = document.getElementById('radar-alert');
+    if (alertEl && !radarsEnabled) alertEl.style.display = 'none';
+    if (typeof map !== 'undefined' && map && typeof map.eachLayer === 'function') {
+      map.eachLayer(l => {
+        if (!isRadarLeafletLayer(l)) return;
+        const el = typeof l.getElement === 'function' ? l.getElement() : (l._path || l._icon);
+        if (el) el.style.display = radarsEnabled ? '' : 'none';
+      });
     }
   }
-  installRuntimeInterceptors();
-  setTimeout(installRuntimeInterceptors, 800);
-
   if (btnRad) {
     btnRad.onclick = () => {
       radarsEnabled = !radarsEnabled;
       localStorage.setItem('rv_radars_on', String(radarsEnabled));
       syncRadarState();
+      if (typeof speakText === 'function') speakText(radarsEnabled ? 'Radares activados' : 'Radares desactivados');
     };
   }
   syncRadarState();
 
-  function setFreeExploration(locked) {
-    window._tpFocusLock = locked;
-    if (btnRecenter) btnRecenter.style.display = locked ? 'flex' : 'none';
+  function installRuntimeInterceptors() {
+    if (typeof window.speakText === 'function' && !window.speakText._tpWrapped) {
+      const origSpeak = window.speakText;
+      window.speakText = function (msg) {
+        const s = String(msg || '');
+        if (!radarsEnabled && /radar|cámara|camara|fotocontrol|semáforo|semaforo/i.test(s)) return;
+        if (!limitSignEnabled && !/desactivada/i.test(s) && /velocidad|límite|limite|exceso|máxima|maxima|despacio|supera|km\/h/i.test(s)) return;
+        return origSpeak.apply(this, arguments);
+      };
+      window.speakText._tpWrapped = true;
+    }
+    if (typeof window.applySpeedLimit === 'function' && !window.applySpeedLimit._tpWrapped) {
+      const origApplyLimit = window.applySpeedLimit;
+      window.applySpeedLimit = function () {
+        const res = origApplyLimit.apply(this, arguments);
+        syncLimitSignState();
+        return res;
+      };
+      window.applySpeedLimit._tpWrapped = true;
+    }
+    if (typeof map !== 'undefined' && map && !map._tpLayerHooked) {
+      map._tpLayerHooked = true;
+      map.on('layeradd', e => {
+        if (!radarsEnabled && isRadarLeafletLayer(e.layer)) {
+          setTimeout(() => {
+            const el = typeof e.layer.getElement === 'function' ? e.layer.getElement() : (e.layer._path || e.layer._icon);
+            if (el) el.style.display = 'none';
+          }, 0);
+        }
+      });
+    }
   }
+  setInterval(installRuntimeInterceptors, 1200);
 
-  whenMapReady(() => {
-    const origMapSetView = map.setView.bind(map);
-    const origMapPanTo = map.panTo.bind(map);
-    map.setView = function (center, zoom, opts) {
-      if (window._tpFocusLock && !opts?._tpForce) return map;
-      const targetZoom = (userCustomZoom !== null && !opts?._tpResetZoom) ? userCustomZoom : zoom;
-      return origMapSetView(center, targetZoom, opts);
+  const btnRecenter = document.getElementById('tp-btn-recenter');
+  let _tpFocusLock = false, userCustomZoom = null, mapHooked = false;
+
+  function setFreeExploration(lock) {
+    _tpFocusLock = lock;
+    if (btnRecenter) btnRecenter.style.display = lock ? 'flex' : 'none';
+  }
+  window._tpResumeFollow = () => {
+    userCustomZoom = null; setFreeExploration(false);
+    const c = getCurCoords();
+    if (typeof map !== 'undefined' && map && c) map.setView([c.lat, c.lon], map.getZoom(), { _tpForce: true });
+  };
+  if (btnRecenter) btnRecenter.onclick = window._tpResumeFollow;
+
+  function hookMapFocus() {
+    if (mapHooked || typeof map === 'undefined' || !map) return;
+    mapHooked = true;
+    const origSetView = map.setView.bind(map);
+    const origPanTo = map.panTo.bind(map);
+    map.setView = function (center, zoom, options) {
+      if (_tpFocusLock && (!options || !options._tpForce)) return this;
+      const targetZoom = (!options || !options._tpForce) && userCustomZoom !== null ? userCustomZoom : zoom;
+      return origSetView(center, targetZoom, options);
     };
-    map.panTo = function (latlng, opts) {
-      if (window._tpFocusLock && !opts?._tpForce) return map;
-      return origMapPanTo(latlng, opts);
+    map.panTo = function (latlng, options) {
+      if (_tpFocusLock && (!options || !options._tpForce)) return this;
+      return origPanTo(latlng, options);
     };
     map.on('dragstart', () => setFreeExploration(true));
-    map.on('zoomend', () => { if (!window._tpFocusLock) userCustomZoom = map.getZoom(); });
+    map.on('zoomend', () => {
+      if (!_tpFocusLock) userCustomZoom = map.getZoom();
+      if (!radarsEnabled) syncRadarState();
+    });
+    syncRadarState();
+  }
+  whenMapReady(hookMapFocus);
 
-    const recenterNow = () => {
-      userCustomZoom = null; setFreeExploration(false);
-      const c = getCurCoords();
-      if (c) origMapSetView(new L.LatLng(c.lat, c.lon), 16, { _tpResetZoom: true, _tpForce: true });
-    };
-    if (btnRecenter) btnRecenter.onclick = recenterNow;
-    const colSpd = document.getElementById('col-speed');
-    if (colSpd) colSpd.onclick = recenterNow;
-    document.addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (b && !b.closest('#tp-top-circles') && !b.closest('#bottom-card') && !b.closest('.tp-modal')) {
-        userCustomZoom = null; setFreeExploration(false);
-      }
-    }, true);
-  });
-
+  const spatialCache = { lat: null, lon: null, ways: [], ts: 0, fetching: false };
   const wayCache = new Map();
-  let spatialCache = { lat: null, lon: null, ways: [], fetching: false };
-  let lastWayId = null, lastWayLayer = null, lastWayIsLink = false, lastWayIsMainHighway = false;
-  let candidateWayId = null, candidateCount = 0;
 
-  function fastDistM(lat1, lon1, lat2, lon2) {
-    const cosLat = Math.cos(((lat1 + lat2) * 0.5) * 0.0174532925);
-    return Math.hypot((lon2 - lon1) * 111320 * cosLat, (lat2 - lat1) * 111320);
+  function distPtToSegM(pLat, pLon, aLat, aLon, bLat, bLon) {
+    const cosLat = Math.cos(pLat * Math.PI / 180);
+    const px = pLon * 111320 * cosLat, py = pLat * 110540;
+    const ax = aLon * 111320 * cosLat, ay = aLat * 110540;
+    const bx = bLon * 111320 * cosLat, by = bLat * 110540;
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    let t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2));
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
   }
-  function segDistAndBearing(lat, lon, a, b, scaleX) {
-    const ax = a.lon * scaleX, ay = a.lat * 111320;
-    const bx = b.lon * scaleX, by = b.lat * 111320;
-    const px = lon * scaleX, py = lat * 111320;
-    const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
-    let t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
-    t = Math.max(0, Math.min(1, t));
-    return { dist: Math.hypot(px - (ax + t * dx), py - (ay + t * dy)), brg: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360 };
+
+  function calcSegBearing(aLat, aLon, bLat, bLon) {
+    const dLon = (bLon - aLon) * Math.PI / 180;
+    const y = Math.sin(dLon) * Math.cos(bLat * Math.PI / 180);
+    const x = Math.cos(aLat * Math.PI / 180) * Math.sin(bLat * Math.PI / 180) -
+              Math.sin(aLat * Math.PI / 180) * Math.cos(bLat * Math.PI / 180) * Math.cos(dLon);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
   }
+
   function angleDiff(a, b) { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
-  function isWayColectora(tags) {
-    const name = (tags.name || '').toLowerCase();
-    return name.includes('colectora') || name.includes('lateral') || tags.side_road === 'yes' || (tags.highway || '') === 'service';
-  }
-  function isCoordInCaba(lat, lon) { return lat >= -34.706 && lat <= -34.526 && lon >= -58.532 && lon <= -58.335; }
-  function computeUniversalLimit(tags, lat, lon) {
-    const hw = tags.highway || '';
-    if (isWayColectora(tags)) return { limit: 40, est: false };
-    if (tags.maxspeed) { const m = parseInt(tags.maxspeed, 10); if (!isNaN(m) && m >= 20 && m <= 130) return { limit: m, est: false }; }
-    if ((tags['zone:maxspeed'] || '').includes('30') || hw === 'living_street') return { limit: 30, est: false };
-    const inCaba = isCoordInCaba(lat, lon), inAmba = isCoordInAmba(lat, lon);
-    if (hw === 'motorway' || hw === 'motorway_link') return { limit: inAmba ? 100 : 120, est: true };
-    if (hw === 'trunk' || hw === 'trunk_link') return { limit: inAmba ? 80 : 110, est: true };
-    if (hw === 'primary' || hw === 'secondary' || hw === 'tertiary') return { limit: inCaba ? 50 : 60, est: true };
-    return { limit: inCaba ? 30 : 40, est: true };
-  }
 
-  function matchWayFromList(ways, lat, lon) {
-    if (!ways.length) return;
-    const spd = typeof currentSpeed !== 'undefined' ? currentSpeed : 0;
-    const hdg = typeof lastValidHeading !== 'undefined' ? lastValidHeading : null;
-    const scaleX = 111320 * Math.cos(lat * 0.0174532925);
+  function pickBestWay(ways, lat, lon, heading) {
     let best = null, bestScore = Infinity;
+    const hasHeading = typeof heading === 'number' && !isNaN(heading);
     for (const w of ways) {
-      const tags = w.tags || {}, hw = tags.highway || '';
-      const isLink = hw.endsWith('_link'), isMainHw = (hw === 'motorway' || hw === 'trunk'), isCol = isWayColectora(tags);
-      if (lastWayIsMainHighway && spd > 62 && isCol && !isLink) continue;
-      if (!lastWayIsMainHighway && lastWayId !== null && spd < 56 && isMainHw && !lastWayIsLink) continue;
-      let minD = Infinity, bestBrg = 0;
+      if (!w.geometry || w.geometry.length < 2) continue;
+      const hw = (w.tags && w.tags.highway) || '';
+      const isMajor = /motorway|trunk|primary|secondary/.test(hw);
       for (let i = 0; i < w.geometry.length - 1; i++) {
-        const sb = segDistAndBearing(lat, lon, w.geometry[i], w.geometry[i + 1], scaleX);
-        if (sb.dist < minD) { minD = sb.dist; bestBrg = sb.brg; }
+        const a = w.geometry[i], b = w.geometry[i + 1];
+        const dist = distPtToSegM(lat, lon, a.lat, a.lon, b.lat, b.lon);
+        if (dist > 45) continue;
+        let penalty = 0;
+        if (hasHeading) {
+          const segBrg = calcSegBearing(a.lat, a.lon, b.lat, b.lon);
+          const diff = w.tags && w.tags.oneway === 'yes' ? angleDiff(heading, segBrg) : Math.min(angleDiff(heading, segBrg), angleDiff(heading, (segBrg + 180) % 360));
+          if (diff > 55) penalty += 1000; else penalty += diff * 0.45;
+        }
+        const score = dist + penalty - (isMajor ? 6 : 0);
+        if (score < bestScore) { bestScore = score; best = w; }
       }
-      if (minD > 35) continue;
-      if (spd >= 12 && hdg !== null && Math.min(angleDiff(hdg, bestBrg), angleDiff(hdg, (bestBrg + 180) % 360)) > 32) continue;
-      const wLayer = tags.layer || (tags.bridge === 'yes' ? '1' : '0');
-      let score = minD - (w.id === lastWayId ? 14 : 0);
-      if (lastWayLayer !== null && wLayer !== lastWayLayer && !isLink && !lastWayIsLink) score += 45;
-      if (lastWayIsMainHighway && !isMainHw && !isLink) score += 18;
-      if (score < bestScore) { bestScore = score; best = { way: w, dist: minD, layer: wLayer, isLink, isMainHw }; }
     }
-    if (!best) return;
-    const wId = best.way.id;
-    const switchBlocked = (lastWayIsMainHighway !== best.isMainHw) && !best.isLink && !lastWayIsLink;
-    const reqConfirm = switchBlocked ? 4 : (best.dist > 13 ? 2 : 1);
-    if (wId !== lastWayId && reqConfirm > 1) {
-      if (candidateWayId === wId) candidateCount++; else { candidateWayId = wId; candidateCount = 1; }
-      if (candidateCount < reqConfirm) return;
-    }
-    lastWayId = wId; lastWayLayer = best.layer; lastWayIsLink = best.isLink; lastWayIsMainHighway = best.isMainHw;
-    candidateWayId = null; candidateCount = 0;
-    let info = wayCache.get(wId);
-    if (!info) {
-      if (wayCache.size > 1000) wayCache.clear();
-      const lim = computeUniversalLimit(best.way.tags || {}, lat, lon);
-      info = { name: best.way.tags?.name || '', limit: lim.limit, est: lim.est };
-      wayCache.set(wId, info);
-    }
-    window._tpCurrentStreet = info.name;
-    if (typeof applySpeedLimit === 'function') applySpeedLimit(info.limit, info.est);
+    return best;
   }
 
-  async function fetchWaysAround(qLat, qLon) {
+  async function fetchWaysAround(lat, lon) {
     if (spatialCache.fetching || navigator.onLine === false) return;
     spatialCache.fetching = true;
-    const q = `[out:json][timeout:4];way(around:420,${qLat.toFixed(5)},${qLon.toFixed(5)})["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service|motorway_link|trunk_link)$"];out geom;`;
-    for (const url of ['https://overpass-api.de/api/interpreter', 'https://kumi.systems/api/interpreter']) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3500);
+    const q = `[out:json][timeout:3];way(around:80,${lat},${lon})["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified|service"];out body geom;`;
+    for (const ep of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
       try {
-        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctrl.signal });
-        clearTimeout(timer);
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 3500);
+        const res = await fetch(ep, { method: 'POST', body: q, signal: ctrl.signal });
+        clearTimeout(tid);
         if (!res.ok) continue;
         const data = await res.json();
-        spatialCache = { lat: qLat, lon: qLon, ways: (data.elements || []).filter(w => w.geometry && w.geometry.length >= 2), fetching: false };
-        return;
-      } catch (e) { clearTimeout(timer); }
+        if (data && Array.isArray(data.elements)) {
+          spatialCache.lat = lat; spatialCache.lon = lon; spatialCache.ways = data.elements; spatialCache.ts = Date.now();
+          break;
+        }
+      } catch (e) {}
     }
     spatialCache.fetching = false;
   }
 
-  window.queryRoadData = async function (lat, lon) {
-    _tpLastLat = lat; _tpLastLon = lon;
-    const distCache = spatialCache.lat !== null ? fastDistM(lat, lon, spatialCache.lat, spatialCache.lon) : Infinity;
-    if (spatialCache.ways.length > 0 && distCache < 260) {
-      matchWayFromList(spatialCache.ways, lat, lon);
-      if (distCache > 170 && !spatialCache.fetching) {
-        const hdg = typeof lastValidHeading !== 'undefined' ? lastValidHeading : null;
-        if (hdg !== null) {
-          const rad = hdg * Math.PI / 180;
-          fetchWaysAround(lat + (180 * Math.cos(rad)) / 111320, lon + (180 * Math.sin(rad)) / (111320 * Math.cos(lat * 0.0174532925)));
-        } else fetchWaysAround(lat, lon);
-      }
-      return;
+  async function queryRoadData(lat, lon, heading) {
+    window._tpLastLat = lat; window._tpLastLon = lon;
+    const moved = spatialCache.lat === null ? 999 : haversineM(spatialCache.lat, spatialCache.lon, lat, lon);
+    if (moved > 120 || (Date.now() - spatialCache.ts) > 15000) await fetchWaysAround(lat, lon);
+    const best = pickBestWay(spatialCache.ways, lat, lon, heading);
+    if (!best) return null;
+    const tags = best.tags || {};
+    let limit = null;
+    if (tags.maxspeed) {
+      const m = String(tags.maxspeed).match(/\d+/);
+      if (m) limit = parseInt(m[0], 10);
+      else if (tags.maxspeed === 'AR:urban') limit = 40;
+      else if (tags.maxspeed === 'AR:urban:avenue') limit = 60;
     }
-    await fetchWaysAround(lat, lon);
-    if (spatialCache.ways.length > 0) matchWayFromList(spatialCache.ways, lat, lon);
+    const info = { name: tags.name || tags.ref || '', limit };
+    if (wayCache.size > 1000) wayCache.clear();
+    wayCache.set(best.id, info);
+    return info;
+  }
+
+  const origFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    if (url.includes('nominatim.openstreetmap.org/reverse') || url.includes('overpass')) {
+      const mLat = url.match(/lat=([-0-9.]+)/), mLon = url.match(/lon=([-0-9.]+)/);
+      const lat = mLat ? parseFloat(mLat[1]) : (typeof lastLat === 'number' ? lastLat : null);
+      const lon = mLon ? parseFloat(mLon[1]) : (typeof lastLon === 'number' ? lastLon : null);
+      const hdg = typeof lastValidHeading === 'number' ? lastValidHeading : null;
+      if (lat !== null && lon !== null) {
+        const info = await queryRoadData(lat, lon, hdg);
+        if (info && info.name) window._tpCurrentStreet = info.name;
+        if (info && info.limit && typeof applySpeedLimit === 'function') applySpeedLimit(info.limit, false);
+        if (url.includes('nominatim')) {
+          return new Response(JSON.stringify({ address: { road: info ? info.name : '' }, display_name: info ? info.name : '' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+      }
+    }
+    return origFetch.apply(this, arguments);
   };
 
-  let wakeLockObj = null, silentAudio = null, silentBlobUrl = null, audioCtx = null;
+  let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
   function createModulatedSilentWav() {
-    const sampleRate = 8000, numSamples = sampleRate * 2, buf = new ArrayBuffer(44 + numSamples), v = new DataView(buf);
-    const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-    ws(0, 'RIFF'); v.setUint32(4, 36 + numSamples, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+    if (silentBlobUrl) return silentBlobUrl;
+    const sr = 8000, samples = sr * 4, buf = new ArrayBuffer(44 + samples * 2), v = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + samples * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
     v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate, true);
-    v.setUint16(32, 1, true); v.setUint16(34, 8, true); ws(36, 'data'); v.setUint32(40, numSamples, true);
-    const bytes = new Uint8Array(buf, 44);
-    for (let i = 0; i < numSamples; i++) bytes[i] = 128 + Math.round(Math.sin(i * 0.04) * 2);
-    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, samples * 2, true);
+    for (let i = 0; i < samples; i++) v.setInt16(44 + i * 2, i % 400 === 0 ? 1 : 0, true);
+    silentBlobUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    return silentBlobUrl;
   }
+
   async function startBackgroundKeepAlive() {
-    try { if ('wakeLock' in navigator && !wakeLockObj) { wakeLockObj = await navigator.wakeLock.request('screen'); wakeLockObj.addEventListener('release', () => { wakeLockObj = null; }); } } catch (e) {}
+    try { if ('wakeLock' in navigator && !wakeLockObj) { wakeLockObj = await navigator.wakeLock.request('screen'); wakeLockObj.onrelease = () => { wakeLockObj = null; }; } } catch (e) {}
     try {
-      if (!silentAudio) { silentBlobUrl = createModulatedSilentWav(); silentAudio = new Audio(silentBlobUrl); silentAudio.loop = true; silentAudio.volume = 0.02; }
+      if (!silentAudio) { silentAudio = new Audio(createModulatedSilentWav()); silentAudio.loop = true; silentAudio.volume = 0.01; }
       await silentAudio.play();
-      if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Grabando recorrido GPS', artist: 'Radar Vial Pro' }); navigator.mediaSession.playbackState = 'playing'; }
-    } catch (e) {}
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && !audioCtx) {
-        audioCtx = new AC(); const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.frequency.value = 18; gain.gain.value = 0.001; osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
-      } else if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
     } catch (e) {}
   }
+
   function stopBackgroundKeepAlive() {
     if (wakeLockObj) { try { wakeLockObj.release(); } catch (e) {} wakeLockObj = null; }
-    if (silentAudio) { try { silentAudio.pause(); silentAudio.currentTime = 0; } catch (e) {} if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none'; }
-    if (audioCtx && audioCtx.state === 'running') { try { audioCtx.suspend(); } catch (e) {} }
+    if (silentAudio) { try { silentAudio.pause(); } catch (e) {} }
   }
 
-  let isRecording = false, isArmedRec = false, sessionId = null, startTimeStr = '', startStreet = '', endStreet = '';
-  let ramPoints = [], tripMeters = 0, liveLine = null, lastCheckpointMs = 0, ptsSinceSave = 0, lastEmergSaveMs = 0;
-  let altBuffer = [], smoothLat = null, smoothLon = null, lastRawSampleMs = 0;
-  const activeTripLayers = new Map();
-  const visibleTripIds = new Set(JSON.parse(localStorage.getItem('rv_vis_trips') || '[]'));
-  const routeColors = ['#facc15', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#22d3ee'];
-  const EMERGENCY_KEY = 'rv_emergency_trip';
-
-  function updateAltitudeUI(rawAlt) {
-    if (typeof rawAlt === 'number' && !isNaN(rawAlt)) {
-      altBuffer.push(rawAlt); if (altBuffer.length > 5) altBuffer.shift();
-      window._tpCurrentAlt = Math.round(altBuffer.reduce((a, b) => a + b, 0) / altBuffer.length);
-    }
-  }
-  function calcMinMaxAlt(pts) {
-    let minA = Infinity, maxA = -Infinity;
-    for (const p of pts) { if (typeof p[3] === 'number' && !isNaN(p[3])) { if (p[3] < minA) minA = p[3]; if (p[3] > maxA) maxA = p[3]; } }
-    return minA <= maxA ? { min: Math.round(minA), max: Math.round(maxA) } : null;
-  }
-  function simplifyDPIterative(pts, tol = 3) {
-    const n = pts.length; if (n < 3) return pts;
-    const keep = new Uint8Array(n); keep[0] = 1; keep[n - 1] = 1;
-    const stack = [[0, n - 1]];
+  function simplifyDPIterative(pts, tol) {
+    if (pts.length <= 2) return pts;
+    const keep = new Uint8Array(pts.length);
+    keep[0] = 1; keep[pts.length - 1] = 1;
+    const stack = [[0, pts.length - 1]];
     while (stack.length) {
       const [s, e] = stack.pop();
       let maxD = 0, idx = -1;
-      const lat1 = pts[s][0], lon1 = pts[s][1], lat2 = pts[e][0], lon2 = pts[e][1];
-      const cosLat = Math.cos(((lat1 + lat2) * 0.5) * Math.PI / 180);
-      const x1 = lon1 * cosLat, y1 = lat1, x2 = lon2 * cosLat, y2 = lat2;
-      const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
       for (let i = s + 1; i < e; i++) {
-        const px = pts[i][1] * cosLat, py = pts[i][0];
-        let t = len2 ? ((px - x1) * dx + (py - y1) * dy) / len2 : 0;
-        t = Math.max(0, Math.min(1, t));
-        const d = fastDistM(pts[i][0], pts[i][1], y1 + t * dy, (x1 + t * dx) / cosLat);
+        const d = distPtToSegM(pts[i][0], pts[i][1], pts[s][0], pts[s][1], pts[e][0], pts[e][1]);
         if (d > maxD) { maxD = d; idx = i; }
       }
       if (maxD > tol && idx !== -1) { keep[idx] = 1; stack.push([s, idx], [idx, e]); }
     }
-    const out = []; for (let i = 0; i < n; i++) if (keep[i]) out.push(pts[i]); return out;
+    const out = [];
+    for (let i = 0; i < pts.length; i++) if (keep[i]) out.push(pts[i]);
+    return out;
   }
   const btnAllTrips = document.getElementById('tp-btn-all-trips');
   let tripsToggleSeq = 0;
