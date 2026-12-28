@@ -1046,6 +1046,12 @@
     localStorage.setItem('rv_poi_labels_on', String(poiLabelsVisible));
     document.body.classList.toggle('tp-hide-poi-labels', !poiLabelsVisible);
     if (chkShowPoiLbls) chkShowPoiLbls.checked = poiLabelsVisible;
+    if (poisVisible) {
+      poiMarkersMap.forEach(m => {
+        if (poiLabelsVisible) m.openTooltip();
+        else m.closeTooltip();
+      });
+    }
   }
   setPoiLabelsVisibility(poiLabelsVisible);
   if (chkShowPoiLbls) chkShowPoiLbls.onchange = () => setPoiLabelsVisibility(chkShowPoiLbls.checked);
@@ -1056,8 +1062,12 @@
     if (btnAllPois) { btnAllPois.classList.toggle('tp-toggle-on', poisVisible); btnAllPois.classList.toggle('tp-toggle-off', !poisVisible); }
     whenMapReady(() => {
       if (!poiLayerGroup) return;
-      if (poisVisible) { if (!map.hasLayer(poiLayerGroup)) poiLayerGroup.addTo(map); }
-      else if (map.hasLayer(poiLayerGroup)) map.removeLayer(poiLayerGroup);
+      if (poisVisible) {
+        if (!map.hasLayer(poiLayerGroup)) poiLayerGroup.addTo(map);
+        setPoiLabelsVisibility(poiLabelsVisible);
+      } else if (map.hasLayer(poiLayerGroup)) {
+        map.removeLayer(poiLayerGroup);
+      }
     });
     if (announce && typeof speakText === 'function') speakText(poisVisible ? 'POIs visibles' : 'POIs ocultos');
   }
@@ -1071,13 +1081,13 @@
       const pinEl = document.createElement('div');
       pinEl.className = 'poi-pin';
       const icon = L.divIcon({ className: '', html: pinEl, iconSize: new L.Point(22, 22), iconAnchor: new L.Point(11, 22) });
-      const titleFmt = formatPoiStampLabel(poi, null, false);
       const onlyLbl = stripLeadingStamp(poi.label) || 'AUTO';
-      const altTxt = typeof poi.alt === 'number' ? ' • ⛰️ ' + poi.alt + ' m' : '';
       const m = L.marker([poi.lat, poi.lon], { icon })
-        .bindPopup('📍 ' + escHtml(titleFmt) + altTxt)
+        .bindPopup('📍 ' + escHtml(onlyLbl))
         .bindTooltip(escHtml(onlyLbl), { permanent: true, direction: 'top', offset: [0, -24], interactive: false, className: 'poi-map-lbl' });
       m._tpUserTrip = true; m.addTo(poiLayerGroup); poiMarkersMap.set(poi.id, m);
+      if (poisVisible && poiLabelsVisible) m.openTooltip();
+      else m.closeTooltip();
     });
   }
   dbGetAll('pois').then(pois => pois.forEach(renderPoiMarker)).catch(() => {});
