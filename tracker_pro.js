@@ -1,4 +1,4 @@
-/* tracker_pro.js v9.6 - Optimizado, local, traza suavizada y etiquetas POI configurables */
+/* tracker_pro.js v9.7 - Optimizado, local, traza suavizada y etiquetas POI configurables */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
@@ -153,9 +153,12 @@
     '</div></div>'
   );
 
+  let topAligned = false;
   function hidePanelToggleAndAlignTop() {
+    if (topAligned) return;
     const topCircles = document.getElementById('tp-top-circles');
     const telBox = document.getElementById('tp-telemetry-box');
+    if (!topCircles) return;
     const nativeBtns = Array.from(document.querySelectorAll('button')).filter(b => {
       if (b.closest('#tp-top-circles') || b.closest('#bottom-card') || b.closest('.tp-modal') || b.style.display === 'none') return false;
       const r = b.getBoundingClientRect();
@@ -163,40 +166,40 @@
     });
     if (nativeBtns.length > 0) {
       nativeBtns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-      const isKeepBtn = b => /norte|north|brujula|compas|orient|rotat|heading|voz|sound|audio|mute|tema|dark|light|luna|sol|🧭|🔊|🔇|🌙|☀️/i.test((b.id + ' ' + b.title + ' ' + b.textContent).trim());
-      const panelToggleBtn = nativeBtns.find(b => !isKeepBtn(b) && /panel|abajo|ocultar|bottom|card|eye|ojo|barra|⌄|⌃|👁/i.test((b.id + ' ' + b.title + ' ' + b.textContent).trim()));
-      if (panelToggleBtn) {
-        panelToggleBtn.style.setProperty('display', 'none', 'important');
-        const idx = nativeBtns.indexOf(panelToggleBtn);
+      const explicitPanelBtn = nativeBtns.find(b => /toggle-panel|hide-panel|bottom-card/i.test((b.id + ' ' + (b.getAttribute('onclick') || '')).trim()));
+      if (explicitPanelBtn) {
+        explicitPanelBtn.style.setProperty('display', 'none', 'important');
+        const idx = nativeBtns.indexOf(explicitPanelBtn);
         if (idx !== -1) nativeBtns.splice(idx, 1);
       }
-    }
-    if (nativeBtns.length > 0 && topCircles) {
-      const firstRect = nativeBtns[0].getBoundingClientRect();
-      const targetTop = Math.round(firstRect.top) + 'px';
-      const targetH = Math.round(firstRect.height) + 'px';
-      const targetW = Math.round(firstRect.width) + 'px';
-      const parentBar = nativeBtns[0].parentElement;
-      if (parentBar && getComputedStyle(parentBar).display.includes('flex')) {
-        Array.from(topCircles.children).forEach(btn => {
-          btn.style.width = targetW;
-          btn.style.height = targetH;
-          parentBar.insertBefore(btn, nativeBtns[0]);
-        });
-        topCircles.remove();
-      } else {
-        topCircles.style.top = targetTop;
-        topCircles.style.right = Math.round(window.innerWidth - firstRect.left + 5) + 'px';
-        Array.from(topCircles.children).forEach(btn => {
-          btn.style.width = targetW;
-          btn.style.height = targetH;
-        });
+      if (nativeBtns.length > 0) {
+        const firstRect = nativeBtns[0].getBoundingClientRect();
+        const targetTop = Math.round(firstRect.top) + 'px';
+        const targetH = Math.round(firstRect.height) + 'px';
+        const targetW = Math.round(firstRect.width) + 'px';
+        const parentBar = nativeBtns[0].parentElement;
+        if (parentBar && getComputedStyle(parentBar).display.includes('flex')) {
+          Array.from(topCircles.children).forEach(btn => {
+            btn.style.width = targetW;
+            btn.style.height = targetH;
+            parentBar.insertBefore(btn, nativeBtns[0]);
+          });
+          topCircles.remove();
+        } else {
+          topCircles.style.top = targetTop;
+          topCircles.style.right = Math.round(window.innerWidth - firstRect.left + 5) + 'px';
+          Array.from(topCircles.children).forEach(btn => {
+            btn.style.width = targetW;
+            btn.style.height = targetH;
+          });
+        }
+        if (telBox) telBox.style.top = (Math.round(firstRect.bottom) + 8) + 'px';
+        topAligned = true;
       }
-      if (telBox) telBox.style.top = (Math.round(firstRect.bottom) + 8) + 'px';
     }
   }
-  setTimeout(hidePanelToggleAndAlignTop, 120);
-  setTimeout(hidePanelToggleAndAlignTop, 650);
+  setTimeout(hidePanelToggleAndAlignTop, 180);
+  setTimeout(hidePanelToggleAndAlignTop, 800);
 
   const btnTel = document.getElementById('tp-btn-tel');
   const telBox = document.getElementById('tp-telemetry-box');
