@@ -1,9 +1,9 @@
-/* tracker_pro.js v11.5 - Optimizado, sin código muerto y auditado */
+/* tracker_pro.js v11.6 - Optimizado, altitud completa y auditado */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
 
-  const TP_VERSION = 'v11.5';
+  const TP_VERSION = 'v11.6';
   const MALVINAS_ICON = "data:image/jpeg;base64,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";
 
   const style = document.createElement('style');
@@ -107,17 +107,21 @@
     return Math.hypot((lon2 - lon1) * kx, (lat2 - lat1) * 110540);
   }
 
-  function calcMinMaxAlt(pts) {
+  function calcAltStats(pts) {
     if (!Array.isArray(pts)) return null;
-    let min = Infinity, max = -Infinity;
+    let min = Infinity, max = -Infinity, start = null, end = null, gain = 0, lastValid = null;
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i]?.[3];
       if (typeof a === 'number' && !isNaN(a)) {
+        if (start === null) start = a;
+        end = a;
         if (a < min) min = a;
         if (a > max) max = a;
+        if (lastValid !== null && (a - lastValid) >= 3) { gain += (a - lastValid); lastValid = a; }
+        else if (lastValid === null || (lastValid - a) >= 3) lastValid = a;
       }
     }
-    return min === Infinity ? null : { min: Math.round(min), max: Math.round(max) };
+    return min === Infinity ? null : { min: Math.round(min), max: Math.round(max), start: Math.round(start), end: Math.round(end), gain: Math.round(gain) };
   }
 
   function parseValidTs(val, fallbackDateStr) {
@@ -135,13 +139,8 @@
 
   function formatPoiStampLabel(poiOrTs, labelOpt, forFilename) {
     let ts = null, rawLbl = '';
-    if (poiOrTs && typeof poiOrTs === 'object') {
-      ts = parseValidTs(poiOrTs.id, poiOrTs.date);
-      rawLbl = (poiOrTs.label || '').trim();
-    } else {
-      ts = parseValidTs(poiOrTs, null) || Date.now();
-      rawLbl = (labelOpt || '').trim();
-    }
+    if (poiOrTs && typeof poiOrTs === 'object') { ts = parseValidTs(poiOrTs.id, poiOrTs.date); rawLbl = (poiOrTs.label || '').trim(); }
+    else { ts = parseValidTs(poiOrTs, null) || Date.now(); rawLbl = (labelOpt || '').trim(); }
     const d = new Date(ts || Date.now());
     const stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}${pad2(d.getMinutes())}`;
     const cleanLbl = stripLeadingStamp(rawLbl);
@@ -653,9 +652,10 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
     }
     return pts.filter((_, i) => keep[i]);
   }
-  const btnAllTrips = document.getElementById('tp-btn-all-trips'); let tripsToggleSeq = 0;
+  const btnAllTrips = document.getElementById('tp-btn-all-trips'); let tripsToggleSeq = 0, visSaveTimer = null;
   function syncAllTripsBtnVisual(active) { allTripsShown = active; localStorage.setItem('rv_all_trips_on', String(active)); if (btnAllTrips) { btnAllTrips.classList.toggle('tp-toggle-on', active); btnAllTrips.classList.toggle('tp-toggle-off', !active); } }
   syncAllTripsBtnVisual(allTripsShown);
+  const persistVisibleTrips = () => { clearTimeout(visSaveTimer); visSaveTimer = setTimeout(() => localStorage.setItem('rv_vis_trips', JSON.stringify([...visibleTripIds])), 150); };
   function toggleTripOnMap(trip, show) {
     const tid = String(trip.id);
     whenMapReady(() => {
@@ -673,7 +673,7 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
           activeTripLayers.set(tid, grp);
         }
       } else visibleTripIds.delete(tid);
-      localStorage.setItem('rv_vis_trips', JSON.stringify([...visibleTripIds]));
+      persistVisibleTrips();
     });
   }
   async function setAllTripsVisibility(show) {
@@ -689,7 +689,8 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
   async function flushTrip(completed, customLabel) {
     if (!sessionId || ramPoints.length < 2) return null;
     const nowEnd = Date.now(), cleanPts = completed ? simplifyDPIterative(ramPoints, 3) : ramPoints.slice();
-    const tripObj = { id: sessionId, endId: completed ? nowEnd : null, date: startTimeStr, label: (customLabel || '').trim(), route: `${startStreet || 'Origen'} -> ${endStreet || 'Destino'}`, km: (tripMeters / 1000).toFixed(2), altRange: calcMinMaxAlt(cleanPts), points: cleanPts, completed, updatedAt: nowEnd };
+    const altStats = calcAltStats(cleanPts);
+    const tripObj = { id: sessionId, endId: completed ? nowEnd : null, date: startTimeStr, label: (customLabel || '').trim(), route: `${startStreet || 'Origen'} -> ${endStreet || 'Destino'}`, km: (tripMeters / 1000).toFixed(2), altRange: altStats, altStart: altStats?.start ?? null, altEnd: altStats?.end ?? null, altMin: altStats?.min ?? null, altMax: altStats?.max ?? null, altGain: altStats?.gain ?? 0, points: cleanPts, completed, updatedAt: nowEnd };
     await dbPut('trips', tripObj);
     if (completed) { localStorage.removeItem(EMERGENCY_KEY); toggleTripOnMap(tripObj, true); }
     return tripObj;
@@ -722,8 +723,8 @@ let wakeLockObj = null, silentAudio = null, silentBlobUrl = null;
         whenMapReady(() => { liveLine = L.polyline(ramPoints.map(p => [Number(p[0]), Number(p[1])]), { color: '#38bdf8', weight: 5 }); liveLine._tpUserTrip = true; liveLine.addTo(map); });
         startBackgroundKeepAlive(); if (typeof speakText === 'function') speakText('Recorrido reanudado');
       } else if (pts.length >= 2) {
-        const closedPts = simplifyDPIterative(pts, 3);
-        const closed = { id: active.id, endId: parseValidTs(closedPts[closedPts.length - 1][2], null) || lastAct || Date.now(), date: active.date, label: 'Recuperado', route: `${active.route || 'Ruta'} (Recuperado)`, km: (emerg?.id === active.id ? emerg.tripMeters / 1000 : parseFloat(active.km || '0')).toFixed(2), altRange: calcMinMaxAlt(closedPts), points: closedPts, completed: true };
+        const closedPts = simplifyDPIterative(pts, 3), altStats = calcAltStats(closedPts);
+        const closed = { id: active.id, endId: parseValidTs(closedPts[closedPts.length - 1][2], null) || lastAct || Date.now(), date: active.date, label: 'Recuperado', route: `${active.route || 'Ruta'} (Recuperado)`, km: (emerg?.id === active.id ? emerg.tripMeters / 1000 : parseFloat(active.km || '0')).toFixed(2), altRange: altStats, altStart: altStats?.start ?? null, altEnd: altStats?.end ?? null, altMin: altStats?.min ?? null, altMax: altStats?.max ?? null, altGain: altStats?.gain ?? 0, points: closedPts, completed: true };
         await dbPut('trips', closed); localStorage.removeItem(EMERGENCY_KEY); toggleTripOnMap(closed, true);
       } else { if (openTrip) await dbDel('trips', openTrip.id); localStorage.removeItem(EMERGENCY_KEY); }
     }
@@ -774,6 +775,9 @@ function processTrackSample(lat, lon, acc, rawSpdKmh) {
     _tpLastLat = lat; _tpLastLon = lon; updateTelemetryOverlay(lat, lon, window._tpCurrentAlt);
     if (isArmedRec && acc <= 35) return startRecordingAt(lat, lon);
     if (!isRecording || !ramPoints.length || acc > 28) return;
+    if (typeof window._tpCurrentAlt === 'number') {
+      for (let i = 0; i < ramPoints.length && ramPoints[i][3] === null; i++) ramPoints[i][3] = window._tpCurrentAlt;
+    }
     const now = Date.now(), dtSec = lastRawSampleMs ? Math.max(0.5, (now - lastRawSampleMs) / 1000) : 1; lastRawSampleMs = now;
     const alpha = acc <= 10 ? 0.65 : (acc <= 18 ? 0.45 : 0.30);
     smoothLat = smoothLat === null ? lat : (smoothLat + alpha * (lat - smoothLat));
@@ -787,7 +791,8 @@ function processTrackSample(lat, lon, acc, rawSpdKmh) {
       if (angleDiff((b1 + 360) % 360, (b2 + 360) % 360) > 75) return;
     }
     tripMeters += step; endStreet = window._tpCurrentStreet || endStreet;
-    ramPoints.push([Number(smoothLat.toFixed(6)), Number(smoothLon.toFixed(6)), now, window._tpCurrentAlt]);
+    const ptAlt = typeof window._tpCurrentAlt === 'number' ? window._tpCurrentAlt : (typeof last[3] === 'number' ? last[3] : null);
+    ramPoints.push([Number(smoothLat.toFixed(6)), Number(smoothLon.toFixed(6)), now, ptAlt]);
     if (liveLine) liveLine.addLatLng([smoothLat, smoothLon]);
     if (now - lastEmergSaveMs >= 4000) { lastEmergSaveMs = now; saveEmergencyLocal(); }
     if (++ptsSinceSave >= 8 || (now - lastCheckpointMs) >= 12000) { ptsSinceSave = 0; lastCheckpointMs = now; flushTrip(false).catch(() => {}); }
@@ -806,8 +811,7 @@ function processTrackSample(lat, lon, acc, rawSpdKmh) {
     };
   }
   setInterval(() => {
-    const c = getCurCoords();
-    if (!c) return;
+    const c = getCurCoords(); if (!c) return;
     if (telemetryEnabled) updateTelemetryOverlay(c.lat, c.lon, window._tpCurrentAlt);
     if (!watchHooked && (isRecording || isArmedRec)) processTrackSample(c.lat, c.lon, 10, typeof currentSpeed === 'number' ? currentSpeed : null);
   }, 1200);
@@ -888,8 +892,10 @@ function processTrackSample(lat, lon, acc, rawSpdKmh) {
 
   async function exportTripDirect(trip) {
     const filePrefix = formatTripHeader(trip, true), docTitle = formatTripHeader(trip, false);
-    const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${escHtml(docTitle)}</name><Placemark><name>${escHtml(docTitle)} (${trip.km} km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>${trip.points.map(p => `${p[1]},${p[0]},${typeof p[3] === 'number' ? p[3] : 0}`).join('\n')}</coordinates></LineString></Placemark></Document></kml>`;
-    const gpx = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${escHtml(docTitle)}</name><trkseg>${trip.points.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}">${typeof p[3] === 'number' ? `<ele>${p[3]}</ele>` : ''}<time>${new Date(p[2] || trip.id).toISOString()}</time></trkpt>`).join('')}</trkseg></trk></gpx>`;
+    const altDesc = trip.altRange ? ` | Altitud: ${trip.altRange.min}m - ${trip.altRange.max}m${typeof trip.altGain === 'number' ? ` (+${trip.altGain}m)` : ''}` : '';
+    const descTxt = escHtml(`Distancia: ${trip.km} km${altDesc}`);
+    const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${escHtml(docTitle)}</name><Placemark><name>${escHtml(docTitle)} (${trip.km} km)</name><description>${descTxt}</description><LineString><altitudeMode>clampToGround</altitudeMode><coordinates>${trip.points.map(p => `${p[1]},${p[0]},${typeof p[3] === 'number' ? p[3] : 0}`).join('\n')}</coordinates></LineString></Placemark></Document></kml>`;
+    const gpx = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${escHtml(docTitle)}</name><desc>${descTxt}</desc><trkseg>${trip.points.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}">${typeof p[3] === 'number' ? `<ele>${p[3]}</ele>` : ''}<time>${new Date(p[2] || trip.id).toISOString()}</time></trkpt>`).join('')}</trkseg></trk></gpx>`;
     await shareFilesUniversal([new File([kml], `${filePrefix}.kml`, { type: 'application/vnd.google-earth.kml+xml' }), new File([gpx], `${filePrefix}.gpx`, { type: 'application/gpx+xml' })], docTitle);
   }
 
@@ -903,8 +909,7 @@ function processTrackSample(lat, lon, acc, rawSpdKmh) {
     });
     await shareFilesUniversal([new File([rows.join('\n')], `${formatRangeStampLabel(minTs, maxTs, 'POIs', true)}.csv`, { type: 'text/csv;charset=utf-8' })], formatRangeStampLabel(minTs, maxTs, 'POIs', false));
   };
-
-  const modal = document.getElementById('trips-modal'), listEl = document.getElementById('tp-list'), toolbarEl = document.getElementById('tp-toolbar');
+const modal = document.getElementById('trips-modal'), listEl = document.getElementById('tp-list'), toolbarEl = document.getElementById('tp-toolbar');
   const tabTrips = document.getElementById('tab-trips'), tabPois = document.getElementById('tab-pois'), tabMaps = document.getElementById('tab-maps');
   function centerAndHold(latlngs) {
     modal.classList.remove('open'); setFreeExploration(true);
@@ -960,7 +965,8 @@ function processTrackSample(lat, lon, acc, rawSpdKmh) {
       const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = visibleTripIds.has(sid);
       chk.onchange = () => { toggleTripOnMap(t, chk.checked); const allChks = Array.from(listEl.querySelectorAll('input[type="checkbox"]')); syncAllTripsBtnVisual(allChks.length > 0 && allChks.every(c => c.checked)); };
       const spDate = document.createElement('span'); spDate.className = 'trip-date'; spDate.textContent = formatTripHeader(t, false); lbl.append(chk, spDate);
-      const spKm = document.createElement('span'); spKm.className = 'trip-km'; spKm.textContent = `${t.km} km${t.altRange ? ` • ⛰️ ${t.altRange.min}-${t.altRange.max}m` : ''}`;
+      const gainStr = typeof t.altGain === 'number' && t.altGain > 0 ? ` (+${t.altGain}m)` : '';
+      const spKm = document.createElement('span'); spKm.className = 'trip-km'; spKm.textContent = `${t.km} km${t.altRange ? ` • ⛰️ ${t.altRange.min}-${t.altRange.max}m${gainStr}` : ''}`;
       top.append(lbl, spKm);
       const btns = document.createElement('div'); btns.className = 'trip-btns';
       const bDel = makeBtn('🗑', '#dc2626', 'del'); bDel.style.flex = '0 0 40px';
