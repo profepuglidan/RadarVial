@@ -1,4 +1,4 @@
-/* tracker_pro.js v9.5 - Optimizado, local, traza suavizada y etiquetas POI configurables */
+/* tracker_pro.js v9.6 - Optimizado, local, traza suavizada y etiquetas POI configurables */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
@@ -163,11 +163,13 @@
     });
     if (nativeBtns.length > 0) {
       nativeBtns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-      const byHint = nativeBtns.find(b => /panel|abajo|ocultar|bottom|hud|dash|⏱|⌄|⌃/i.test((b.id + ' ' + b.title + ' ' + b.textContent).trim()));
-      const panelToggleBtn = byHint || nativeBtns[nativeBtns.length - 1];
-      panelToggleBtn.style.setProperty('display', 'none', 'important');
-      const idx = nativeBtns.indexOf(panelToggleBtn);
-      if (idx !== -1) nativeBtns.splice(idx, 1);
+      const isKeepBtn = b => /norte|north|brujula|compas|orient|rotat|heading|voz|sound|audio|mute|tema|dark|light|luna|sol|🧭|🔊|🔇|🌙|☀️/i.test((b.id + ' ' + b.title + ' ' + b.textContent).trim());
+      const panelToggleBtn = nativeBtns.find(b => !isKeepBtn(b) && /panel|abajo|ocultar|bottom|card|eye|ojo|barra|⌄|⌃|👁/i.test((b.id + ' ' + b.title + ' ' + b.textContent).trim()));
+      if (panelToggleBtn) {
+        panelToggleBtn.style.setProperty('display', 'none', 'important');
+        const idx = nativeBtns.indexOf(panelToggleBtn);
+        if (idx !== -1) nativeBtns.splice(idx, 1);
+      }
     }
     if (nativeBtns.length > 0 && topCircles) {
       const firstRect = nativeBtns[0].getBoundingClientRect();
