@@ -1,4 +1,4 @@
-/* tracker_pro.js v9.7 - Optimizado, local, traza suavizada y etiquetas POI configurables */
+/* tracker_pro.js v10.0 - Auditoria completa (28 fixes), formato aaaa-mm-dd hhmm Etiqueta y boton velocidad maxima */
 (function () {
   if (window._trackerProLoaded) return;
   window._trackerProLoaded = true;
@@ -11,13 +11,16 @@
     '#bottom-card { display:flex !important; visibility:visible !important; opacity:1 !important; flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:9px !important; }',
     '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:14px !important; left:12px !important; }',
     '#limit-number { font-size:70px !important; letter-spacing:-3px !important; }',
-    '#radar-alert { left:174px !important; top:14px !important; }',
-    '#tp-top-circles { position:fixed; top:12px; right:12px; z-index:1060; display:flex; flex-direction:row; align-items:center; gap:5px; }',
-    '.tp-circle-btn { width:40px; height:40px; border-radius:50%; border:2px solid rgba(255,255,255,0.28); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.65); padding:0; flex-shrink:0; box-sizing:border-box; }',
+    'body.tp-hide-limit-sign #limit-sign { display:none !important; visibility:hidden !important; }',
+    '#radar-alert { left:174px !important; top:14px !important; transition:left 0.18s ease; }',
+    'body.tp-hide-limit-sign #radar-alert { left:12px !important; top:14px !important; }',
+    '#tp-top-circles { position:fixed; top:12px; right:12px; z-index:1060; display:flex; flex-direction:row; align-items:center; gap:4px; }',
+    '.tp-circle-btn { width:38px; height:38px; border-radius:50%; border:2px solid rgba(255,255,255,0.28); font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.65); padding:0; flex-shrink:0; box-sizing:border-box; }',
+    '@media (max-width: 410px) { .tp-circle-btn { width:33px !important; height:33px !important; font-size:13px !important; } #tp-top-circles { gap:3px !important; right:8px !important; } }',
     '.tp-circle-btn:active { transform:scale(0.92); }',
     '.tp-toggle-on { background:#0284c7 !important; border-color:#bae6fd !important; color:#fff !important; }',
     '.tp-toggle-off { background:#1e293b !important; border-color:rgba(255,255,255,0.15) !important; color:#64748b !important; opacity:0.8; }',
-    '#tp-telemetry-box { position:fixed; top:60px; right:12px; z-index:1055; background:rgba(15,23,42,0.92); border:1.5px solid rgba(56,189,248,0.65); border-radius:12px; padding:6px 10px; color:#f8fafc; font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; box-shadow:0 4px 14px rgba(0,0,0,0.65); display:none; flex-direction:column; gap:2px; pointer-events:none; }',
+    '#tp-telemetry-box { position:fixed; top:58px; right:12px; z-index:1055; background:rgba(15,23,42,0.92); border:1.5px solid rgba(56,189,248,0.65); border-radius:12px; padding:6px 10px; color:#f8fafc; font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; box-shadow:0 4px 14px rgba(0,0,0,0.65); display:none; flex-direction:column; gap:2px; pointer-events:none; }',
     '#tp-telemetry-box span { color:#38bdf8; }',
     '#tp-metrics-row { display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:6px !important; }',
     '#col-speed, #col-odo { display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; flex:1 1 0 !important; min-width:0 !important; visibility:visible !important; opacity:1 !important; border:none !important; box-shadow:none !important; }',
@@ -31,10 +34,11 @@
     '.tp-action-btn { height:40px; border-radius:12px; border:1px solid rgba(255,255,255,0.2); background:#1e293b; color:#f8fafc; font-size:clamp(11px, 3.1vw, 13px); font-weight:800; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; white-space:nowrap; overflow:hidden; padding:0 4px; }',
     '.tp-action-btn:active { transform:scale(0.95); }',
     '#tp-btn-poi { background:#0f766e; border-color:#5eead4; }',
+    '#tp-btn-rec.armed { background:#d97706; border-color:#fde047; animation:pulseRec 1.4s infinite; }',
     '#tp-btn-rec.recording { background:#dc2626; border-color:#fca5a5; animation:pulseRec 1.4s infinite; }',
     '#tp-btn-reset.confirm { background:#dc2626; border-color:#facc15; }',
     '.rec-dot { width:8px; height:8px; border-radius:50%; background:#94a3b8; flex-shrink:0; }',
-    '#tp-btn-rec.recording .rec-dot { background:#fff; }',
+    '#tp-btn-rec.armed .rec-dot, #tp-btn-rec.recording .rec-dot { background:#fff; }',
     '@keyframes pulseRec { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.7)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,0)} }',
     '.tp-modal { position:fixed; inset:0; z-index:1200; background:rgba(2,6,23,.86); display:none; padding:14px; }',
     '.tp-modal.open { display:flex; }',
@@ -46,24 +50,25 @@
     '#tp-toolbar { padding:10px 14px; background:#1e293b; border-bottom:1px solid rgba(255,255,255,.1); display:none; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }',
     '#tp-list { padding:12px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; }',
     '.trip-card { background:#1e293b; border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,.1); }',
-    '.trip-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }',
+    '.trip-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px; }',
     '.trip-date { font-size:12px; font-weight:700; color:#38bdf8; }',
-    '.trip-km { font-size:13px; font-weight:800; color:#f8fafc; }',
+    '.trip-km { font-size:13px; font-weight:800; color:#f8fafc; white-space:nowrap; }',
     '.trip-route { font-size:13px; color:#cbd5e1; margin-bottom:8px; }',
     '.trip-btns { display:flex; gap:6px; align-items:center; }',
     '.t-btn { flex:1; padding:8px 6px; border-radius:8px; border:none; font-size:12px; font-weight:700; color:#fff; cursor:pointer; }',
     '.chk-wrap { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#e2e8f0; cursor:pointer; user-select:none; }',
     '.chk-wrap input { width:18px; height:18px; accent-color:#38bdf8; }',
     '#poi-input, #trip-lbl-input { width:100%; padding:12px; border-radius:10px; border:1px solid #38bdf8; background:#1e293b; color:#fff; font-size:16px; font-weight:700; margin:12px 0; user-select:text; box-sizing:border-box; }',
-    '.poi-wrap { position:relative; width:22px; height:22px; }',
     '.poi-pin { width:22px; height:22px; background:#0d9488; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.6); }',
-    '.poi-map-lbl { position:absolute; bottom:27px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.92); color:#f8fafc; border:1.5px solid #5eead4; border-radius:6px; padding:2px 6px; font-size:11px; font-weight:800; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.75); pointer-events:none; }',
-    'body.tp-hide-poi-labels .poi-map-lbl { display:none !important; }',
+    '.leaflet-tooltip.poi-map-lbl { background:rgba(15,23,42,.92) !important; color:#f8fafc !important; border:1.5px solid #5eead4 !important; border-radius:6px !important; padding:2px 6px !important; font-size:11px !important; font-weight:800 !important; white-space:nowrap !important; box-shadow:0 2px 6px rgba(0,0,0,.75) !important; pointer-events:none !important; }',
+    '.leaflet-tooltip.poi-map-lbl::before { display:none !important; }',
+    'body.tp-hide-poi-labels .leaflet-tooltip.poi-map-lbl { display:none !important; }',
     '#tp-btn-recenter { position:fixed; bottom:162px; right:14px; z-index:1050; background:#0284c7; border:2px solid #bae6fd; color:#fff; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:800; display:none; align-items:center; gap:6px; box-shadow:0 6px 18px rgba(0,0,0,.65); cursor:pointer; }'
   ].join('\n');
   document.head.appendChild(style);
 
   let radarsEnabled = localStorage.getItem('rv_radars_on') !== 'false';
+  let limitSignEnabled = localStorage.getItem('rv_limit_sign_on') !== 'false';
   let telemetryEnabled = localStorage.getItem('rv_telemetry_on') === 'true';
   let allTripsShown = localStorage.getItem('rv_all_trips_on') === 'true';
   let poisVisible = localStorage.getItem('rv_pois_visible') !== 'false';
@@ -71,6 +76,22 @@
   let _tpLastLat = null, _tpLastLon = null;
   window._tpCurrentStreet = '';
   window._tpCurrentAlt = null;
+
+  function formatStampLabel(tsId, label, forFilename) {
+    const lbl = (label || '').trim();
+    const hasPrefix = /^\d{4}-\d{2}-\d{2}\s+\d{4}/.test(lbl);
+    let raw;
+    if (hasPrefix) {
+      raw = lbl;
+    } else {
+      const d = new Date(Number(tsId) || Date.now());
+      const pad = n => String(n).padStart(2, '0');
+      const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}${pad(d.getMinutes())}`;
+      raw = lbl ? `${stamp} ${lbl}` : stamp;
+    }
+    if (!forFilename) return raw;
+    return raw.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
 
   function getCurCoords() {
     if (typeof lastLat === 'number' && typeof lastLon === 'number' && !isNaN(lastLat)) {
@@ -80,6 +101,20 @@
       return { lat: _tpLastLat, lon: _tpLastLon };
     }
     return null;
+  }
+
+  function whenMapReady(cb) {
+    if (typeof map !== 'undefined' && map && typeof L !== 'undefined') { cb(); return; }
+    let tries = 0;
+    const iv = setInterval(() => {
+      tries++;
+      if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
+        clearInterval(iv);
+        cb();
+      } else if (tries >= 80) {
+        clearInterval(iv);
+      }
+    }, 150);
   }
 
   const stElOrig = document.getElementById('street-name');
@@ -124,7 +159,8 @@
     '<div id="tp-top-circles">' +
       '<button id="tp-btn-all-trips" class="tp-circle-btn" title="Ver todos los trayectos">🛣️</button>' +
       '<button id="tp-btn-all-pois" class="tp-circle-btn" title="Ver todos los POIs">📌</button>' +
-      '<button id="tp-btn-tel" class="tp-circle-btn" title="Coordenadas y Altura">🧭</button>' +
+      '<button id="tp-btn-tel" class="tp-circle-btn" title="Coordenadas y Altura">🛰️</button>' +
+      '<button id="tp-btn-limit" class="tp-circle-btn" title="Mostrar/ocultar velocidad máxima">🛑</button>' +
       '<button id="tp-btn-rad" class="tp-circle-btn" title="Radares">📡</button>' +
     '</div>' +
     '<div id="tp-telemetry-box">' +
@@ -166,19 +202,23 @@
     });
     if (nativeBtns.length > 0) {
       nativeBtns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-      const explicitPanelBtn = nativeBtns.find(b => /toggle-panel|hide-panel|bottom-card/i.test((b.id + ' ' + (b.getAttribute('onclick') || '')).trim()));
-      if (explicitPanelBtn) {
-        explicitPanelBtn.style.setProperty('display', 'none', 'important');
-        const idx = nativeBtns.indexOf(explicitPanelBtn);
-        if (idx !== -1) nativeBtns.splice(idx, 1);
+      const isKeepBtn = b => /norte|north|brujula|compas|orient|rotat|heading|voz|sound|audio|mute|tema|dark|light|luna|sol|🧭|🔊|🔇|🌙|☀️/i.test((b.id + ' ' + b.title + ' ' + b.textContent).trim());
+      if (nativeBtns.length >= 4) {
+        const lastBtn = nativeBtns[nativeBtns.length - 1];
+        if (!isKeepBtn(lastBtn)) {
+          lastBtn.style.setProperty('display', 'none', 'important');
+          nativeBtns.pop();
+        }
       }
       if (nativeBtns.length > 0) {
+        const isSmall = window.innerWidth <= 410;
         const firstRect = nativeBtns[0].getBoundingClientRect();
         const targetTop = Math.round(firstRect.top) + 'px';
-        const targetH = Math.round(firstRect.height) + 'px';
-        const targetW = Math.round(firstRect.width) + 'px';
+        const targetH = isSmall ? '33px' : Math.round(firstRect.height) + 'px';
+        const targetW = isSmall ? '33px' : Math.round(firstRect.width) + 'px';
         const parentBar = nativeBtns[0].parentElement;
         if (parentBar && getComputedStyle(parentBar).display.includes('flex')) {
+          if (isSmall) parentBar.style.gap = '3px';
           Array.from(topCircles.children).forEach(btn => {
             btn.style.width = targetW;
             btn.style.height = targetH;
@@ -187,7 +227,7 @@
           topCircles.remove();
         } else {
           topCircles.style.top = targetTop;
-          topCircles.style.right = Math.round(window.innerWidth - firstRect.left + 5) + 'px';
+          topCircles.style.right = Math.round(window.innerWidth - firstRect.left + 4) + 'px';
           Array.from(topCircles.children).forEach(btn => {
             btn.style.width = targetW;
             btn.style.height = targetH;
@@ -200,6 +240,25 @@
   }
   setTimeout(hidePanelToggleAndAlignTop, 180);
   setTimeout(hidePanelToggleAndAlignTop, 800);
+  const btnLimit = document.getElementById('tp-btn-limit');
+  function syncLimitSignState() {
+    if (btnLimit) {
+      btnLimit.classList.toggle('tp-toggle-on', limitSignEnabled);
+      btnLimit.classList.toggle('tp-toggle-off', !limitSignEnabled);
+    }
+    document.body.classList.toggle('tp-hide-limit-sign', !limitSignEnabled);
+    const ls = document.getElementById('limit-sign');
+    if (ls && !limitSignEnabled) ls.style.setProperty('display', 'none', 'important');
+    else if (ls && limitSignEnabled && ls.style.display === 'none') ls.style.removeProperty('display');
+  }
+  if (btnLimit) {
+    btnLimit.onclick = () => {
+      limitSignEnabled = !limitSignEnabled;
+      localStorage.setItem('rv_limit_sign_on', String(limitSignEnabled));
+      syncLimitSignState();
+    };
+  }
+  syncLimitSignState();
 
   const btnTel = document.getElementById('tp-btn-tel');
   const telBox = document.getElementById('tp-telemetry-box');
@@ -248,6 +307,8 @@
         if (typeof odoMeters !== 'undefined') odoMeters = 0;
         if (typeof lastOdoLat !== 'undefined') lastOdoLat = null;
         if (typeof lastOdoLon !== 'undefined') lastOdoLon = null;
+        const origReset = document.getElementById('reset-odo-btn');
+        if (origReset) { try { origReset.click(); } catch (e) {} }
         const odoEl = document.getElementById('odo-val');
         if (odoEl) odoEl.textContent = '0.0';
         localStorage.setItem('rv_odo_km', '0');
@@ -319,6 +380,7 @@
   function isCoordInAmba(lat, lon) {
     return lat >= -35.05 && lat <= -34.30 && lon >= -59.05 && lon <= -57.85;
   }
+
   let pruningLock = false;
   async function pruneRoamingTiles() {
     if (pruningLock) return;
@@ -344,45 +406,43 @@
     } catch (e) { pruningLock = false; }
   }
 
-  if (typeof L !== 'undefined' && L.TileLayer && !L.TileLayer.prototype._tpOfflinePatched) {
-    L.TileLayer.prototype._tpOfflinePatched = true;
-    const origCreateTile = L.TileLayer.prototype.createTile;
-    L.TileLayer.prototype.createTile = function (coords, done) {
-      const url = this.getTileUrl(coords);
-      if (!url || !url.startsWith('http')) return origCreateTile.call(this, coords, done);
-      const tile = document.createElement('img');
-      tile.alt = '';
-      tile.setAttribute('role', 'presentation');
-      if (this.options.crossOrigin || this.options.crossOrigin === '') {
-        tile.crossOrigin = this.options.crossOrigin === true ? '' : this.options.crossOrigin;
-      }
-      const tileKey = `${coords.z}/${coords.x}/${coords.y}`;
-      dbGet('tiles', tileKey).then(rec => {
-        if (rec && rec.blob) {
-          const objUrl = URL.createObjectURL(rec.blob);
-          tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
-          tile.onerror = () => { URL.revokeObjectURL(objUrl); done(new Error('TileBlobError'), tile); };
-          tile.src = objUrl;
-        } else {
-          fetch(url, { mode: 'cors' }).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
-            const n = Math.pow(2, coords.z);
-            const lon = (coords.x / n) * 360 - 180;
-            const latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * coords.y / n)));
-            const lat = latRad * 180 / Math.PI;
-            const zone = isCoordInAmba(lat, lon) ? 'amba' : 'roaming';
-            dbPut('tiles', { key: tileKey, blob, zone, size: blob.size, ts: Date.now() }).then(() => {
-              if (zone === 'roaming' && Math.random() < 0.05) pruneRoamingTiles();
-            }).catch(() => {});
-            const objUrl = URL.createObjectURL(blob);
+  whenMapReady(() => {
+    if (L.TileLayer && !L.TileLayer.prototype._tpOfflinePatched) {
+      L.TileLayer.prototype._tpOfflinePatched = true;
+      L.TileLayer.prototype.createTile = function (coords, done) {
+        const url = this.getTileUrl(coords);
+        const tile = document.createElement('img');
+        tile.alt = '';
+        tile.setAttribute('role', 'presentation');
+        if (this.options.crossOrigin || this.options.crossOrigin === '') tile.crossOrigin = this.options.crossOrigin === true ? '' : this.options.crossOrigin;
+        const tileKey = `${coords.z}/${coords.x}/${coords.y}`;
+        dbGet('tiles', tileKey).then(rec => {
+          if (rec && rec.blob) {
+            const objUrl = URL.createObjectURL(rec.blob);
             tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
-            tile.onerror = () => { URL.revokeObjectURL(objUrl); done(new Error('TileNetError'), tile); };
+            tile.onerror = () => { URL.revokeObjectURL(objUrl); done(new Error('TileBlobError'), tile); };
             tile.src = objUrl;
-          }).catch(e => done(e, tile));
-        }
-      });
-      return tile;
-    };
-  }
+          } else {
+            fetch(url, { mode: 'cors' }).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
+              const n = Math.pow(2, coords.z);
+              const lon = (coords.x / n) * 360 - 180;
+              const latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * coords.y / n)));
+              const lat = latRad * 180 / Math.PI;
+              const zone = isCoordInAmba(lat, lon) ? 'amba' : 'roaming';
+              dbPut('tiles', { key: tileKey, blob, zone, size: blob.size, ts: Date.now() }).then(() => {
+                if (zone === 'roaming' && Math.random() < 0.05) pruneRoamingTiles();
+              }).catch(() => {});
+              const objUrl = URL.createObjectURL(blob);
+              tile.onload = () => { URL.revokeObjectURL(objUrl); done(null, tile); };
+              tile.onerror = () => { URL.revokeObjectURL(objUrl); done(new Error('TileImgError'), tile); };
+              tile.src = objUrl;
+            }).catch(e => done(e, tile));
+          }
+        });
+        return tile;
+      };
+    }
+  });
 
   let userCustomZoom = null;
   let hiddenRadarLayers = [];
@@ -397,7 +457,7 @@
     const col = String(layer.options?.color || layer.options?.fillColor || '').toLowerCase();
     return html.includes('radar') || html.includes('cam') || html.includes('📷') || html.includes('📡') ||
       cls.includes('radar') || pop.includes('radar') || pop.includes('cámara') || pop.includes('fotocontrol') ||
-      (layer instanceof L.Circle && (col === '#ef4444' || col === 'red' || col === '#dc2626'));
+      (typeof L !== 'undefined' && layer instanceof L.Circle && (col === '#ef4444' || col === 'red' || col === '#dc2626'));
   }
 
   function syncRadarState() {
@@ -435,9 +495,17 @@
       window._tpSpeakPatched = true;
       const origSpeak = window.speakText;
       window.speakText = function (txt) {
-        const s = String(txt || '');
-        if (!radarsEnabled && /radar|cámara|camara|fotocontrol|velocidad máxima|precaución/i.test(s)) return;
+        if (!radarsEnabled && /radar|cámara|camara|fotocontrol|velocidad máxima|precaución/i.test(String(txt || ''))) return;
         return origSpeak.apply(this, arguments);
+      };
+    }
+    if (typeof window.applySpeedLimit === 'function' && !window._tpLimitPatched) {
+      window._tpLimitPatched = true;
+      const origApply = window.applySpeedLimit;
+      window.applySpeedLimit = function () {
+        const res = origApply.apply(this, arguments);
+        syncLimitSignState();
+        return res;
       };
     }
     if (typeof map !== 'undefined' && map && !map._tpAddLayerPatched) {
@@ -455,19 +523,6 @@
   installRuntimeInterceptors();
   setTimeout(installRuntimeInterceptors, 800);
 
-  if (typeof MutationObserver !== 'undefined') {
-    let obsTimer = null;
-    const domObs = new MutationObserver(() => {
-      if (obsTimer) return;
-      obsTimer = setTimeout(() => {
-        obsTimer = null;
-        installRuntimeInterceptors();
-        if (!radarsEnabled) syncRadarState();
-      }, 450);
-    });
-    domObs.observe(document.body, { childList: true, subtree: false });
-  }
-
   if (btnRad) {
     btnRad.onclick = () => {
       radarsEnabled = !radarsEnabled;
@@ -482,27 +537,39 @@
     if (btnRecenter) btnRecenter.style.display = locked ? 'flex' : 'none';
   }
 
-  let origMapSetView = null;
-  if (typeof map !== 'undefined' && map) {
-    origMapSetView = map.setView.bind(map);
-    map.setView = function (center, zoom, opts) {
-      if (window._tpFocusLock && !opts?._tpForce) return map;
-      const targetZoom = (userCustomZoom !== null && !opts?._tpResetZoom) ? userCustomZoom : zoom;
-      return origMapSetView(center, targetZoom, opts);
-    };
-    map.on('dragstart', () => setFreeExploration(true));
-    map.on('zoomend', () => { if (!window._tpFocusLock) userCustomZoom = map.getZoom(); });
-    const recenterNow = () => {
-      userCustomZoom = null;
-      setFreeExploration(false);
-      const c = getCurCoords();
-      if (c && typeof L !== 'undefined') origMapSetView(new L.LatLng(c.lat, c.lon), 16, { _tpResetZoom: true, _tpForce: true });
-    };
-    if (btnRecenter) btnRecenter.onclick = recenterNow;
-    const colSpd = document.getElementById('col-speed');
-    if (colSpd) colSpd.onclick = recenterNow;
-  }
+  whenMapReady(() => {
+    if (!map._tpViewPatched) {
+      map._tpViewPatched = true;
+      const origMapSetView = map.setView.bind(map);
+      const origMapPanTo = map.panTo.bind(map);
+      map.setView = function (center, zoom, opts) {
+        if (window._tpFocusLock && !opts?._tpForce) return map;
+        const targetZoom = (userCustomZoom !== null && !opts?._tpResetZoom) ? userCustomZoom : zoom;
+        return origMapSetView(center, targetZoom, opts);
+      };
+      map.panTo = function (center, opts) {
+        if (window._tpFocusLock && !opts?._tpForce) return map;
+        return origMapPanTo(center, opts);
+      };
+      map.on('dragstart', () => setFreeExploration(true));
+      map.on('zoomend', () => { if (!window._tpFocusLock) userCustomZoom = map.getZoom(); });
 
+      const recenterNow = () => {
+        userCustomZoom = null;
+        setFreeExploration(false);
+        const c = getCurCoords();
+        if (c && typeof L !== 'undefined') origMapSetView(new L.LatLng(c.lat, c.lon), 16, { _tpResetZoom: true, _tpForce: true });
+      };
+      if (btnRecenter) btnRecenter.onclick = recenterNow;
+      const colSpd = document.getElementById('col-speed');
+      if (colSpd) colSpd.onclick = recenterNow;
+      document.querySelectorAll('button').forEach(b => {
+        if (!b.closest('#tp-top-circles') && !b.closest('#bottom-card') && !b.closest('.tp-modal')) {
+          b.addEventListener('click', () => { userCustomZoom = null; setFreeExploration(false); });
+        }
+      });
+    }
+  });
   const wayCache = new Map();
   let spatialCache = { lat: null, lon: null, ways: [], fetching: false };
   let lastWayId = null, lastWayLayer = null, lastWayIsLink = false, lastWayIsMainHighway = false;
@@ -510,21 +577,38 @@
 
   function fastDistM(lat1, lon1, lat2, lon2) {
     const cosLat = Math.cos(((lat1 + lat2) * 0.5) * 0.0174532925);
-    return Math.hypot((lon2 - lon1) * 111320 * cosLat, (lat2 - lat1) * 111320);
+    const x = (lon2 - lon1) * 111320 * cosLat;
+    const y = (lat2 - lat1) * 111320;
+    return Math.hypot(x, y);
   }
+
   function segDistAndBearing(lat, lon, a, b, scaleX) {
-    const ax = a.lon * scaleX, ay = a.lat * 111320, bx = b.lon * scaleX, by = b.lat * 111320;
-    const px = lon * scaleX, py = lat * 111320, dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    const ax = a.lon * scaleX, ay = a.lat * 111320;
+    const bx = b.lon * scaleX, by = b.lat * 111320;
+    const px = lon * scaleX, py = lat * 111320;
+    const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
     let t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
     t = Math.max(0, Math.min(1, t));
-    return { dist: Math.hypot(px - (ax + t * dx), py - (ay + t * dy)), brg: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360 };
+    const dist = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    const brg = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+    return { dist, brg };
   }
-  function angleDiff(a, b) { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+
+  function angleDiff(a, b) {
+    const d = Math.abs(a - b) % 360;
+    return d > 180 ? 360 - d : d;
+  }
+
   function isWayColectora(tags) {
-    const name = (tags.name || '').toLowerCase(), hw = tags.highway || '';
-    return name.includes('colectora') || name.includes('lateral') || tags.side_road === 'yes' || hw === 'service';
+    const name = (tags.name || '').toLowerCase();
+    const hw = tags.highway || '';
+    return name.includes('colectora') || name.includes('lateral') ||
+      tags.side_road === 'yes' || hw === 'service';
   }
-  function isCoordInCaba(lat, lon) { return lat >= -34.706 && lat <= -34.526 && lon >= -58.532 && lon <= -58.335; }
+
+  function isCoordInCaba(lat, lon) {
+    return lat >= -34.706 && lat <= -34.526 && lon >= -58.532 && lon <= -58.335;
+  }
 
   function computeUniversalLimit(tags, lat, lon) {
     const hw = tags.highway || '';
@@ -534,7 +618,8 @@
       if (!isNaN(m) && m >= 20 && m <= 130) return { limit: m, est: false };
     }
     if ((tags['zone:maxspeed'] || '').includes('30') || hw === 'living_street') return { limit: 30, est: false };
-    const inCaba = isCoordInCaba(lat, lon), inAmba = isCoordInAmba(lat, lon);
+    const inCaba = isCoordInCaba(lat, lon);
+    const inAmba = isCoordInAmba(lat, lon);
     if (hw === 'motorway' || hw === 'motorway_link') return { limit: inAmba ? 100 : 120, est: true };
     if (hw === 'trunk' || hw === 'trunk_link') return { limit: inAmba ? 80 : 110, est: true };
     if (hw === 'primary' || hw === 'secondary' || hw === 'tertiary') return { limit: inCaba ? 50 : 60, est: true };
@@ -547,33 +632,60 @@
     const hdg = typeof lastValidHeading !== 'undefined' ? lastValidHeading : null;
     const scaleX = 111320 * Math.cos(lat * 0.0174532925);
     let best = null, bestScore = Infinity;
+
     for (const w of ways) {
-      const tags = w.tags || {}, hw = tags.highway || '';
-      const isLink = hw.endsWith('_link'), isMainHw = (hw === 'motorway' || hw === 'trunk'), isCol = isWayColectora(tags);
+      const tags = w.tags || {};
+      const hw = tags.highway || '';
+      const isLink = hw.endsWith('_link');
+      const isMainHw = (hw === 'motorway' || hw === 'trunk');
+      const isCol = isWayColectora(tags);
+
       if (lastWayIsMainHighway && spd > 62 && isCol && !isLink) continue;
       if (!lastWayIsMainHighway && lastWayId !== null && spd < 56 && isMainHw && !lastWayIsLink) continue;
+
       let minD = Infinity, bestBrg = 0;
       for (let i = 0; i < w.geometry.length - 1; i++) {
         const sb = segDistAndBearing(lat, lon, w.geometry[i], w.geometry[i + 1], scaleX);
         if (sb.dist < minD) { minD = sb.dist; bestBrg = sb.brg; }
       }
       if (minD > 35) continue;
-      if (spd >= 12 && hdg !== null && Math.min(angleDiff(hdg, bestBrg), angleDiff(hdg, (bestBrg + 180) % 360)) > 32) continue;
+
+      if (spd >= 12 && hdg !== null) {
+        const minAng = Math.min(angleDiff(hdg, bestBrg), angleDiff(hdg, (bestBrg + 180) % 360));
+        if (minAng > 32) continue;
+      }
+
       const wLayer = tags.layer || (tags.bridge === 'yes' ? '1' : '0');
-      let score = minD + (w.id === lastWayId ? -14 : 0);
+      let score = minD;
+      if (w.id === lastWayId) score -= 14;
       if (lastWayLayer !== null && wLayer !== lastWayLayer && !isLink && !lastWayIsLink) score += 45;
       if (lastWayIsMainHighway && !isMainHw && !isLink) score += 18;
-      if (score < bestScore) { bestScore = score; best = { way: w, dist: minD, layer: wLayer, isLink, isMainHw }; }
+
+      if (score < bestScore) {
+        bestScore = score;
+        best = { way: w, dist: minD, layer: wLayer, isLink, isMainHw };
+      }
     }
+
     if (!best) return;
-    const wId = best.way.id, switchBlocked = (lastWayIsMainHighway !== best.isMainHw) && !best.isLink && !lastWayIsLink;
+    const wId = best.way.id;
+    const switchBlocked = (lastWayIsMainHighway !== best.isMainHw) && !best.isLink && !lastWayIsLink;
     const reqConfirm = switchBlocked ? 4 : (best.dist > 13 ? 2 : 1);
+
     if (wId !== lastWayId && reqConfirm > 1) {
-      if (candidateWayId === wId) candidateCount++; else { candidateWayId = wId; candidateCount = 1; }
+      if (candidateWayId === wId) candidateCount++;
+      else { candidateWayId = wId; candidateCount = 1; }
       if (candidateCount < reqConfirm) return;
     }
-    lastWayId = wId; lastWayLayer = best.layer; lastWayIsLink = best.isLink; lastWayIsMainHighway = best.isMainHw;
-    candidateWayId = null; candidateCount = 0;
+
+    lastWayId = wId;
+    lastWayLayer = best.layer;
+    lastWayIsLink = best.isLink;
+    lastWayIsMainHighway = best.isMainHw;
+    candidateWayId = null;
+    candidateCount = 0;
+
+    if (wayCache.size > 1000) wayCache.clear();
     let info = wayCache.get(wId);
     if (!info) {
       const lim = computeUniversalLimit(best.way.tags || {}, lat, lon);
@@ -585,17 +697,23 @@
   }
 
   async function fetchWaysAround(qLat, qLon) {
-    if (spatialCache.fetching) return;
+    if (spatialCache.fetching || navigator.onLine === false) return;
     spatialCache.fetching = true;
-    const q = `[out:json][timeout:5];way(around:420,${qLat.toFixed(5)},${qLon.toFixed(5)})["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service|motorway_link|trunk_link)$"];out geom;`;
-    for (const url of ['https://overpass-api.de/api/interpreter', 'https://kumi.systems/api/interpreter']) {
-      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 4500);
+    const q = `[out:json][timeout:4];way(around:420,${qLat.toFixed(5)},${qLon.toFixed(5)})["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service|motorway_link|trunk_link)$"];out geom;`;
+    const endpoints = [
+      'https://overpass-api.de/api/interpreter',
+      'https://kumi.systems/api/interpreter'
+    ];
+    for (const url of endpoints) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
       try {
         const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctrl.signal });
         clearTimeout(timer);
         if (!res.ok) continue;
         const data = await res.json();
-        spatialCache = { lat: qLat, lon: qLon, ways: (data.elements || []).filter(w => w.geometry && w.geometry.length >= 2), fetching: false };
+        const ways = (data.elements || []).filter(w => w.geometry && w.geometry.length >= 2);
+        spatialCache = { lat: qLat, lon: qLon, ways, fetching: false };
         return;
       } catch (e) { clearTimeout(timer); }
     }
@@ -603,7 +721,9 @@
   }
 
   window.queryRoadData = async function (lat, lon) {
-    _tpLastLat = lat; _tpLastLon = lon;
+    _tpLastLat = lat;
+    _tpLastLon = lon;
+    updateTelemetryOverlay(lat, lon, window._tpCurrentAlt);
     const distCache = spatialCache.lat !== null ? fastDistM(lat, lon, spatialCache.lat, spatialCache.lon) : Infinity;
     if (spatialCache.ways.length > 0 && distCache < 260) {
       matchWayFromList(spatialCache.ways, lat, lon);
@@ -611,14 +731,19 @@
         const hdg = typeof lastValidHeading !== 'undefined' ? lastValidHeading : null;
         if (hdg !== null) {
           const rad = hdg * Math.PI / 180;
-          fetchWaysAround(lat + (180 * Math.cos(rad)) / 111320, lon + (180 * Math.sin(rad)) / (111320 * Math.cos(lat * 0.0174532925)));
-        } else fetchWaysAround(lat, lon);
+          const pLat = lat + (180 * Math.cos(rad)) / 111320;
+          const pLon = lon + (180 * Math.sin(rad)) / (111320 * Math.cos(lat * 0.0174532925));
+          fetchWaysAround(pLat, pLon);
+        } else {
+          fetchWaysAround(lat, lon);
+        }
       }
       return;
     }
     await fetchWaysAround(lat, lon);
     if (spatialCache.ways.length > 0) matchWayFromList(spatialCache.ways, lat, lon);
   };
+
   let wakeLockObj = null, silentAudio = null, silentBlobUrl = null, audioCtx = null;
   function createModulatedSilentWav() {
     const sampleRate = 8000, numSamples = sampleRate * 2;
@@ -658,11 +783,15 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC && !audioCtx) {
         audioCtx = new AC();
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.frequency.value = 18; gain.gain.value = 0.001;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = 18;
+        gain.gain.value = 0.001;
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start();
-      } else if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+      } else if (audioCtx && audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
     } catch (e) {}
   }
 
@@ -675,9 +804,9 @@
     if (audioCtx && audioCtx.state === 'running') { try { audioCtx.suspend(); } catch (e) {} }
   }
 
-  let isRecording = false, sessionId = null, startTimeStr = '', startStreet = '', endStreet = '';
+  let isRecording = false, isArmedRec = false, sessionId = null, startTimeStr = '', startStreet = '', endStreet = '';
   let ramPoints = [], tripMeters = 0, liveLine = null, lastCheckpointMs = 0, ptsSinceSave = 0, lastEmergSaveMs = 0;
-  let altBuffer = [], smoothLat = null, smoothLon = null, fallbackGpsTimer = null;
+  let altBuffer = [], smoothLat = null, smoothLon = null, lastRawSampleMs = 0;
   const activeTripLayers = new Map();
   const visibleTripIds = new Set(JSON.parse(localStorage.getItem('rv_vis_trips') || '[]'));
   const routeColors = ['#facc15', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#22d3ee'];
@@ -690,6 +819,7 @@
       window._tpCurrentAlt = Math.round(altBuffer.reduce((a, b) => a + b, 0) / altBuffer.length);
     }
   }
+
   function calcMinMaxAlt(pts) {
     let minA = Infinity, maxA = -Infinity;
     for (const p of pts) {
@@ -700,6 +830,7 @@
     }
     return minA <= maxA ? { min: Math.round(minA), max: Math.round(maxA) } : null;
   }
+
   function simplifyDPIterative(pts, tol = 3) {
     const n = pts.length;
     if (n < 3) return pts;
@@ -709,7 +840,8 @@
     while (stack.length) {
       const [s, e] = stack.pop();
       let maxD = 0, idx = -1;
-      const lat1 = pts[s][0], lon1 = pts[s][1], lat2 = pts[e][0], lon2 = pts[e][1];
+      const lat1 = pts[s][0], lon1 = pts[s][1];
+      const lat2 = pts[e][0], lon2 = pts[e][1];
       const cosLat = Math.cos(((lat1 + lat2) * 0.5) * Math.PI / 180);
       const x1 = lon1 * cosLat, y1 = lat1, x2 = lon2 * cosLat, y2 = lat2;
       const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
@@ -720,74 +852,57 @@
         const d = fastDistM(pts[i][0], pts[i][1], y1 + t * dy, (x1 + t * dx) / cosLat);
         if (d > maxD) { maxD = d; idx = i; }
       }
-      if (maxD > tol && idx !== -1) { keep[idx] = 1; stack.push([s, idx], [idx, e]); }
+      if (maxD > tol && idx !== -1) {
+        keep[idx] = 1;
+        stack.push([s, idx], [idx, e]);
+      }
     }
     const out = [];
     for (let i = 0; i < n; i++) if (keep[i]) out.push(pts[i]);
     return out;
   }
-
-  function processTrackSample(lat, lon, acc, spd) {
-    _tpLastLat = lat; _tpLastLon = lon;
-    updateTelemetryOverlay(lat, lon, window._tpCurrentAlt);
-    if (!isRecording || !ramPoints.length || acc > 28) return;
-    if (smoothLat === null || smoothLon === null) { smoothLat = lat; smoothLon = lon; }
-    else {
-      const alpha = acc <= 10 ? 0.65 : 0.35;
-      smoothLat = smoothLat + alpha * (lat - smoothLat);
-      smoothLon = smoothLon + alpha * (lon - smoothLon);
-    }
-    const last = ramPoints[ramPoints.length - 1];
-    const step = fastDistM(last[0], last[1], smoothLat, smoothLon);
-    if (step <= 8 || step >= 450 || (spd <= 2 && step <= 18)) return;
-    if (ramPoints.length >= 2 && spd > 15 && step < 35) {
-      const prev = ramPoints[ramPoints.length - 2];
-      const b1 = Math.atan2(last[1] - prev[1], last[0] - prev[0]) * 180 / Math.PI;
-      const b2 = Math.atan2(smoothLon - last[1], smoothLat - last[0]) * 180 / Math.PI;
-      if (angleDiff((b1 + 360) % 360, (b2 + 360) % 360) > 75) return;
-    }
-    tripMeters += step;
-    endStreet = window._tpCurrentStreet || endStreet;
-    const fLat = Number(smoothLat.toFixed(6)), fLon = Number(smoothLon.toFixed(6));
-    ramPoints.push([fLat, fLon, Date.now(), window._tpCurrentAlt]);
-    if (liveLine) liveLine.addLatLng([fLat, fLon]);
-    const now = Date.now();
-    if (now - lastEmergSaveMs >= 4000) { lastEmergSaveMs = now; saveEmergencyLocal(); }
-    ptsSinceSave++;
-    if (ptsSinceSave >= 8 || (now - lastCheckpointMs) >= 12000) {
-      ptsSinceSave = 0; lastCheckpointMs = now;
-      flushTrip(false).catch(() => {});
-    }
-  }
-
   const btnAllTrips = document.getElementById('tp-btn-all-trips');
   let tripsToggleSeq = 0;
+
   function syncAllTripsBtnVisual(active) {
     allTripsShown = active;
     localStorage.setItem('rv_all_trips_on', String(active));
-    if (btnAllTrips) { btnAllTrips.classList.toggle('tp-toggle-on', active); btnAllTrips.classList.toggle('tp-toggle-off', !active); }
+    if (btnAllTrips) {
+      btnAllTrips.classList.toggle('tp-toggle-on', active);
+      btnAllTrips.classList.toggle('tp-toggle-off', !active);
+    }
   }
   syncAllTripsBtnVisual(allTripsShown);
 
   function toggleTripOnMap(trip, show) {
-    if (typeof map === 'undefined' || !map || typeof L === 'undefined') return;
-    if (activeTripLayers.has(trip.id)) { map.removeLayer(activeTripLayers.get(trip.id)); activeTripLayers.delete(trip.id); }
-    if (show) {
-      visibleTripIds.add(trip.id);
-      const latlngs = trip.points.map(p => [Number(p[0]), Number(p[1])]);
-      if (latlngs.length >= 2) {
-        const col = routeColors[trip.id % routeColors.length];
-        const titleTag = trip.label ? '[' + escHtml(trip.label) + '] ' : '';
-        const poly = L.polyline(latlngs, { color: col, weight: 6, opacity: 0.92, smoothFactor: 1.5 })
-          .bindPopup(titleTag + escHtml(trip.date) + ' - ' + escHtml(trip.route) + ' (' + escHtml(trip.km) + ' km)');
-        const cStart = L.circleMarker(latlngs[0], { radius: 6, color: '#fff', fillColor: '#22c55e', fillOpacity: 1 });
-        const cEnd = L.circleMarker(latlngs[latlngs.length - 1], { radius: 6, color: '#fff', fillColor: '#ef4444', fillOpacity: 1 });
-        poly._tpUserTrip = cStart._tpUserTrip = cEnd._tpUserTrip = true;
-        const grp = L.layerGroup([poly, cStart, cEnd]);
-        grp._tpUserTrip = true; grp.addTo(map); activeTripLayers.set(trip.id, grp);
+    whenMapReady(() => {
+      if (activeTripLayers.has(trip.id)) {
+        map.removeLayer(activeTripLayers.get(trip.id));
+        activeTripLayers.delete(trip.id);
       }
-    } else visibleTripIds.delete(trip.id);
-    localStorage.setItem('rv_vis_trips', JSON.stringify([...visibleTripIds]));
+      if (show) {
+        visibleTripIds.add(trip.id);
+        const latlngs = trip.points.map(p => [Number(p[0]), Number(p[1])]);
+        if (latlngs.length >= 2) {
+          const col = routeColors[trip.id % routeColors.length];
+          const headTxt = formatStampLabel(trip.id, trip.label, false);
+          const poly = L.polyline(latlngs, { color: col, weight: 6, opacity: 0.92, smoothFactor: 1.5 })
+            .bindPopup(escHtml(headTxt) + ' - ' + escHtml(trip.route) + ' (' + escHtml(trip.km) + ' km)');
+          const cStart = L.circleMarker(latlngs[0], { radius: 6, color: '#fff', fillColor: '#22c55e', fillOpacity: 1 });
+          const cEnd = L.circleMarker(latlngs[latlngs.length - 1], { radius: 6, color: '#fff', fillColor: '#ef4444', fillOpacity: 1 });
+          poly._tpUserTrip = true;
+          cStart._tpUserTrip = true;
+          cEnd._tpUserTrip = true;
+          const grp = L.layerGroup([poly, cStart, cEnd]);
+          grp._tpUserTrip = true;
+          grp.addTo(map);
+          activeTripLayers.set(trip.id, grp);
+        }
+      } else {
+        visibleTripIds.delete(trip.id);
+      }
+      localStorage.setItem('rv_vis_trips', JSON.stringify([...visibleTripIds]));
+    });
   }
 
   async function setAllTripsVisibility(show) {
@@ -797,7 +912,9 @@
     if (seq !== tripsToggleSeq) return;
     const finished = trips.filter(t => t.completed !== false);
     finished.forEach(t => toggleTripOnMap(t, show));
-    if (typeof speakText === 'function') speakText(show ? ('Mostrando ' + finished.length + ' trayectos') : 'Trayectos ocultos');
+    if (typeof speakText === 'function') {
+      speakText(show ? ('Mostrando ' + finished.length + ' trayectos') : 'Trayectos ocultos');
+    }
   }
   if (btnAllTrips) btnAllTrips.onclick = () => setAllTripsVisibility(!allTripsShown);
 
@@ -805,49 +922,96 @@
     if (!sessionId || !ramPoints.length) return;
     try {
       localStorage.setItem(EMERGENCY_KEY, JSON.stringify({
-        id: sessionId, date: startTimeStr, startStreet, endStreet, tripMeters, updatedAt: Date.now(), tail: ramPoints.slice(-80)
+        id: sessionId, date: startTimeStr, startStreet, endStreet,
+        tripMeters, updatedAt: Date.now(), tail: ramPoints.slice(-80)
       }));
     } catch (e) {}
   }
 
-  const btnRec = document.getElementById('tp-btn-rec'), recLbl = document.getElementById('tp-rec-lbl');
+  const btnRec = document.getElementById('tp-btn-rec');
+  const recLbl = document.getElementById('tp-rec-lbl');
+
   async function flushTrip(completed, customLabel) {
     if (!sessionId || ramPoints.length < 2) return null;
     const cleanPts = completed ? simplifyDPIterative(ramPoints, 3) : ramPoints.slice();
     const tripObj = {
-      id: sessionId, date: startTimeStr, label: (customLabel || '').trim(),
+      id: sessionId,
+      date: startTimeStr,
+      label: (customLabel || '').trim(),
       route: (startStreet || 'Origen') + ' -> ' + (endStreet || 'Destino'),
-      km: (tripMeters / 1000).toFixed(2), altRange: calcMinMaxAlt(cleanPts),
-      points: cleanPts, completed, updatedAt: Date.now()
+      km: (tripMeters / 1000).toFixed(2),
+      altRange: calcMinMaxAlt(cleanPts),
+      points: cleanPts,
+      completed,
+      updatedAt: Date.now()
     };
     await dbPut('trips', tripObj);
-    if (completed) { localStorage.removeItem(EMERGENCY_KEY); toggleTripOnMap(tripObj, true); }
+    if (completed) {
+      localStorage.removeItem(EMERGENCY_KEY);
+      toggleTripOnMap(tripObj, true);
+    }
     return tripObj;
+  }
+
+  function startRecordingAt(lat, lon) {
+    isArmedRec = false;
+    isRecording = true;
+    sessionId = Date.now();
+    startTimeStr = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+    startStreet = window._tpCurrentStreet || 'Origen';
+    endStreet = startStreet;
+    smoothLat = lat;
+    smoothLon = lon;
+    lastRawSampleMs = Date.now();
+    ramPoints = [[Number(lat.toFixed(6)), Number(lon.toFixed(6)), Date.now(), window._tpCurrentAlt]];
+    tripMeters = 0; ptsSinceSave = 0; lastCheckpointMs = Date.now(); lastEmergSaveMs = Date.now();
+    saveEmergencyLocal();
+    if (btnRec && recLbl) {
+      btnRec.classList.remove('armed');
+      btnRec.classList.add('recording');
+      recLbl.textContent = 'STOP';
+    }
+    whenMapReady(() => {
+      if (liveLine) map.removeLayer(liveLine);
+      liveLine = L.polyline([[lat, lon]], { color: '#38bdf8', weight: 5 });
+      liveLine._tpUserTrip = true;
+      liveLine.addTo(map);
+    });
+    startBackgroundKeepAlive();
+    if (typeof speakText === 'function') speakText('Grabación iniciada');
   }
 
   dbGetAll('trips').then(async trips => {
     let emerg = null;
     try { emerg = JSON.parse(localStorage.getItem(EMERGENCY_KEY) || 'null'); } catch (e) {}
-    const openTrip = trips.find(t => t.completed === false), active = openTrip || emerg;
+    const openTrip = trips.find(t => t.completed === false);
+    const active = openTrip || emerg;
     if (active) {
       const pts = openTrip ? openTrip.points.slice() : [];
       if (emerg && emerg.id === active.id && Array.isArray(emerg.tail)) {
         const lastTs = pts.length ? (pts[pts.length - 1][2] || 0) : 0;
         emerg.tail.forEach(p => { if ((p[2] || 0) > lastTs) pts.push(p); });
       }
-      const ageMin = (Date.now() - ((emerg && emerg.id === active.id ? emerg.updatedAt : active.updatedAt) || active.id)) / 60000;
+      const lastAct = (emerg && emerg.id === active.id ? emerg.updatedAt : active.updatedAt) || active.id;
+      const ageMin = (Date.now() - lastAct) / 60000;
       if (ageMin <= 45 && pts.length >= 1 && btnRec && recLbl) {
-        isRecording = true; sessionId = active.id; startTimeStr = active.date;
+        isRecording = true;
+        sessionId = active.id;
+        startTimeStr = active.date;
         const parts = (active.route || '').split(' -> ');
         startStreet = (emerg && emerg.startStreet) || parts[0] || 'Origen';
         endStreet = (emerg && emerg.endStreet) || parts[1] || startStreet;
-        ramPoints = pts; smoothLat = pts[pts.length - 1][0]; smoothLon = pts[pts.length - 1][1];
+        ramPoints = pts;
+        const lastP = pts[pts.length - 1];
+        smoothLat = lastP[0]; smoothLon = lastP[1]; lastRawSampleMs = Date.now();
         tripMeters = (emerg && emerg.id === active.id) ? emerg.tripMeters : (parseFloat(active.km || '0') * 1000);
-        btnRec.classList.add('recording'); recLbl.textContent = 'STOP';
-        if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
+        btnRec.classList.add('recording');
+        recLbl.textContent = 'STOP';
+        whenMapReady(() => {
           liveLine = L.polyline(ramPoints.map(p => [p[0], p[1]]), { color: '#38bdf8', weight: 5 });
-          liveLine._tpUserTrip = true; liveLine.addTo(map);
-        }
+          liveLine._tpUserTrip = true;
+          liveLine.addTo(map);
+        });
         startBackgroundKeepAlive();
         if (typeof speakText === 'function') speakText('Recorrido reanudado');
       } else if (pts.length >= 2) {
@@ -858,24 +1022,36 @@
           km: ((emerg && emerg.id === active.id ? emerg.tripMeters / 1000 : parseFloat(active.km || '0'))).toFixed(2),
           altRange: calcMinMaxAlt(closedPts), points: closedPts, completed: true
         };
-        await dbPut('trips', closed); localStorage.removeItem(EMERGENCY_KEY); toggleTripOnMap(closed, true);
+        await dbPut('trips', closed);
+        localStorage.removeItem(EMERGENCY_KEY);
+        toggleTripOnMap(closed, true);
       } else {
         if (openTrip) await dbDel('trips', openTrip.id);
         localStorage.removeItem(EMERGENCY_KEY);
       }
     }
-    trips.filter(t => t.completed !== false).forEach(t => { if (allTripsShown || visibleTripIds.has(t.id)) toggleTripOnMap(t, true); });
+    const finished = trips.filter(t => t.completed !== false);
+    finished.forEach(t => { if (allTripsShown || visibleTripIds.has(t.id)) toggleTripOnMap(t, true); });
   }).catch(() => {});
 
-  const tripLblModal = document.getElementById('trip-lbl-modal'), tripLblInput = document.getElementById('trip-lbl-input');
+  const tripLblModal = document.getElementById('trip-lbl-modal');
+  const tripLblInput = document.getElementById('trip-lbl-input');
+  const btnConfirmTripLbl = document.getElementById('btn-confirm-trip-lbl');
   let onTripLabelConfirm = null;
+
   function askTripLabel(metaText, initialVal, cb) {
-    onTripLabelConfirm = cb; document.getElementById('trip-lbl-meta').textContent = metaText;
-    tripLblInput.value = initialVal || ''; tripLblModal.classList.add('open');
+    onTripLabelConfirm = cb;
+    document.getElementById('trip-lbl-meta').textContent = metaText;
+    tripLblInput.value = initialVal || '';
+    btnConfirmTripLbl.disabled = false;
+    tripLblModal.classList.add('open');
     setTimeout(() => { tripLblInput.focus(); tripLblInput.select(); }, 80);
   }
-  document.getElementById('btn-confirm-trip-lbl').onclick = () => {
-    const val = (tripLblInput.value || '').trim(); tripLblModal.classList.remove('open');
+  btnConfirmTripLbl.onclick = () => {
+    if (btnConfirmTripLbl.disabled) return;
+    btnConfirmTripLbl.disabled = true;
+    const val = (tripLblInput.value || '').trim();
+    tripLblModal.classList.remove('open');
     if (onTripLabelConfirm) { const fn = onTripLabelConfirm; onTripLabelConfirm = null; fn(val); }
   };
   document.getElementById('btn-close-trip-lbl').onclick = () => {
@@ -885,30 +1061,29 @@
 
   if (btnRec) {
     btnRec.onclick = async () => {
-      if (!isRecording) {
+      if (!isRecording && !isArmedRec) {
         const c = getCurCoords();
-        if (!c) { if (typeof speakText === 'function') speakText('Esperando señal GPS'); return; }
-        isRecording = true; sessionId = Date.now();
-        startTimeStr = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
-        startStreet = window._tpCurrentStreet || 'Inicio'; endStreet = startStreet;
-        smoothLat = c.lat; smoothLon = c.lon;
-        ramPoints = [[Number(c.lat.toFixed(6)), Number(c.lon.toFixed(6)), Date.now(), window._tpCurrentAlt]];
-        tripMeters = 0; ptsSinceSave = 0; lastCheckpointMs = Date.now(); lastEmergSaveMs = Date.now();
-        saveEmergencyLocal(); btnRec.classList.add('recording'); recLbl.textContent = 'STOP';
-        if (typeof map !== 'undefined' && map && typeof L !== 'undefined') {
-          if (liveLine) map.removeLayer(liveLine);
-          liveLine = L.polyline([[c.lat, c.lon]], { color: '#38bdf8', weight: 5 });
-          liveLine._tpUserTrip = true; liveLine.addTo(map);
+        if (!c) {
+          isArmedRec = true;
+          btnRec.classList.add('armed');
+          recLbl.textContent = 'GPS...';
+          if (typeof speakText === 'function') speakText('Esperando señal GPS para iniciar');
+          return;
         }
-        startBackgroundKeepAlive();
-        if (typeof speakText === 'function') speakText('Grabación iniciada');
+        startRecordingAt(c.lat, c.lon);
+      } else if (isArmedRec && !isRecording) {
+        isArmedRec = false;
+        btnRec.classList.remove('armed');
+        recLbl.textContent = 'REC';
       } else {
-        isRecording = false; smoothLat = null; smoothLon = null;
-        btnRec.classList.remove('recording'); recLbl.textContent = 'REC';
+        isRecording = false; isArmedRec = false;
+        btnRec.classList.remove('recording', 'armed'); recLbl.textContent = 'REC';
         stopBackgroundKeepAlive();
         if (liveLine && typeof map !== 'undefined' && map) { map.removeLayer(liveLine); liveLine = null; }
-        askTripLabel('Recorrido: ' + (tripMeters / 1000).toFixed(2) + ' km • Escribí una etiqueta:', '', async lbl => {
-          await flushTrip(true, lbl); sessionId = null; ramPoints = [];
+        const kmTxt = (tripMeters / 1000).toFixed(2) + ' km';
+        askTripLabel('Recorrido: ' + kmTxt + ' • Escribí una etiqueta:', '', async lbl => {
+          await flushTrip(true, lbl);
+          sessionId = null; ramPoints = []; smoothLat = null; smoothLon = null;
           if (typeof speakText === 'function') speakText('Recorrido guardado');
         });
       }
@@ -920,8 +1095,46 @@
     if (document.visibilityState === 'hidden') emergencySave();
     else if (document.visibilityState === 'visible' && isRecording) startBackgroundKeepAlive();
   });
+  document.addEventListener('pointerdown', () => {
+    if (isRecording && silentAudio && silentAudio.paused) { try { silentAudio.play(); } catch (e) {} }
+  }, { passive: true });
   window.addEventListener('pagehide', emergencySave);
-  window.addEventListener('beforeunload', emergencySave);
+  window.addEventListener('beforeunload', () => {
+    emergencySave();
+    if (silentBlobUrl) { try { URL.revokeObjectURL(silentBlobUrl); } catch (e) {} }
+  });
+
+  function processTrackSample(lat, lon, acc, rawSpdKmh) {
+    _tpLastLat = lat; _tpLastLon = lon;
+    updateTelemetryOverlay(lat, lon, window._tpCurrentAlt);
+    if (isArmedRec && acc <= 35) { startRecordingAt(lat, lon); return; }
+    if (!isRecording || !ramPoints.length || acc > 28) return;
+    const now = Date.now();
+    const dtSec = lastRawSampleMs ? Math.max(0.5, (now - lastRawSampleMs) / 1000) : 1;
+    lastRawSampleMs = now;
+    const alpha = acc <= 10 ? 0.65 : (acc <= 18 ? 0.45 : 0.30);
+    smoothLat = smoothLat === null ? lat : (smoothLat + alpha * (lat - smoothLat));
+    smoothLon = smoothLon === null ? lon : (smoothLon + alpha * (lon - smoothLon));
+    const last = ramPoints[ramPoints.length - 1];
+    const step = fastDistM(last[0], last[1], smoothLat, smoothLon);
+    const effSpd = (typeof rawSpdKmh === 'number' && !isNaN(rawSpdKmh) && rawSpdKmh > 0) ? rawSpdKmh : ((step / dtSec) * 3.6);
+    if (step <= 7 || step >= 450 || (effSpd <= 3 && step <= 15)) return;
+    if (ramPoints.length >= 2 && effSpd > 15 && step < 35) {
+      const prev = ramPoints[ramPoints.length - 2];
+      const b1 = Math.atan2(last[1] - prev[1], last[0] - prev[0]) * 180 / Math.PI;
+      const b2 = Math.atan2(smoothLon - last[1], smoothLat - last[0]) * 180 / Math.PI;
+      if (angleDiff((b1 + 360) % 360, (b2 + 360) % 360) > 75) return;
+    }
+    tripMeters += step;
+    endStreet = window._tpCurrentStreet || endStreet;
+    ramPoints.push([Number(smoothLat.toFixed(6)), Number(smoothLon.toFixed(6)), now, window._tpCurrentAlt]);
+    if (liveLine) liveLine.addLatLng([smoothLat, smoothLon]);
+    if (now - lastEmergSaveMs >= 4000) { lastEmergSaveMs = now; saveEmergencyLocal(); }
+    ptsSinceSave++;
+    if (ptsSinceSave >= 8 || (now - lastCheckpointMs) >= 12000) {
+      ptsSinceSave = 0; lastCheckpointMs = now; flushTrip(false).catch(() => {});
+    }
+  }
 
   let watchHooked = false;
   if (navigator.geolocation && navigator.geolocation.watchPosition) {
@@ -931,14 +1144,15 @@
       return origWatch(pos => {
         if (typeof success === 'function') success(pos);
         updateAltitudeUI(pos.coords.altitude);
-        processTrackSample(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 0, (pos.coords.speed || 0) * 3.6);
+        const spdKmh = pos.coords.speed !== null && pos.coords.speed !== undefined ? pos.coords.speed * 3.6 : null;
+        processTrackSample(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 10, spdKmh);
       }, error, opts);
     };
   }
-  fallbackGpsTimer = setInterval(() => {
-    if (watchHooked) return;
+  setInterval(() => {
+    if (watchHooked || (!isRecording && !isArmedRec)) return;
     const c = getCurCoords();
-    if (c) processTrackSample(c.lat, c.lon, 10, typeof currentSpeed !== 'undefined' ? currentSpeed : 10);
+    if (c) processTrackSample(c.lat, c.lon, 10, typeof currentSpeed === 'number' ? currentSpeed : null);
   }, 1500);
   const btnAllPois = document.getElementById('tp-btn-all-pois');
   const chkShowPois = document.getElementById('chk-show-pois');
@@ -954,6 +1168,7 @@
     if (chkShowPoiLbls) chkShowPoiLbls.checked = poiLabelsVisible;
   }
   setPoiLabelsVisibility(poiLabelsVisible);
+  if (chkShowPoiLbls) chkShowPoiLbls.onchange = () => setPoiLabelsVisibility(chkShowPoiLbls.checked);
 
   function setPoisVisibility(show, announce) {
     poisVisible = show;
@@ -963,74 +1178,82 @@
       btnAllPois.classList.toggle('tp-toggle-off', !poisVisible);
     }
     if (chkShowPois) chkShowPois.checked = poisVisible;
-    if (poiLayerGroup && typeof map !== 'undefined' && map) {
+    whenMapReady(() => {
+      if (!poiLayerGroup) return;
       if (poisVisible) {
         if (!map.hasLayer(poiLayerGroup)) poiLayerGroup.addTo(map);
       } else if (map.hasLayer(poiLayerGroup)) {
         map.removeLayer(poiLayerGroup);
       }
-    }
-    if (announce && typeof speakText === 'function') {
-      speakText(poisVisible ? 'POIs visibles' : 'POIs ocultos');
-    }
+    });
+    if (announce && typeof speakText === 'function') speakText(poisVisible ? 'POIs visibles' : 'POIs ocultos');
   }
-
   if (btnAllPois) btnAllPois.onclick = () => setPoisVisibility(!poisVisible, true);
   setPoisVisibility(poisVisible, false);
 
-  function cleanStreetStr(s) {
-    const t = String(s || '').trim();
-    return (!t || /^ubicaci[oó]n\s*gps$/i.test(t) || /^calle\s*sin\s*nombre$/i.test(t)) ? '' : t;
+  function cleanPoiStreet(st) {
+    const s = (st || '').trim();
+    return (!s || /^ubicaci[oó]n gps$/i.test(s)) ? '' : s;
   }
 
   function renderPoiMarker(poi) {
-    if (!poiLayerGroup || typeof L === 'undefined') return;
-    if (poiMarkersMap.has(poi.id)) poiLayerGroup.removeLayer(poiMarkersMap.get(poi.id));
-    const wrapEl = document.createElement('div');
-    wrapEl.className = 'poi-wrap';
-    const lblEl = document.createElement('div');
-    lblEl.className = 'poi-map-lbl';
-    lblEl.textContent = poi.label || 'AUTO';
-    const pinEl = document.createElement('div');
-    pinEl.className = 'poi-pin';
-    wrapEl.append(lblEl, pinEl);
-    const icon = L.divIcon({ className: '', html: wrapEl, iconSize: new L.Point(22, 22), iconAnchor: new L.Point(11, 22) });
-    const altTxt = typeof poi.alt === 'number' ? ' • ⛰️ ' + poi.alt + ' m' : '';
-    const stClean = cleanStreetStr(poi.street);
-    const stTxt = stClean ? ' - ' + escHtml(stClean) : '';
-    const m = L.marker([poi.lat, poi.lon], { icon })
-      .bindPopup('📍 ' + escHtml(poi.label) + ' (' + escHtml(poi.date) + altTxt + ')' + stTxt);
-    m._tpUserTrip = true;
-    m.addTo(poiLayerGroup);
-    poiMarkersMap.set(poi.id, m);
+    whenMapReady(() => {
+      if (!poiLayerGroup) return;
+      if (poiMarkersMap.has(poi.id)) poiLayerGroup.removeLayer(poiMarkersMap.get(poi.id));
+      const pinEl = document.createElement('div');
+      pinEl.className = 'poi-pin';
+      const icon = L.divIcon({ className: '', html: pinEl, iconSize: new L.Point(22, 22), iconAnchor: new L.Point(11, 22) });
+      const titleFmt = formatStampLabel(poi.id, poi.label, false);
+      const altTxt = typeof poi.alt === 'number' ? ' • ⛰️ ' + poi.alt + ' m' : '';
+      const stClean = cleanPoiStreet(poi.street);
+      const stTxt = stClean ? ' - ' + escHtml(stClean) : '';
+      const m = L.marker([poi.lat, poi.lon], { icon })
+        .bindPopup('📍 ' + escHtml(titleFmt) + altTxt + stTxt)
+        .bindTooltip(escHtml(poi.label || 'AUTO'), { permanent: true, direction: 'top', offset: [0, -24], interactive: false, className: 'poi-map-lbl' });
+      m._tpUserTrip = true;
+      m.addTo(poiLayerGroup);
+      poiMarkersMap.set(poi.id, m);
+    });
   }
   dbGetAll('pois').then(pois => pois.forEach(renderPoiMarker)).catch(() => {});
 
   const poiModal = document.getElementById('poi-modal');
   const poiInput = document.getElementById('poi-input');
+  const btnSavePoi = document.getElementById('btn-save-poi');
   let pendingPoi = null;
 
   document.getElementById('tp-btn-poi').onclick = () => {
     const c = getCurCoords();
-    if (!c) { if (typeof speakText === 'function') speakText('Esperando señal GPS'); return; }
-    const nowStr = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
-    const st = cleanStreetStr(window._tpCurrentStreet);
+    if (!c) {
+      if (typeof speakText === 'function') speakText('Esperando señal GPS');
+      return;
+    }
+    const nowId = Date.now();
+    const nowStr = formatStampLabel(nowId, '', false);
+    const st = cleanPoiStreet(window._tpCurrentStreet);
     const altVal = typeof window._tpCurrentAlt === 'number' ? window._tpCurrentAlt : null;
-    pendingPoi = { id: Date.now(), lat: Number(c.lat.toFixed(6)), lon: Number(c.lon.toFixed(6)), alt: altVal, date: nowStr, street: st };
-    document.getElementById('poi-meta').textContent = nowStr + (st ? ' • ' + st : '') + (altVal !== null ? ' • ⛰️ ' + altVal + ' m' : '');
-    poiInput.value = 'AUTO'; poiModal.classList.add('open');
+    pendingPoi = { id: nowId, lat: Number(c.lat.toFixed(6)), lon: Number(c.lon.toFixed(6)), alt: altVal, date: nowStr, street: st };
+    const metaParts = [nowStr];
+    if (st) metaParts.push(st);
+    if (altVal !== null) metaParts.push('⛰️ ' + altVal + ' m');
+    document.getElementById('poi-meta').textContent = metaParts.join(' • ');
+    poiInput.value = 'AUTO';
+    btnSavePoi.disabled = false;
+    poiModal.classList.add('open');
     setTimeout(() => { poiInput.focus(); poiInput.select(); }, 80);
   };
-  document.getElementById('btn-close-poi').onclick = () => poiModal.classList.remove('open');
-  document.getElementById('btn-save-poi').onclick = async () => {
-    if (!pendingPoi) return;
-    pendingPoi.label = (poiInput.value || 'AUTO').trim() || 'AUTO';
-    await dbPut('pois', pendingPoi);
-    if (!poisVisible) setPoisVisibility(true, false);
-    renderPoiMarker(pendingPoi);
-    poiModal.classList.remove('open');
-    if (typeof speakText === 'function') speakText('Punto ' + pendingPoi.label + ' guardado');
+  document.getElementById('btn-close-poi').onclick = () => { poiModal.classList.remove('open'); pendingPoi = null; };
+  btnSavePoi.onclick = async () => {
+    if (!pendingPoi || btnSavePoi.disabled) return;
+    btnSavePoi.disabled = true;
+    const item = pendingPoi;
     pendingPoi = null;
+    item.label = (poiInput.value || 'AUTO').trim() || 'AUTO';
+    await dbPut('pois', item);
+    if (!poisVisible) setPoisVisibility(true, false);
+    renderPoiMarker(item);
+    poiModal.classList.remove('open');
+    if (typeof speakText === 'function') speakText('Punto ' + item.label + ' guardado');
   };
 
   async function shareFilesUniversal(files, title) {
@@ -1048,27 +1271,19 @@
     });
   }
 
-  function formatTripFilenamePrefix(trip, customLabel) {
-    const d = new Date(trip.id || Date.now());
-    const pad = n => String(n).padStart(2, '0');
-    const base = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}${pad(d.getMinutes())}`;
-    const cleanLbl = (customLabel || '').trim().replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
-    return cleanLbl ? `${base} ${cleanLbl}` : base;
-  }
-
   async function exportTripWithPrompt(trip) {
     askTripLabel('Nombre/etiqueta para el archivo (opcional):', trip.label || '', async lbl => {
       if (lbl !== (trip.label || '')) { trip.label = lbl; await dbPut('trips', trip); }
-      const prefix = formatTripFilenamePrefix(trip, lbl);
-      const docTitle = (lbl ? lbl + ' - ' : '') + trip.route;
+      const filePrefix = formatStampLabel(trip.id, lbl, true);
+      const docTitle = formatStampLabel(trip.id, lbl, false);
       const kmlCoords = trip.points.map(p => p[1] + ',' + p[0] + ',' + (typeof p[3] === 'number' ? p[3] : 0)).join('\n');
-      const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(docTitle) + '</name><Placemark><name>' + escHtml(prefix) + ' (' + trip.km + ' km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
+      const kml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + escHtml(docTitle) + '</name><Placemark><name>' + escHtml(docTitle) + ' (' + trip.km + ' km)</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>' + kmlCoords + '</coordinates></LineString></Placemark></Document></kml>';
       const gpxPts = trip.points.map(p => '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (typeof p[3] === 'number' ? '<ele>' + p[3] + '</ele>' : '') + '<time>' + new Date(p[2] || trip.id).toISOString() + '</time></trkpt>').join('');
       const gpx = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="RadarVial" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' + escHtml(docTitle) + '</name><trkseg>' + gpxPts + '</trkseg></trk></gpx>';
       await shareFilesUniversal([
-        new File([kml], prefix + '.kml', { type: 'application/vnd.google-earth.kml+xml' }),
-        new File([gpx], prefix + '.gpx', { type: 'application/gpx+xml' })
-      ], prefix);
+        new File([kml], filePrefix + '.kml', { type: 'application/vnd.google-earth.kml+xml' }),
+        new File([gpx], filePrefix + '.gpx', { type: 'application/gpx+xml' })
+      ], docTitle);
       if (modal.classList.contains('open')) renderTripsTab();
     });
   }
@@ -1077,33 +1292,39 @@
     const pois = await dbGetAll('pois');
     if (!pois.length) { if (typeof speakText === 'function') speakText('No hay puntos guardados'); return; }
     const escCsv = v => '"' + String(v).replace(/["<>{}|]/g, '').trim() + '"';
-    const rows = ['Nombre,Fecha,Calle,Latitud,Longitud,Altitud_m'];
-    pois.forEach(p => rows.push([escCsv(p.label), escCsv(p.date), escCsv(cleanStreetStr(p.street)), p.lat, p.lon, typeof p.alt === 'number' ? p.alt : ''].join(',')));
-    const d = new Date(); const pad = n => String(n).padStart(2, '0');
-    const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}${pad(d.getMinutes())} POIs`;
-    await shareFilesUniversal([new File([rows.join('\n')], stamp + '.csv', { type: 'text/csv;charset=utf-8' })], stamp);
+    const rows = ['Nombre_Completo,Etiqueta,Fecha_Hora,Calle,Latitud,Longitud,Altitud_m'];
+    pois.forEach(p => {
+      const fullTitle = formatStampLabel(p.id, p.label, false);
+      const stampOnly = formatStampLabel(p.id, '', false);
+      rows.push([escCsv(fullTitle), escCsv(p.label), escCsv(stampOnly), escCsv(cleanPoiStreet(p.street)), p.lat, p.lon, typeof p.alt === 'number' ? p.alt : ''].join(','));
+    });
+    const fileStamp = formatStampLabel(Date.now(), 'POIs', true);
+    await shareFilesUniversal([new File([rows.join('\n')], fileStamp + '.csv', { type: 'text/csv;charset=utf-8' })], fileStamp);
   };
 
   const modal = document.getElementById('trips-modal'), listEl = document.getElementById('tp-list'), toolbarEl = document.getElementById('tp-toolbar');
   const tabTrips = document.getElementById('tab-trips'), tabPois = document.getElementById('tab-pois'), tabMaps = document.getElementById('tab-maps');
   if (chkShowPois) { chkShowPois.checked = poisVisible; chkShowPois.onchange = () => setPoisVisibility(chkShowPois.checked, false); }
-  if (chkShowPoiLbls) { chkShowPoiLbls.checked = poiLabelsVisible; chkShowPoiLbls.onchange = () => setPoiLabelsVisibility(chkShowPoiLbls.checked); }
 
   function centerAndHold(latlngs) {
-    modal.classList.remove('open'); setFreeExploration(true);
-    if (typeof map === 'undefined' || !map || typeof L === 'undefined') return;
-    map.invalidateSize();
-    if (latlngs.length === 1) map.setView(latlngs[0], 17, { _tpForce: true });
-    else {
-      const b = L.latLngBounds(latlngs);
-      map.setView(b.getCenter(), Math.min(16, map.getBoundsZoom(b, false, new L.Point(160, 160))), { _tpForce: true });
-    }
+    modal.classList.remove('open');
+    setFreeExploration(true);
+    whenMapReady(() => {
+      map.invalidateSize();
+      if (latlngs.length === 1) map.setView(latlngs[0], 17, { _tpForce: true });
+      else {
+        const b = L.latLngBounds(latlngs);
+        map.setView(b.getCenter(), Math.min(16, map.getBoundsZoom(b, false, new L.Point(160, 160))), { _tpForce: true });
+      }
+    });
   }
+
   function makeBtn(txt, bg, fn) {
     const b = document.createElement('button');
     b.className = 't-btn'; b.style.background = bg; b.textContent = txt; b.onclick = fn;
     return b;
   }
+
   function setActiveTab(tab) {
     [tabTrips, tabPois, tabMaps].forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
@@ -1112,7 +1333,8 @@
 
   async function renderTripsTab() {
     setActiveTab(tabTrips);
-    const trips = await dbGetAll('trips'), finished = trips.filter(t => t.completed !== false);
+    const trips = await dbGetAll('trips');
+    const finished = trips.filter(t => t.completed !== false);
     listEl.textContent = finished.length ? '' : 'No hay recorridos grabados.';
     finished.forEach(t => {
       const card = document.createElement('div'); card.className = 'trip-card';
@@ -1124,7 +1346,7 @@
         syncAllTripsBtnVisual(finished.length > 0 && finished.every(item => visibleTripIds.has(item.id)));
       };
       const spDate = document.createElement('span'); spDate.className = 'trip-date';
-      spDate.textContent = (t.label ? '🏷️ ' + t.label + ' • ' : '') + t.date;
+      spDate.textContent = formatStampLabel(t.id, t.label, false);
       lbl.append(chk, spDate);
       const altStr = t.altRange ? ` • ⛰️ ${t.altRange.min}-${t.altRange.max}m` : '';
       const spKm = document.createElement('span'); spKm.className = 'trip-km'; spKm.textContent = t.km + ' km' + altStr;
@@ -1159,11 +1381,12 @@
     pois.forEach(p => {
       const card = document.createElement('div'); card.className = 'trip-card';
       const top = document.createElement('div'); top.className = 'trip-top';
-      const spLbl = document.createElement('span'); spLbl.className = 'trip-date'; spLbl.textContent = '📍 ' + p.label;
-      const altTxt = typeof p.alt === 'number' ? ' • ⛰️ ' + p.alt + 'm' : '';
-      const spDate = document.createElement('span'); spDate.className = 'trip-km'; spDate.textContent = p.date + altTxt;
+      const spLbl = document.createElement('span'); spLbl.className = 'trip-date';
+      spLbl.textContent = '📍 ' + formatStampLabel(p.id, p.label, false);
+      const spDate = document.createElement('span'); spDate.className = 'trip-km';
+      spDate.textContent = typeof p.alt === 'number' ? '⛰️ ' + p.alt + 'm' : '';
       top.append(spLbl, spDate);
-      const stClean = cleanStreetStr(p.street);
+      const stClean = cleanPoiStreet(p.street);
       const rt = document.createElement('div'); rt.className = 'trip-route';
       if (stClean) rt.textContent = stClean; else rt.style.display = 'none';
       const btns = document.createElement('div'); btns.className = 'trip-btns';
@@ -1172,9 +1395,7 @@
         centerAndHold([[p.lat, p.lon]]);
         if (poiMarkersMap.has(p.id)) poiMarkersMap.get(p.id).openPopup();
       });
-      const bMaps = makeBtn('Ir (Maps)', '#0d9488', () => {
-        window.open('https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon, '_blank');
-      });
+      const bMaps = makeBtn('Ir (Maps)', '#0d9488', () => window.open('https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon, '_blank'));
       const bDel = makeBtn('🗑', '#dc2626', async () => {
         await dbDel('pois', p.id);
         if (poiMarkersMap.has(p.id) && poiLayerGroup) { poiLayerGroup.removeLayer(poiMarkersMap.get(p.id)); poiMarkersMap.delete(p.id); }
@@ -1201,11 +1422,13 @@
         for (let y = lat2y(-34.35, z); y <= lat2y(-34.98, z); y++) queue.push({ z, x, y });
       }
     }
-    let done = 0, saved = 0; const subs = ['a', 'b', 'c'];
+    let done = 0, saved = 0;
+    const subs = ['a', 'b', 'c'];
     for (const t of queue) {
       if (!ambaDownloading) break;
       const key = `${t.z}/${t.x}/${t.y}`;
-      if (!await dbGet('tiles', key)) {
+      const ex = await dbGet('tiles', key);
+      if (!ex) {
         const u = baseUrl.replace('{s}', subs[(t.x + t.y) % 3]).replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y);
         try {
           const r = await fetch(u, { mode: 'cors' });
@@ -1216,28 +1439,39 @@
       done++;
       if (done % 15 === 0 || done === queue.length) statusEl.textContent = `Descargando AMBA: ${Math.round((done / queue.length) * 100)}% (${saved} nuevos)`;
     }
-    ambaDownloading = false; statusEl.textContent = `AMBA listo (${done} cuadrantes verificados).`;
+    ambaDownloading = false;
+    statusEl.textContent = `AMBA listo (${done} cuadrantes verificados).`;
   }
 
   async function renderMapsTab() {
-    setActiveTab(tabMaps); listEl.textContent = '';
-    const db = await getDB(), tx = db.transaction('tiles', 'readonly');
+    setActiveTab(tabMaps);
+    listEl.textContent = '';
+    const db = await getDB();
+    const tx = db.transaction('tiles', 'readonly');
     const allTiles = await new Promise(res => { const r = tx.objectStore('tiles').getAll(); r.onsuccess = () => res(r.result || []); });
     let ambaBytes = 0, ambaCnt = 0, roamBytes = 0, roamCnt = 0;
-    allTiles.forEach(t => { if (t.zone === 'amba') { ambaCnt++; ambaBytes += (t.size || 15000); } else { roamCnt++; roamBytes += (t.size || 15000); } });
+    allTiles.forEach(t => {
+      if (t.zone === 'amba') { ambaCnt++; ambaBytes += (t.size || 15000); }
+      else { roamCnt++; roamBytes += (t.size || 15000); }
+    });
     const card = document.createElement('div'); card.className = 'trip-card';
     const top = document.createElement('div'); top.className = 'trip-top';
-    const titleSpan = document.createElement('span'); titleSpan.className = 'trip-date'; titleSpan.textContent = '🗺️ Almacenamiento Offline';
+    const titleSpan = document.createElement('span'); titleSpan.className = 'trip-date';
+    titleSpan.textContent = '🗺️ Almacenamiento Offline';
     top.appendChild(titleSpan);
     const routeDiv = document.createElement('div'); routeDiv.className = 'trip-route';
-    const line1 = document.createElement('div'); line1.textContent = `• CABA + GBA (Fijo): ${ambaCnt} cuadrantes (${(ambaBytes / 1048576).toFixed(1)} MB)`;
-    const line2 = document.createElement('div'); line2.textContent = `• Viajes (Otros): ${roamCnt} cuadrantes (${(roamBytes / 1048576).toFixed(1)} MB)`;
+    const line1 = document.createElement('div');
+    line1.textContent = `• CABA + GBA (Fijo): ${ambaCnt} cuadrantes (${(ambaBytes / 1048576).toFixed(1)} MB)`;
+    const line2 = document.createElement('div');
+    line2.textContent = `• Viajes (Calafate/Córdoba/Otros): ${roamCnt} cuadrantes (${(roamBytes / 1048576).toFixed(1)} MB)`;
     routeDiv.append(line1, line2);
-    const progEl = document.createElement('div'); progEl.id = 'amba-prog'; progEl.style.cssText = 'font-size:12px;color:#38bdf8;margin-bottom:8px;';
+    const progEl = document.createElement('div'); progEl.id = 'amba-prog';
+    progEl.style.cssText = 'font-size:12px;color:#38bdf8;margin-bottom:8px;';
     const btns = document.createElement('div'); btns.className = 'trip-btns';
     const bDl = makeBtn('📥 Descargar AMBA', '#0284c7', () => downloadAmbaTiles(progEl));
     const bClean = makeBtn('🧹 Vaciar Viajes', '#dc2626', async () => {
-      const wtx = db.transaction('tiles', 'readwrite'), req = wtx.objectStore('tiles').index('by_zone').openCursor('roaming');
+      const wtx = db.transaction('tiles', 'readwrite');
+      const req = wtx.objectStore('tiles').index('by_zone').openCursor('roaming');
       req.onsuccess = e => { const c = e.target.result; if (c) { c.delete(); c.continue(); } };
       wtx.oncomplete = () => renderMapsTab();
     });
@@ -1245,6 +1479,8 @@
   }
 
   document.getElementById('tp-btn-trips').onclick = () => { modal.classList.add('open'); renderTripsTab(); };
-  tabTrips.onclick = renderTripsTab; tabPois.onclick = renderPoisTab; tabMaps.onclick = renderMapsTab;
+  tabTrips.onclick = renderTripsTab;
+  tabPois.onclick = renderPoisTab;
+  tabMaps.onclick = renderMapsTab;
   document.getElementById('btn-close-modal').onclick = () => { ambaDownloading = false; modal.classList.remove('open'); };
 })();
