@@ -1,220 +1,263 @@
-/* tracker_pro.js v11.5 - Optimizado, sincronizado y auditado */
+/* tracker_pro.js v11.6 - Base limpia, iconos universales, alerta radar sin corte y boton Datos reparado */
 (function () {
-  if (window._trackerProLoaded) return;
-  window._trackerProLoaded = true;
-
-  const MALVINAS_ICON = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABAAFsDASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAwUEBgcCAQD/xAA1EAACAQIFAgQEBAUFAAAAAAABAgMEEQAFEiExBkETIlFhFDJxgQcjkaEVJbHR4TNCUmLB/8QAGQEAAwEBAQAAAAAAAAAAAAAAAQMEAgUA/8QAIxEAAQQBBAIDAQAAAAAAAAAAAQACAyERBBIiMRNBUZHR8P/aAAwDAQACEQMRAD8AStPLFUIALA8Am1/phlBVk1Cxuugm3p+2FlVTR19N4EiAqTqtzhdVxHLUiRHneYvZQxLlh/xBINgP2xyQGvr2rTlt+lodKGYg329cM1jGktqAxT6OtqoaUxiVGmUAtZbab8evpjrLsyr2GqtEKIb3tISLi21yNz39sTmJyaHBWmQWiI18+hwqlNpGJuEAsP74A2axyVsVJGNc8guqLuW+n9uceyTgOVlQx3FxqUgkeuC1jgM4QJBOAihiSLGx+mJKOVUDn6YimRIIS7hbDv6YHTZrCXjLjRHJcB2G2x3GCSXdBe67TQsSpLN+uF1XVIl7seL4JWVtMNIWdGf0Xe31wprXVrlQtvXthYFrRXMlRqLMTe5/XAWlS+6gH6YiStsHUi3fEe5O+thihJR6GRRKNWDZpOrWVVDeu18J1q9Evhn5gLnbj6+mDVLy/Dl4Fikf/te37YzjkEcoCVOXOzx5xWNltZH/AKNTGzskyd9QAtfi6/fBzU1OSzvOaSeqMioyPCVkppEBuW0seSLbjffva2AJDVPlfxdHCad0mJWSBfEEcw3K3IsWsQfNzcYv/QzVDKYOtctqsspAoMeYBBFALjYOrA6STvceUe18dWJzCMGiP75UcjXA1YKqM2T1uaZElTJUUmYwxsZIoliY6bkFlBFmNjsODbk4GkGeUb+GsVe1PUEB4JI/iJCmoFtLs35Y9rnftjXM3bp/LK80jSVspS3iSLoIX76eMA64qum+l8voKidszqWrj+TFSqpYqOW44HH3w0P05J2uOR31+pZZMBYF9d/ioGcT09Dm0eXR1BQzJ4hFSQqIpO3mJ9v84bZLk0dHHVNUOsiVel3gZAVWQC2pT3uLfoMUqAU0OYpU51ls1VTVbO1RHCQ8sSm4TStiH0X+UWvY25xvvT3SGVTZHQzRVNTKskCMHKCMPtzoK+W/pgaZ0AkL9tIztm2Bm61muaVGW5WqRVdNajk1FpFQkRAC99gWN/XttiLQ5AKinDyVMiqxJRSm+m/lJv6ix4GNdrug8praaSGaarMcilGCsq3HcfLirH8OHZc2y6nzHMKKkuppp/E1sbr5hc7kEk3FwR7jh0hge7kyvpKYJWtp1/azXqDL/wCFOmh3kikXlhbzC1/64UByRcXt9cWDrfpet6djhp6jqkV8SaR8M9MRNpHBMgHyi/JO+KzDHJ4S2Y2tjl6lrA/gMBWwl23mclL6h4hUSJJXtTvIPLEqn8/fZAeL8bdxe2LPPQR5dlaTJJJVOIWlez6Y/MAI1FxcuCSWXiw5xVapY5oXWZQ6tsRifkBlqKZcugzWJI6VjIaOpuyqL3Vu2pBa+m5tfG9O1sg2ntCZxZyCadOdS53kEjHJqoxU1XLH8SngCbcMBqRSLaipI+n0xpHReVZHSdTV+e57mavmS1s5gkklZjLC6BbuLW332FvfjFRj6eoKmRKkyxEk21UkjRqwtuo0tbnfucR+rc8rMkkoIMnWkcMp1QykiyiwG4Nx6Y6LdJ4mF0pwAo3anyODYxavnWMPTIkqs1XPqeCjVNcsKqxLWFtK7cngAW5xmP8AF6rq7qKl+KENDGAIILys4p4QLiNlA+YnzMwN9gLWGE01ZndVSx0+YVompIzqZOWk3uC5tuFPAFvfFi6Ap5hNVy1CSFTpkickaHuPK2ns1u++3cbjEkMEU0u2L32qZJpI490nrpax0PT9NdNUfi1WY0lVmTeZ30klTbdVuN+++2I3TfXWXdO/yPPatVpacWpcz0EQSIbsVY76St9IvzbFM6mrcxoaA1dC9O0UZDOJQxuo5Fx68Xttiv13WGV1FDAK2glqKvVaWmSxaG1iTc2uPpzxi9+mji47sEfKjZPJJy25C3RPxE6VeZYos+y5y6F0InBB9vb74yrq/wDErNMwzdl6PzdDT6SsroPEijN/9hZQWOw4sBv64oGay5RLmFcHooooXS9JbypO2xs5tdCb8X7Ee2J2VSaEDSoFFvlHA++ObqJTGFbEzdaNXw5pm9R4/UGaVGYMr+LGkjaY42PcINr/ANMe207AiwwaprE8Pypb784WtMSxIVd/XEBc59uVOA3pL0FzYjbBajKY6pY3EhjmiOpGsLhuxBxFEx20gW9MToqm5sRbbGyCLaUKNFcw12bUOWS5XFCs8jSGValmESxg8iMKLhr39hfAaGhn1GarmkmlIAu7FrAcKL9ucMfHUjscSKeRHN2QY1JqJHgBxpBsTGnICS5l4hkRYWdJbgoyC5VuxGGeV9SwUNXV0davgZTVOyK1xopjazXsbAEi9hsCTgmY5fFURsLyRsRsyNYr7g4WR5fHFHonnkqWOxMhF7emGabVeGwsSwCSiu4aqvyR6mly8R1NAX8sNWW3UcGM76b83sRcAjbEOj8eVyktMsMcjEuzzGR334/fkk3wVKBKRQtDoS7X0yXKn9wbffE+ipioDTvGWB2Ci3/uBJqS4YzXpeZCGnK+p8qpYIiixqFLatPIB9gcdzSKLIDx64M7qDcHjCutbzFuD6YmBLjkpxGBSLLMdItqbATO9/lv72x9ExMQLEA848M8d9go+3+cMIqlhf/Z";
-
-  const style = document.createElement('style');
-  style.textContent = [
-    '#street-name, #street-bar, .street-header, [id*="street"] { display:none !important; visibility:hidden !important; height:0 !important; overflow:hidden !important; }',
-    '#bottom-card { display:flex !important; visibility:visible !important; opacity:1 !important; flex-direction:column !important; padding:10px 10px 12px 10px !important; gap:9px !important; }',
-    '@media (orientation: landscape) { #bottom-card { padding:6px 10px 8px 10px !important; gap:5px !important; min-height:0 !important; } #limit-sign { width:124px !important; height:124px !important; border-width:11px !important; } #limit-number { font-size:56px !important; } #radar-alert { left:146px !important; } }',
-    '#limit-sign { width:152px !important; height:152px !important; border-width:14px !important; top:14px !important; left:12px !important; }',
-    '#limit-number { font-size:70px !important; letter-spacing:-3px !important; }',
-    '#radar-alert { left:174px !important; top:14px !important; transition:left 0.15s ease; }',
-    'body.tp-hide-limit-sign #limit-sign { display:none !important; visibility:hidden !important; opacity:0 !important; }',
-    'body.tp-hide-limit-sign #radar-alert { left:12px !important; top:14px !important; }',
-    '#tp-top-circles { position:fixed; top:12px; right:12px; z-index:1060; display:flex; flex-direction:row; align-items:center; gap:4px; }',
-    '.tp-circle-btn { width:38px; height:38px; border-radius:50%; border:2px solid rgba(255,255,255,0.28); font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.65); padding:0; flex-shrink:0; box-sizing:border-box; }',
-    '@media (max-width: 410px) { .tp-circle-btn { width:33px !important; height:33px !important; font-size:13px !important; } #tp-top-circles { gap:3px !important; } }',
-    '.tp-circle-btn:active { transform:scale(0.92); }',
-    '.tp-toggle-on { background:#0284c7 !important; border-color:#bae6fd !important; color:#fff !important; }',
-    '.tp-toggle-off { background:#1e293b !important; border-color:rgba(255,255,255,0.15) !important; color:#64748b !important; opacity:0.8; }',
-    '#tp-telemetry-box { position:fixed; top:58px; right:12px; z-index:1055; background:rgba(15,23,42,0.92); border:1.5px solid rgba(56,189,248,0.65); border-radius:12px; padding:6px 10px; color:#f8fafc; font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; box-shadow:0 4px 14px rgba(0,0,0,0.65); display:none; flex-direction:column; gap:2px; pointer-events:none; }',
-    '#tp-telemetry-box span { color:#38bdf8; }',
-    '#tp-metrics-row { display:flex !important; width:100% !important; align-items:center !important; justify-content:space-between !important; gap:6px !important; }',
-    '#col-speed, #col-odo { display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; flex:1 1 0 !important; min-width:0 !important; visibility:visible !important; opacity:1 !important; border:none !important; box-shadow:none !important; }',
-    '#col-speed::before, #col-speed::after, #col-odo::before, #col-odo::after { display:none !important; content:none !important; }',
-    '#tp-center-badge { display:flex !important; align-items:center; justify-content:center; flex:0 0 auto; padding:0 2px; border:none !important; background:transparent !important; }',
-    '#tp-malvinas-img { width:76px; height:50px; object-fit:cover; border-radius:8px; border:none !important; box-shadow:0 3px 10px rgba(0,0,0,0.75); display:block; }',
-    '#speed-val { font-size:clamp(36px, 10.5vw, 50px) !important; font-variant-numeric:tabular-nums; }',
-    '#odo-val { font-size:clamp(32px, 9.5vw, 44px) !important; font-variant-numeric:tabular-nums; }',
-    '#reset-odo-btn { display:none !important; }',
-    '#tp-btn-bar { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; width:100%; }',
-    '.tp-action-btn { height:40px; border-radius:12px; border:1px solid rgba(255,255,255,0.2); background:#1e293b; color:#f8fafc; font-size:clamp(11px, 3.1vw, 13px); font-weight:800; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; white-space:nowrap; overflow:hidden; padding:0 4px; }',
-    '.tp-action-btn:active { transform:scale(0.95); }',
-    '#tp-btn-poi { background:#0f766e; border-color:#5eead4; }',
-    '#tp-btn-rec.recording { background:#dc2626; border-color:#fca5a5; animation:pulseRec 1.4s infinite; }',
-    '#tp-btn-rec.armed { background:#d97706; border-color:#fde047; animation:pulseRec 1.8s infinite; }',
-    '#tp-btn-reset.confirm { background:#dc2626; border-color:#facc15; }',
-    '.rec-dot { width:8px; height:8px; border-radius:50%; background:#94a3b8; flex-shrink:0; }',
-    '#tp-btn-rec.recording .rec-dot, #tp-btn-rec.armed .rec-dot { background:#fff; }',
-    '@keyframes pulseRec { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.7)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,0)} }',
-    '.tp-modal { position:fixed; inset:0; z-index:1200; background:rgba(2,6,23,.86); display:none; padding:14px; }',
-    '.tp-modal.open { display:flex; }',
-    '.modal-box { background:#0f172a; border:1px solid rgba(255,255,255,.2); border-radius:20px; width:100%; max-width:500px; margin:auto; max-height:86vh; display:flex; flex-direction:column; overflow:hidden; }',
-    '.modal-header { padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.12); display:flex; justify-content:space-between; align-items:center; }',
-    '.tp-tabs { display:flex; border-bottom:1px solid rgba(255,255,255,.12); background:#1e293b; }',
-    '.tp-tab { flex:1; padding:10px; text-align:center; font-size:12px; font-weight:800; color:#94a3b8; border:none; background:none; cursor:pointer; }',
-    '.tp-tab.active { color:#fff; border-bottom:3px solid #38bdf8; background:#0f172a; }',
-    '#tp-toolbar { padding:10px 14px; background:#1e293b; border-bottom:1px solid rgba(255,255,255,.1); display:none; justify-content:space-between; align-items:center; gap:8px; }',
-    '#tp-list { padding:12px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; }',
-    '.trip-card { background:#1e293b; border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,.1); }',
-    '.trip-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; }',
-    '.trip-date { font-size:12px; font-weight:700; color:#38bdf8; }',
-    '.trip-km { font-size:12px; font-weight:800; color:#f8fafc; white-space:nowrap; }',
-    '.trip-route { font-size:13px; color:#cbd5e1; margin-bottom:8px; }',
-    '.trip-btns { display:flex; gap:6px; align-items:center; }',
-    '.t-btn { flex:1; padding:8px 6px; border-radius:8px; border:none; font-size:12px; font-weight:700; color:#fff; cursor:pointer; }',
-    '.chk-wrap { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#e2e8f0; cursor:pointer; user-select:none; }',
-    '.chk-wrap input { width:18px; height:18px; accent-color:#38bdf8; }',
-    '#poi-input, #trip-lbl-input { width:100%; padding:12px; border-radius:10px; border:1px solid #38bdf8; background:#1e293b; color:#fff; font-size:16px; font-weight:700; margin:12px 0; user-select:text; }',
-    '.poi-pin { width:22px; height:22px; background:#0d9488; border:3px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 6px rgba(0,0,0,.6); }',
-    '.leaflet-tooltip.poi-map-lbl { background:rgba(15,23,42,.92) !important; color:#f8fafc !important; border:1.5px solid #5eead4 !important; border-radius:6px !important; padding:2px 6px !important; font-size:11px !important; font-weight:800 !important; white-space:nowrap !important; max-width:140px !important; overflow:hidden !important; text-overflow:ellipsis !important; box-shadow:0 2px 6px rgba(0,0,0,.75) !important; pointer-events:none !important; }',
-    '.leaflet-tooltip.poi-map-lbl::before { border-top-color:#5eead4 !important; }',
-    'body.tp-hide-poi-labels .leaflet-tooltip.poi-map-lbl { display:none !important; opacity:0 !important; }',
-    '#tp-btn-recenter { position:fixed; bottom:162px; right:14px; z-index:1050; background:#0284c7; border:2px solid #bae6fd; color:#fff; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:800; display:none; align-items:center; gap:6px; box-shadow:0 6px 18px rgba(0,0,0,.65); cursor:pointer; }'
-  ].join('\n');
-  document.head.appendChild(style);
-
-  let radarsEnabled = localStorage.getItem('rv_radars_on') !== 'false';
-  let telemetryEnabled = localStorage.getItem('rv_telemetry_on') === 'true';
-  let allTripsShown = localStorage.getItem('rv_all_trips_on') === 'true';
-  let poisVisible = localStorage.getItem('rv_pois_visible') !== 'false';
-  let poiLabelsVisible = localStorage.getItem('rv_poi_labels_on') !== 'false';
-  let limitSignEnabled = localStorage.getItem('rv_limit_sign_on') !== 'false';
-  window._tpCurrentStreet = '';
-  window._tpCurrentAlt = null;
-  window._tpLastLat = null;
-  window._tpLastLon = null;
+  if (window.__trackerProLoaded) return;
+  window.__trackerProLoaded = true;
 
   function pad2(n) { return String(n).padStart(2, '0'); }
-  function sanitizeFilePart(s) { return String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim(); }
-  function stripLeadingStamp(raw) {
-    return String(raw || '').trim()
-      .replace(/^\d{4}-\d{2}-\d{2}\s+\d{4}(?:\s+\d{4})?\s*/, '')
-      .replace(/^\d{1,2}\/\d{1,2}\/\d{2,4}[,\s]+\d{1,2}:\d{2}\s*/, '')
-      .trim();
-  }
-  function parseValidTs(tsVal, dateStr) {
-    const n = Number(tsVal);
-    if (!isNaN(n) && n > 1600000000000) return n;
+
+  function parseValidTs(idVal, dateStr) {
+    const num = Number(idVal);
+    if (!isNaN(num) && num > 1500000000000) return num;
     if (typeof dateStr === 'string') {
-      const m = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})[,\s]+(\d{1,2}):(\d{2})/);
-      if (m) {
-        const yr = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
-        const d = new Date(yr, Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5]));
+      const mIso = dateStr.match(/(\d{4})-(\d{2})-(\d{2})[\sT]+(\d{2}):?(\d{2})/);
+      if (mIso) {
+        const d = new Date(+mIso[1], +mIso[2] - 1, +mIso[3], +mIso[4], +mIso[5]);
+        if (!isNaN(d.getTime())) return d.getTime();
+      }
+      const mArg = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})[\s,]+(\d{1,2}):(\d{2})/);
+      if (mArg) {
+        const yr = mArg[3].length === 2 ? 2000 + Number(mArg[3]) : Number(mArg[3]);
+        const d = new Date(yr, Number(mArg[2]) - 1, Number(mArg[1]), Number(mArg[4]), Number(mArg[5]));
         if (!isNaN(d.getTime())) return d.getTime();
       }
     }
     return null;
   }
-  function fmtDateHHMM(ts) {
-    const d = new Date(ts || Date.now());
-    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+
+  function sanitizeFilenamePart(str) {
+    return String(str || '')
+      .replace(/[\\/:*?"<>|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
-  function fmtHHMM(ts) {
-    const d = new Date(ts || Date.now());
-    return `${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+
+  function stripLeadingStamp(rawLabel) {
+    return String(rawLabel || '')
+      .replace(/^\d{4}-\d{2}-\d{2}\s+\d{4}(?:\s+\d{4})?\s*/, '')
+      .replace(/^\d{1,2}\/\d{1,2}\/\d{2,4}[\s,]+\d{1,2}:\d{2}\s*/, '')
+      .trim();
   }
-  function formatRangeStampLabel(startTs, endTs, label, forFilename) {
+
+  function formatRangeStampLabel(startTs, endTs, rawLabel, forFilename) {
     const sTs = parseValidTs(startTs, null) || Date.now();
     const eTs = parseValidTs(endTs, null) || sTs;
-    const cleanLbl = stripLeadingStamp(label);
-    const base = `${fmtDateHHMM(sTs)} ${fmtHHMM(eTs)}${cleanLbl ? ' ' + cleanLbl : ''}`;
-    return forFilename ? sanitizeFilePart(base) : base;
-  }
-  function formatTripHeader(tripOrObj, forFilename) {
-    const startTs = parseValidTs(tripOrObj && tripOrObj.id, tripOrObj && tripOrObj.date) || Date.now();
-    const pts = tripOrObj && Array.isArray(tripOrObj.points) ? tripOrObj.points : [];
-    const lastPtTs = pts.length && pts[pts.length - 1][2] ? Number(pts[pts.length - 1][2]) : null;
-    const endTs = parseValidTs(tripOrObj && tripOrObj.endId, null) || parseValidTs(lastPtTs, null) || startTs;
-    return formatRangeStampLabel(startTs, endTs, tripOrObj && tripOrObj.label, forFilename);
-  }
-  function formatPoiStampLabel(poiOrId, labelOpt, forFilename) {
-    const isObj = poiOrId && typeof poiOrId === 'object';
-    const ts = parseValidTs(isObj ? poiOrId.id : poiOrId, isObj ? poiOrId.date : null) || Date.now();
-    const rawLbl = isObj ? poiOrId.label : labelOpt;
-    const cleanLbl = stripLeadingStamp(rawLbl);
-    const base = `${fmtDateHHMM(ts)}${cleanLbl ? ' ' + cleanLbl : ''}`;
-    return forFilename ? sanitizeFilePart(base) : base;
+    const ds = new Date(sTs);
+    const de = new Date(eTs);
+    const ymd = `${ds.getFullYear()}-${pad2(ds.getMonth() + 1)}-${pad2(ds.getDate())}`;
+    const hmStart = `${pad2(ds.getHours())}${pad2(ds.getMinutes())}`;
+    const hmEnd = `${pad2(de.getHours())}${pad2(de.getMinutes())}`;
+    const cleanLbl = stripLeadingStamp(rawLabel);
+    const base = cleanLbl ? `${ymd} ${hmStart} ${hmEnd} ${cleanLbl}` : `${ymd} ${hmStart} ${hmEnd}`;
+    return forFilename ? sanitizeFilenamePart(base) : base;
   }
 
-  function escHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-  function whenMapReady(cb) {
-    if (typeof map !== 'undefined' && map) { cb(); return; }
-    let tries = 0;
-    const iv = setInterval(() => {
-      tries++;
-      if (typeof map !== 'undefined' && map) { clearInterval(iv); cb(); }
-      else if (tries > 80) clearInterval(iv);
-    }, 150);
-  }
-
-  const stElOrig = document.getElementById('street-name');
-  if (stElOrig) {
-    if (stElOrig.parentElement && stElOrig.parentElement !== document.body && stElOrig.parentElement.children.length === 1) {
-      stElOrig.parentElement.style.display = 'none';
+  function formatPoiStampLabel(itemOrTs, rawLabel, forFilename) {
+    const isObj = itemOrTs && typeof itemOrTs === 'object';
+    const ts = isObj ? parseValidTs(itemOrTs.id, itemOrTs.date) : parseValidTs(itemOrTs, null);
+    const lblIn = isObj ? itemOrTs.label : rawLabel;
+    const cleanLbl = stripLeadingStamp(lblIn);
+    if (!ts) {
+      const fb = cleanLbl || 'AUTO';
+      return forFilename ? sanitizeFilenamePart(fb) : fb;
     }
-    stElOrig.style.display = 'none';
+    const d = new Date(ts);
+    const stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+    const base = cleanLbl ? `${stamp} ${cleanLbl}` : stamp;
+    return forFilename ? sanitizeFilenamePart(base) : base;
   }
 
-  const bottomCard = document.getElementById('bottom-card');
-  const colSpeed = document.getElementById('col-speed');
-  const colOdo = document.getElementById('col-odo');
-  if (bottomCard && colSpeed && colOdo) {
-    const metricsRow = document.createElement('div');
-    metricsRow.id = 'tp-metrics-row';
-    const centerBadge = document.createElement('div');
-    centerBadge.id = 'tp-center-badge';
-    centerBadge.innerHTML = '<img id="tp-malvinas-img" src="' + MALVINAS_ICON + '" alt="Malvinas">';
-    colSpeed.style.display = 'flex';
-    colSpeed.style.borderRight = 'none';
-    colOdo.style.display = 'flex';
-    colOdo.style.borderLeft = 'none';
-    metricsRow.appendChild(colSpeed);
-    metricsRow.appendChild(centerBadge);
-    metricsRow.appendChild(colOdo);
-    Array.from(bottomCard.children).forEach(ch => {
-      if (ch !== metricsRow && !ch.contains(colSpeed) && !ch.contains(colOdo)) ch.style.display = 'none';
-    });
-    bottomCard.appendChild(metricsRow);
-    bottomCard.insertAdjacentHTML('beforeend',
-      '<div id="tp-btn-bar">' +
-        '<button id="tp-btn-poi" class="tp-action-btn">📍 POI</button>' +
-        '<button id="tp-btn-trips" class="tp-action-btn">📁 Datos</button>' +
-        '<button id="tp-btn-rec" class="tp-action-btn"><span class="rec-dot"></span><span id="tp-rec-lbl">REC</span></button>' +
-        '<button id="tp-btn-reset" class="tp-action-btn">↻ 0.0</button>' +
-      '</div>'
-    );
+  function formatTripHeader(trip, forFilename) {
+    const startTs = parseValidTs(trip.id, trip.date) || Date.now();
+    let endTs = parseValidTs(trip.endId, null);
+    if (!endTs && Array.isArray(trip.points) && trip.points.length > 0) {
+      const lastPt = trip.points[trip.points.length - 1];
+      if (Array.isArray(lastPt) && lastPt[2]) endTs = parseValidTs(lastPt[2], null);
+    }
+    if (!endTs) endTs = startTs;
+    return formatRangeStampLabel(startTs, endTs, trip.label, forFilename);
   }
 
-  document.body.insertAdjacentHTML('beforeend',
-    '<div id="tp-top-circles">' +
-      '<button id="tp-btn-all-trips" class="tp-circle-btn" title="Ver todos los trayectos">🛣️</button>' +
-      '<button id="tp-btn-all-pois" class="tp-circle-btn" title="Ver todos los POIs">📌</button>' +
-      '<button id="tp-btn-tel" class="tp-circle-btn" title="Coordenadas y Altura">🛰️</button>' +
-      '<button id="tp-btn-lim" class="tp-circle-btn" title="Velocidad máxima">🛑</button>' +
-      '<button id="tp-btn-rad" class="tp-circle-btn" title="Radares">📡</button>' +
-    '</div>' +
-    '<div id="tp-telemetry-box">' +
-      '<div>LAT: <span id="tp-tel-lat">--</span></div>' +
-      '<div>LON: <span id="tp-tel-lon">--</span></div>' +
-      '<div>ALT: <span id="tp-tel-alt">-- m</span></div>' +
-    '</div>' +
-    '<button id="tp-btn-recenter">🎯 Mi ubicación</button>' +
-    '<div id="trips-modal" class="tp-modal"><div class="modal-box">' +
-      '<div class="modal-header"><div style="display:flex;align-items:center;gap:8px;"><img src="' + MALVINAS_ICON + '" style="width:34px;height:22px;border-radius:4px;"><h3>Guardados y Mapas</h3></div><button id="btn-close-modal" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>' +
-      '<div class="tp-tabs"><button id="tab-trips" class="tp-tab active">Recorridos</button><button id="tab-pois" class="tp-tab">POIs</button><button id="tab-maps" class="tp-tab">Mapas</button></div>' +
-      '<div id="tp-toolbar"><label class="chk-wrap"><input type="checkbox" id="chk-show-poi-lbls"> Nombres</label><button id="btn-export-csv" class="t-btn" style="background:#16a34a;flex:0 0 auto;padding:7px 12px;">📤 CSV</button></div>' +
-      '<div id="tp-list"></div>' +
-    '</div></div>' +
-    '<div id="poi-modal" class="tp-modal"><div class="modal-box" style="padding:16px;">' +
-      '<div class="modal-header" style="padding:0 0 10px 0;"><h3>Guardar Punto (POI)</h3><button id="btn-close-poi" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>' +
-      '<div id="poi-meta" style="font-size:12px;color:#94a3b8;margin-top:8px;"></div>' +
-      '<input id="poi-input" type="text" maxlength="40" value="AUTO" placeholder="Etiqueta..." />' +
-      '<button id="btn-save-poi" class="t-btn" style="background:#0d9488;padding:12px;font-size:14px;">Guardar POI</button>' +
-    '</div></div>' +
-    '<div id="trip-lbl-modal" class="tp-modal"><div class="modal-box" style="padding:16px;">' +
-      '<div class="modal-header" style="padding:0 0 10px 0;"><h3>Etiqueta del Trayecto</h3><button id="btn-close-trip-lbl" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>' +
-      '<div id="trip-lbl-meta" style="font-size:12px;color:#94a3b8;margin-top:8px;"></div>' +
-      '<input id="trip-lbl-input" type="text" maxlength="40" placeholder="Ej: Viaje_Calafate (opcional)..." />' +
-      '<button id="btn-confirm-trip-lbl" class="t-btn" style="background:#16a34a;padding:12px;font-size:14px;">Confirmar</button>' +
-    '</div></div>'
-  );
+  const style = document.createElement('style');
+  style.textContent = `
+    #street-bar, #btn-trips, #reset-odo-btn { display: none !important; }
+    #limit-sign { top: 14px !important; left: 12px !important; z-index: 1030 !important; }
+    body.tp-hide-limit-sign #limit-sign { display: none !important; visibility: hidden !important; }
+    #radar-alert {
+      top: 58px !important; left: 174px !important; right: 12px !important;
+      width: auto !important; max-width: calc(100vw - 186px) !important;
+      transform: none !important; z-index: 1040 !important;
+    }
+    body.tp-hide-limit-sign #radar-alert {
+      left: 12px !important; max-width: calc(100vw - 24px) !important;
+    }
+    @media (orientation: landscape) {
+      #limit-sign { transform: scale(0.84); transform-origin: top left; }
+      #radar-alert { top: 52px !important; left: 146px !important; max-width: calc(100vw - 158px) !important; }
+      body.tp-hide-limit-sign #radar-alert { left: 12px !important; max-width: calc(100vw - 24px) !important; }
+      #bottom-card { padding: 6px 12px 8px 12px !important; min-height: auto !important; }
+      .stat-val { font-size: 26px !important; line-height: 1.05 !important; }
+      .tp-btn { height: 34px !important; font-size: 12px !important; }
+    }
+    #bottom-card .card-row {
+      display: grid !important; grid-template-columns: 1fr auto 1fr !important;
+      align-items: center !important; gap: 6px !important;
+    }
+    #tp-malvinas-badge { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    #tp-malvinas-badge svg {
+      width: 68px; height: 40px; border-radius: 7px; background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.35); padding: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    #tp-telemetry {
+      display: none; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 11px; font-weight: 700; color: #cbd5e1; background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 7px; padding: 3px 8px;
+      margin-top: 6px; font-variant-numeric: tabular-nums;
+    }
+    #tp-telemetry.visible { display: flex; }
+    #tp-telemetry span b { color: #38bdf8; }
+    #tp-top-circles {
+      position: fixed; top: 14px; right: 175px; z-index: 1050;
+      display: flex; gap: 5px; align-items: center;
+    }
+    .tp-circle-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.88); color: #f8fafc; font-size: 17px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); transition: transform 0.12s, background 0.15s;
+      line-height: 1; font-family: system-ui, -apple-system, "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+    }
+    .tp-circle-btn:active { transform: scale(0.92); }
+    .tp-circle-btn.tp-toggle-on { background: rgba(14, 165, 233, 0.92); border-color: #bae6fd; color: #ffffff; }
+    .tp-circle-btn.tp-toggle-off { background: rgba(30, 41, 59, 0.72); border-color: rgba(148, 163, 184, 0.3); color: #94a3b8; }
+    #tp-recenter-btn {
+      position: fixed; right: 14px; bottom: 165px; z-index: 1050; display: none;
+      align-items: center; gap: 6px; padding: 9px 13px; border-radius: 999px;
+      border: 1px solid #bae6fd; background: rgba(2, 132, 199, 0.95); color: #fff;
+      font-size: 12px; font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); cursor: pointer;
+    }
+    #tp-recenter-btn.visible { display: flex; }
+    #tp-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .tp-btn {
+      height: 38px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px;
+      white-space: nowrap; overflow: hidden; padding: 0 3px;
+    }
+    #tp-btn-rec.rec { background: #dc2626 !important; border-color: #fca5a5; }
+    #tp-btn-rec.armed { background: #d97706 !important; border-color: #fde68a; }
+    .poi-pin {
+      width: 22px; height: 22px; background: #0ea5e9; border: 2px solid #fff;
+      border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .leaflet-tooltip.poi-map-lbl {
+      background: rgba(15, 23, 42, 0.92) !important; color: #f8fafc !important;
+      font-size: 11px !important; font-weight: 800 !important; padding: 2px 6px !important;
+      border-radius: 5px !important; border: 1px solid #38bdf8 !important;
+      white-space: nowrap !important; max-width: 140px !important;
+      overflow: hidden !important; text-overflow: ellipsis !important;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65) !important;
+    }
+    .leaflet-tooltip.poi-map-lbl::before { border-top-color: #38bdf8 !important; }
+    body.tp-hide-poi-labels .leaflet-tooltip.poi-map-lbl { display: none !important; }
+    #trips-modal, #poi-modal, #trip-lbl-modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      z-index: 9999; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    #trips-modal.open, #poi-modal.open, #trip-lbl-modal.open { display: flex; }
+    #trips-box, #poi-box, #trip-lbl-box {
+      background: #111827; color: #f8fafc; width: 100%; max-width: 440px; max-height: 84vh;
+      border-radius: 16px; border: 1px solid #334155; display: flex; flex-direction: column; overflow: hidden;
+    }
+    #trips-head, #poi-head, #trip-lbl-head {
+      padding: 12px 14px; font-weight: 800; font-size: 15px; background: #1e293b;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    #tp-tabs { display: flex; background: #0f172a; border-bottom: 1px solid #334155; }
+    .tp-tab {
+      flex: 1; padding: 9px; text-align: center; font-size: 12px; font-weight: 700;
+      color: #94a3b8; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .tp-tab.active { color: #38bdf8; border-bottom-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
+    #tp-toolbar {
+      display: none; padding: 8px 12px; background: #162032; border-bottom: 1px solid #334155;
+      justify-content: space-between; align-items: center; font-size: 12px; gap: 6px;
+    }
+    #trips-list { padding: 10px; overflow-y: auto; flex: 1; font-size: 13px; }
+    .trip-card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 9px; margin-bottom: 9px;
+    }
+    .trip-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .chk-wrap { display: flex; align-items: center; gap: 7px; cursor: pointer; flex: 1; min-width: 0; }
+    .chk-wrap input { width: 17px; height: 17px; accent-color: #38bdf8; cursor: pointer; flex-shrink: 0; }
+    .trip-date { font-weight: 700; color: #38bdf8; font-size: 12.5px; word-break: break-word; }
+    .trip-km { font-weight: 800; color: #4ade80; font-size: 12px; white-space: nowrap; }
+    .trip-route { font-size: 11.5px; color: #cbd5e1; margin-bottom: 7px; line-height: 1.35; }
+    .trip-btns { display: flex; gap: 5px; }
+    .t-btn {
+      flex: 1; padding: 6px 4px; border-radius: 7px; border: none; font-size: 11px;
+      font-weight: 700; cursor: pointer; color: #fff; text-align: center;
+    }
+    #poi-body, #trip-lbl-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    #poi-input, #trip-lbl-input {
+      width: 100%; box-sizing: border-box; padding: 11px; border-radius: 9px;
+      border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; font-weight: 700;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const malvinasSvg = `<svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" aria-label="Islas Malvinas">
+    <path d="M12,24 L22,19 L34,21 L44,17 L48,25 L43,35 L46,45 L38,53 L26,55 L17,49 L14,39 L19,32 Z" fill="#74ACDF" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M64,18 L77,15 L91,18 L106,22 L109,30 L102,38 L107,46 L96,54 L81,55 L68,50 L62,40 L67,30 Z" fill="#74ACDF" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="84" cy="35" r="4.5" fill="#F6B40E" stroke="#FFFFFF" stroke-width="1"/>
+  </svg>`;
+
+  const uiWrap = document.createElement('div');
+  uiWrap.innerHTML = `
+    <div id="tp-top-circles">
+      <button id="tp-btn-all-trips" class="tp-circle-btn tp-toggle-off" title="Mostrar/ocultar trayectos">R</button>
+      <button id="tp-btn-all-pois" class="tp-circle-btn tp-toggle-on" title="Mostrar/ocultar POIs">P</button>
+      <button id="tp-btn-tel" class="tp-circle-btn tp-toggle-off" title="Datos GPS (Lat/Lon/Alt)">G</button>
+      <button id="tp-btn-limit" class="tp-circle-btn tp-toggle-on" title="Mostrar/ocultar velocidad máxima">V</button>
+      <button id="tp-btn-radar" class="tp-circle-btn tp-toggle-on" title="Activar/desactivar radares">!</button>
+    </div>
+    <button id="tp-recenter-btn" title="Volver a centrar en mi posición">Mi ubicación</button>
+    <div id="trips-modal"><div id="trips-box">
+      <div id="trips-head"><span>Guardados y Mapas</span><button id="btn-close-modal" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">X</button></div>
+      <div id="tp-tabs">
+        <div id="tab-trips" class="tp-tab active">Recorridos</div>
+        <div id="tab-pois" class="tp-tab">POIs</div>
+        <div id="tab-maps" class="tp-tab">Mapas</div>
+      </div>
+      <div id="tp-toolbar">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;color:#e2e8f0;"><input type="checkbox" id="chk-show-poi-lbls" checked style="accent-color:#38bdf8;"> Nombres</label>
+        <button id="btn-export-csv" class="t-btn" style="flex:0 0 auto;padding:5px 10px;background:#0284c7;">CSV</button>
+      </div>
+      <div id="trips-list"><div id="tp-list"></div></div>
+    </div></div>
+    <div id="poi-modal"><div id="poi-box">
+      <div id="poi-head"><span>Nuevo Punto de Interés</span><button id="btn-close-poi" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">X</button></div>
+      <div id="poi-body">
+        <div id="poi-meta" style="font-size:12px;color:#94a3b8;"></div>
+        <input id="poi-input" type="text" maxlength="40" value="AUTO" placeholder="Etiqueta del punto..." />
+        <button id="btn-save-poi" class="t-btn" style="background:#0284c7;padding:11px;font-size:14px;">Guardar POI</button>
+      </div>
+    </div></div>
+    <div id="trip-lbl-modal"><div id="trip-lbl-box">
+      <div id="trip-lbl-head"><span id="trip-lbl-title">Etiqueta del Trayecto</span><button id="btn-close-trip-lbl" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">X</button></div>
+      <div id="trip-lbl-body">
+        <div id="trip-lbl-meta" style="font-size:12px;color:#94a3b8;"></div>
+        <input id="trip-lbl-input" type="text" maxlength="45" placeholder="Ej: Viaje_Calafate, Trabajo..." />
+        <button id="btn-confirm-trip-lbl" class="t-btn" style="background:#16a34a;padding:11px;font-size:14px;">Guardar</button>
+      </div>
+    </div></div>
+  `;
+  document.body.appendChild(uiWrap);
   let topAligned = false;
   function hidePanelToggleAndAlignTop() {
     if (topAligned) return;
@@ -950,7 +993,7 @@
       const icon = L.divIcon({ className: '', html: pinEl, iconSize: new L.Point(22, 22), iconAnchor: new L.Point(11, 22) });
       const onlyLbl = stripLeadingStamp(poi.label) || 'AUTO';
       const m = L.marker([poi.lat, poi.lon], { icon })
-        .bindPopup('📍 ' + escHtml(onlyLbl))
+        .bindPopup(escHtml(onlyLbl))
         .bindTooltip(escHtml(onlyLbl), { permanent: true, direction: 'top', offset: [0, -24], interactive: false, className: 'poi-map-lbl' });
       m._tpUserTrip = true; m.addTo(poiLayerGroup); poiMarkersMap.set(poi.id, m);
       if (poisVisible && poiLabelsVisible) m.openTooltip();
@@ -964,17 +1007,20 @@
   const btnSavePoi = document.getElementById('btn-save-poi');
   let pendingPoi = null;
 
-  document.getElementById('tp-btn-poi').onclick = () => {
-    const c = getCurCoords();
-    if (!c) { if (typeof speakText === 'function') speakText('Esperando señal GPS'); return; }
-    const nowId = Date.now();
-    const nowStr = formatPoiStampLabel(nowId, '', false);
-    const altVal = typeof window._tpCurrentAlt === 'number' ? window._tpCurrentAlt : null;
-    pendingPoi = { id: nowId, lat: Number(c.lat.toFixed(6)), lon: Number(c.lon.toFixed(6)), alt: altVal, date: nowStr, street: '' };
-    document.getElementById('poi-meta').textContent = altVal !== null ? `${nowStr} • ⛰️ ${altVal} m` : nowStr;
-    poiInput.value = 'AUTO'; btnSavePoi.disabled = false; poiModal.classList.add('open');
-    setTimeout(() => { poiInput.focus(); poiInput.select(); }, 80);
-  };
+  const btnOpenPoi = document.getElementById('tp-btn-poi');
+  if (btnOpenPoi) {
+    btnOpenPoi.onclick = () => {
+      const c = getCurCoords();
+      if (!c) { if (typeof speakText === 'function') speakText('Esperando señal GPS'); return; }
+      const nowId = Date.now();
+      const nowStr = formatPoiStampLabel(nowId, '', false);
+      const altVal = typeof window._tpCurrentAlt === 'number' ? window._tpCurrentAlt : null;
+      pendingPoi = { id: nowId, lat: Number(c.lat.toFixed(6)), lon: Number(c.lon.toFixed(6)), alt: altVal, date: nowStr, street: '' };
+      document.getElementById('poi-meta').textContent = altVal !== null ? `${nowStr} | ${altVal} m` : nowStr;
+      poiInput.value = 'AUTO'; btnSavePoi.disabled = false; poiModal.classList.add('open');
+      setTimeout(() => { poiInput.focus(); poiInput.select(); }, 80);
+    };
+  }
   document.getElementById('btn-close-poi').onclick = () => { poiModal.classList.remove('open'); pendingPoi = null; };
   btnSavePoi.onclick = async () => {
     if (!pendingPoi || btnSavePoi.disabled) return;
@@ -1128,13 +1174,13 @@
       const spDate = document.createElement('span'); spDate.className = 'trip-date';
       spDate.textContent = formatTripHeader(t, false);
       lbl.append(chk, spDate);
-      const altStr = t.altRange ? ` • ⛰️ ${t.altRange.min}-${t.altRange.max}m` : '';
+      const altStr = t.altRange ? ` | ${t.altRange.min}-${t.altRange.max}m` : '';
       const spKm = document.createElement('span'); spKm.className = 'trip-km'; spKm.textContent = t.km + ' km' + altStr;
       top.append(lbl, spKm);
       const btns = document.createElement('div'); btns.className = 'trip-btns';
-      const bFocus = makeBtn('🎯 Enfocar', '#2563eb', 'focus');
-      const bShare = makeBtn('📤 Enviar', '#16a34a', 'share');
-      const bDel = makeBtn('🗑', '#dc2626', 'del'); bDel.style.flex = '0 0 40px';
+      const bFocus = makeBtn('Enfocar', '#2563eb', 'focus');
+      const bShare = makeBtn('Enviar', '#16a34a', 'share');
+      const bDel = makeBtn('X', '#dc2626', 'del'); bDel.style.flex = '0 0 40px';
       btns.append(bFocus, bShare, bDel); card.append(top, btns); frag.appendChild(card);
     });
     listEl.appendChild(frag);
@@ -1152,14 +1198,14 @@
       const card = document.createElement('div'); card.className = 'trip-card'; card.dataset.id = p.id;
       const top = document.createElement('div'); top.className = 'trip-top';
       const spLbl = document.createElement('span'); spLbl.className = 'trip-date';
-      spLbl.textContent = '📍 ' + formatPoiStampLabel(p, null, false);
+      spLbl.textContent = formatPoiStampLabel(p, null, false);
       const spDate = document.createElement('span'); spDate.className = 'trip-km';
-      spDate.textContent = typeof p.alt === 'number' ? '⛰️ ' + p.alt + 'm' : '';
+      spDate.textContent = typeof p.alt === 'number' ? p.alt + 'm' : '';
       top.append(spLbl, spDate);
       const btns = document.createElement('div'); btns.className = 'trip-btns';
-      const bFocus = makeBtn('🎯 Ver mapa', '#2563eb', 'focus');
+      const bFocus = makeBtn('Ver mapa', '#2563eb', 'focus');
       const bMaps = makeBtn('Ir (Maps)', '#0d9488', 'maps');
-      const bDel = makeBtn('🗑', '#dc2626', 'del'); bDel.style.flex = '0 0 40px';
+      const bDel = makeBtn('X', '#dc2626', 'del'); bDel.style.flex = '0 0 40px';
       btns.append(bFocus, bMaps, bDel); card.append(top, btns); frag.appendChild(card);
     });
     listEl.appendChild(frag);
@@ -1217,16 +1263,16 @@
     const card = document.createElement('div'); card.className = 'trip-card';
     const top = document.createElement('div'); top.className = 'trip-top';
     const titleSpan = document.createElement('span'); titleSpan.className = 'trip-date';
-    titleSpan.textContent = '🗺️ Almacenamiento Offline';
+    titleSpan.textContent = 'Almacenamiento Offline';
     top.appendChild(titleSpan);
     const routeDiv = document.createElement('div'); routeDiv.className = 'trip-route';
-    const line1 = document.createElement('div'); line1.textContent = `• CABA + GBA (Fijo): ${ambaCnt} cuadrantes (${(ambaBytes / 1048576).toFixed(1)} MB)`;
-    const line2 = document.createElement('div'); line2.textContent = `• Viajes (Calafate/Córdoba/Otros): ${roamCnt} cuadrantes (${(roamBytes / 1048576).toFixed(1)} MB)`;
+    const line1 = document.createElement('div'); line1.textContent = `CABA + GBA (Fijo): ${ambaCnt} cuadrantes (${(ambaBytes / 1048576).toFixed(1)} MB)`;
+    const line2 = document.createElement('div'); line2.textContent = `Viajes (Calafate/Córdoba/Otros): ${roamCnt} cuadrantes (${(roamBytes / 1048576).toFixed(1)} MB)`;
     routeDiv.append(line1, line2);
     const progEl = document.createElement('div'); progEl.id = 'amba-prog'; progEl.style.cssText = 'font-size:12px;color:#38bdf8;margin-bottom:8px;';
     const btns = document.createElement('div'); btns.className = 'trip-btns';
-    const bDl = document.createElement('button'); bDl.className = 't-btn'; bDl.style.background = '#0284c7'; bDl.textContent = '📥 Descargar AMBA'; bDl.onclick = () => downloadAmbaTiles(progEl);
-    const bClean = document.createElement('button'); bClean.className = 't-btn'; bClean.style.background = '#dc2626'; bClean.textContent = '🧹 Vaciar Viajes';
+    const bDl = document.createElement('button'); bDl.className = 't-btn'; bDl.style.background = '#0284c7'; bDl.textContent = 'Descargar AMBA'; bDl.onclick = () => downloadAmbaTiles(progEl);
+    const bClean = document.createElement('button'); bClean.className = 't-btn'; bClean.style.background = '#dc2626'; bClean.textContent = 'Vaciar Viajes';
     bClean.onclick = async () => {
       const wtx = db.transaction('tiles', 'readwrite');
       const req = wtx.objectStore('tiles').index('by_zone').openCursor('roaming');
@@ -1236,9 +1282,11 @@
     btns.append(bDl, bClean); card.append(top, routeDiv, progEl, btns); listEl.appendChild(card);
   }
 
-  document.getElementById('tp-btn-trips').onclick = () => { modal.classList.add('open'); renderTripsTab(); };
-  tabTrips.onclick = renderTripsTab;
-  tabPois.onclick = renderPoisTab;
-  tabMaps.onclick = renderMapsTab;
-  document.getElementById('btn-close-modal').onclick = () => { ambaDownloading = false; modal.classList.remove('open'); };
+  const btnTripsOpen = document.getElementById('tp-btn-trips');
+  if (btnTripsOpen) btnTripsOpen.onclick = () => { modal.classList.add('open'); renderTripsTab(); };
+  if (tabTrips) tabTrips.onclick = renderTripsTab;
+  if (tabPois) tabPois.onclick = renderPoisTab;
+  if (tabMaps) tabMaps.onclick = renderMapsTab;
+  const btnCloseModal = document.getElementById('btn-close-modal');
+  if (btnCloseModal) btnCloseModal.onclick = () => { ambaDownloading = false; modal.classList.remove('open'); };
 })();
