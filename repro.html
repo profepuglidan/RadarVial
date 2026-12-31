@@ -3,238 +3,446 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Misión María Auxiliadora - Cantos Religiosos v14.0</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Misión María Auxiliadora - Cantos Religiosos</title>
     <style>
         :root {
-            --bg: #f4f1ea;
-            --card: #ffffff;
-            --primary: #8c6d46;
-            --text: #4a3f35;
-            --btn: #e8e2d5;
-            --btn-hover: #dcd3c1;
-            --green: #2e6f40;
+            --royal-bg: #11539c;
+            --royal-dark: #0a3b75;
+            --navy-corner: #12366e;
+            --gold-bright: #fff3b8;
+            --gold-light: #f6dc88;
+            --gold-mid: #d4a638;
+            --gold-dark: #8c5e08;
+            --sky-btn: #eaf4fc;
+            --sky-border: #8ab8e6;
         }
         * { box-sizing: border-box; }
         body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg);
-            color: #333;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at center, #1864b8 0%, var(--royal-dark) 100%);
+            color: #1e293b;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding: 15px;
+            padding: 12px;
+        }
+        .marco-oro {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-mid), var(--gold-dark), var(--gold-light));
+            padding: 4px;
+            border-radius: 10px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+            max-width: 410px;
+            width: 100%;
+        }
+        .marco-azul {
+            background: var(--royal-bg);
+            padding: 9px;
+            border-radius: 7px;
+            border: 1.5px solid var(--gold-light);
         }
         .contenedor {
-            background: var(--card);
-            padding: 26px 22px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,.08);
-            max-width: 420px;
-            width: 100%;
+            position: relative;
+            background: #ffffff;
+            padding: 14px 16px 18px;
+            border-radius: 4px;
+            border: 3px solid var(--gold-mid);
+            box-shadow: inset 0 0 0 1.5px var(--gold-dark);
             text-align: center;
+            overflow: hidden;
+        }
+        .filigrana {
+            position: absolute;
+            width: 132px;
+            height: 132px;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .f-tl { top: -1px; left: -1px; }
+        .f-tr { top: -1px; right: -1px; transform: scaleX(-1); }
+        .f-bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
+        .f-br { bottom: -1px; right: -1px; transform: scale(-1, -1); }
+        .cabecera-visual {
+            position: relative;
+            padding-top: 2px;
+            margin-bottom: 4px;
+        }
+        .cabecera-visual::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 185px;
+            background: repeating-conic-gradient(from 0deg, rgba(180, 140, 50, 0.16) 0deg 1.6deg, transparent 1.6deg 8deg);
+            mask-image: radial-gradient(circle, black 38%, transparent 72%);
+            -webkit-mask-image: radial-gradient(circle, black 38%, transparent 72%);
+            pointer-events: none;
+        }
+        .medallon-wrap {
+            position: relative;
+            z-index: 3;
+            width: 134px;
+            height: 162px;
+            margin: 0 auto 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .medallon {
+            width: 112px;
+            height: 140px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: radial-gradient(circle, #fff8dc 0%, #dcebfa 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(17, 83, 156, 0.25);
+        }
+        .medallon img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+        .medallon-respaldo { font-size: 46px; color: var(--gold-dark); display: none; }
+        .marco-medallon-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
         }
         h1 {
-            color: #4a3520;
-            font-size: 28px;
-            font-weight: 800;
-            line-height: 1.15;
-            margin: 0 0 6px;
-            letter-spacing: -0.3px;
+            position: relative;
+            z-index: 3;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--royal-bg);
+            font-size: 31px;
+            font-weight: 700;
+            line-height: 1.05;
+            margin: 0 0 5px;
         }
         .subtitulo {
-            font-size: 17px;
-            color: #7a5c38;
-            font-weight: 500;
+            font-size: 14px;
+            color: var(--gold-dark);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
             margin: 0 0 4px;
         }
-        .version { font-size: 11px; color: #9c8265; margin-bottom: 18px; }
-        .lista-canciones { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .divisor-svg { width: 180px; height: 22px; margin: 0 auto 12px; display: block; }
+        .lista-canciones { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; position: relative; z-index: 3; }
         button {
-            padding: 13px 16px;
-            font-size: 15px;
-            border: none;
-            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 14.5px;
+            border-radius: 8px;
             cursor: pointer;
-            transition: background-color .15s, transform .1s;
+            transition: all .15s ease;
             -webkit-tap-highlight-color: transparent;
-            line-height: 1.3;
+            line-height: 1.25;
             word-wrap: break-word;
         }
         button:active { transform: scale(.98); }
-        .btn-cancion { background: var(--btn); color: var(--text); font-weight: 500; }
-        .btn-cancion:hover { background: var(--btn-hover); }
-        .btn-cancion.activa { background: var(--primary); color: #fff; font-weight: 700; }
-        .controles { display: flex; gap: 10px; margin-bottom: 16px; }
-        .btn-modo { flex: 1; background: #f2f2f2; color: #555; border: 2px solid #d4d4d4; }
-        .btn-modo.activo { background: var(--green); color: #fff; border-color: var(--green); font-weight: 700; }
-        .estado { font-size: 14px; color: #666; margin-bottom: 14px; min-height: 20px; }
-        audio { width: 100%; height: 44px; outline: none; }
+        .btn-cancion {
+            background: var(--sky-btn);
+            color: #133b6b;
+            border: 1.5px solid var(--sky-border);
+            font-weight: 600;
+            text-align: left;
+            padding-left: 15px;
+        }
+        .btn-cancion:hover { background: #dcebfa; }
+        .btn-cancion.activa {
+            background: linear-gradient(180deg, #1b6ec2 0%, var(--royal-bg) 100%);
+            color: #ffffff;
+            border: 2px solid var(--gold-mid);
+            box-shadow: 0 4px 10px rgba(17, 83, 156, 0.3);
+            font-weight: 700;
+        }
+        .btn-cancion.activa::before { content: "\1F50A "; margin-right: 4px; }
+        .controles { display: flex; gap: 10px; margin-bottom: 10px; position: relative; z-index: 3; }
+        .btn-modo {
+            flex: 1;
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-modo.activo {
+            background: linear-gradient(180deg, #ecc95b 0%, var(--gold-mid) 100%);
+            color: #ffffff;
+            border: 1.5px solid var(--gold-dark);
+            box-shadow: 0 3px 10px rgba(158, 115, 22, 0.35);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+        }
+        .estado { font-size: 13px; color: #1e293b; margin-bottom: 10px; min-height: 18px; font-weight: 500; position: relative; z-index: 3; }
+        .player-custom {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1.5px solid var(--sky-border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            box-shadow: 0 2px 6px rgba(17, 83, 156, 0.08);
+        }
+        .btn-play-pause {
+            background: none;
+            border: none;
+            color: var(--royal-bg);
+            font-size: 17px;
+            font-weight: 900;
+            padding: 2px 6px;
+            min-width: 28px;
+        }
+        .tiempo { font-size: 12.5px; color: #334155; font-variant-numeric: tabular-nums; font-weight: 500; }
+        .barra-progreso {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: #cbd5e1;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+        .barra-progreso::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: var(--royal-bg);
+            cursor: pointer;
+        }
+        .icono-vol { color: var(--royal-bg); font-size: 15px; }
     </style>
 </head>
 <body>
-
-<div class="contenedor">
-    <h1>Misión María Auxiliadora</h1>
-    <div class="subtitulo">Cantos Religiosos</div>
-    <div class="version">Versión v14.0</div>
-
-    <div class="lista-canciones" id="lista">
-        <p style="color:#888;margin:10px 0">Cargando canciones...</p>
+<div class="marco-oro">
+    <div class="marco-azul">
+        <div class="contenedor">
+            <svg width="0" height="0" style="position:absolute">
+                <defs>
+                    <linearGradient id="oro3D" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fff6c7"/>
+                        <stop offset="30%" stop-color="#f0c85a"/>
+                        <stop offset="65%" stop-color="#c99322"/>
+                        <stop offset="100%" stop-color="#fce38a"/>
+                    </linearGradient>
+                    <linearGradient id="oroSombra" x1="100%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#9e6d0b"/>
+                        <stop offset="50%" stop-color="#e3b749"/>
+                        <stop offset="100%" stop-color="#754c04"/>
+                    </linearGradient>
+                    <filter id="relieveBarroco" x="-10%" y="-10%" width="125%" height="125%">
+                        <feDropShadow dx="1.2" dy="1.5" stdDeviation="1.1" flood-color="#091d3e" flood-opacity="0.65"/>
+                    </filter>
+                    <g id="esquinaBarroca">
+                        <path d="M0 0 L134 0 C118 14, 102 12, 88 22 C74 32, 68 42, 54 54 C42 68, 32 74, 22 88 C12 102, 14 118, 0 134 Z" fill="#12366e"/>
+                        <path d="M1.5 135 L1.5 1.5 L135 1.5" stroke="url(#oro3D)" stroke-width="3.5" fill="none"/>
+                        <g filter="url(#relieveBarroco)">
+                            <path d="M14 14 C26 11, 36 14, 42 22 C33 22, 26 20, 14 14 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="0.9"/>
+                            <path d="M14 14 C11 26, 14 36, 22 42 C22 33, 20 26, 14 14 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="0.9"/>
+                            <path d="M11 11 C28 13, 39 22, 44 37 C29 35, 18 26, 11 11 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="1"/>
+                            <path d="M15 15 L36 36" stroke="#855606" stroke-width="1.1" stroke-linecap="round"/>
+                            <path d="M44 34 C54 14, 78 10, 91 22 C98 29, 93 39, 84 36 C78 34, 80 26, 86 27 C81 20, 62 21, 51 38 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="1"/>
+                            <path d="M88 20 C102 10, 118 10, 126 17 C131 22, 127 29, 121 26 C117 24, 119 19, 123 20 C117 15, 103 16, 93 24 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
+                            <path d="M34 44 C14 54, 10 78, 22 91 C29 98, 39 93, 36 84 C34 78, 26 80, 27 86 C20 81, 21 62, 38 51 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="1"/>
+                            <path d="M20 88 C10 102, 10 118, 17 126 C22 131, 29 127, 26 121 C24 117, 19 119, 20 123 C15 117, 16 103, 24 93 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
+                            <path d="M44 40 C58 38, 69 45, 72 56 C63 54, 56 50, 44 40 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
+                            <path d="M40 44 C38 58, 45 69, 56 72 C54 63, 50 56, 40 44 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
+                            <path d="M41 41 C56 43, 66 52, 68 68 C52 66, 43 56, 41 41 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="1"/>
+                            <path d="M44 44 L61 61" stroke="#855606" stroke-width="1.1" stroke-linecap="round"/>
+                            <circle cx="40" cy="40" r="5.2" fill="url(#oro3D)" stroke="#6e4704" stroke-width="1.1"/>
+                            <circle cx="38.5" cy="38.5" r="1.8" fill="#fff7cc"/>
+                        </g>
+                    </g>
+                </defs>
+            </svg>
+            <svg class="filigrana f-tl" viewBox="0 0 140 140"><use href="#esquinaBarroca"/></svg>
+            <svg class="filigrana f-tr" viewBox="0 0 140 140"><use href="#esquinaBarroca"/></svg>
+            <svg class="filigrana f-bl" viewBox="0 0 140 140"><use href="#esquinaBarroca"/></svg>
+            <svg class="filigrana f-br" viewBox="0 0 140 140"><use href="#esquinaBarroca"/></svg>
+            <div class="cabecera-visual">
+                <div class="medallon-wrap">
+                    <div class="medallon">
+                        <img src="maux.jpg" alt="María Auxiliadora" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span class="medallon-respaldo">&#10013;</span>
+                    </div>
+                    <svg class="marco-medallon-svg" viewBox="0 0 140 170" fill="none">
+                        <ellipse cx="70" cy="85" rx="58" ry="72" stroke="url(#oro3D)" stroke-width="7"/>
+                        <ellipse cx="70" cy="85" rx="61.5" ry="75.5" stroke="#754c04" stroke-width="1.2"/>
+                        <ellipse cx="70" cy="85" rx="54.5" ry="68.5" stroke="#754c04" stroke-width="1.2"/>
+                        <path d="M70 4 C64 10, 62 15, 70 18 C78 15, 76 10, 70 4 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="1"/>
+                        <path d="M55 11 C61 8, 66 11, 67 16 C61 15, 57 14, 55 11 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
+                        <path d="M85 11 C79 8, 74 11, 73 16 C79 15, 83 14, 85 11 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
+                        <path d="M70 166 C64 160, 62 155, 70 152 C78 155, 76 160, 70 166 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="1"/>
+                        <path d="M55 159 C61 162, 66 159, 67 154 C61 155, 57 156, 55 159 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
+                        <path d="M85 159 C79 162, 74 159, 73 154 C79 155, 83 156, 85 159 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
+                        <path d="M6 85 C11 78, 15 78, 17 85 C15 92, 11 92, 6 85 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="0.9"/>
+                        <path d="M134 85 C129 78, 125 78, 123 85 C125 92, 129 92, 134 85 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="0.9"/>
+                    </svg>
+                </div>
+                <h1>Misión María<br>Auxiliadora</h1>
+            </div>
+            <div class="subtitulo">Cantos Religiosos</div>
+            <svg class="divisor-svg" viewBox="0 0 200 26" fill="none">
+                <path d="M10 13 C40 13, 55 5, 72 13 C80 17, 74 22, 68 18" stroke="#c99322" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M190 13 C160 13, 145 5, 128 13 C120 17, 126 22, 132 18" stroke="#c99322" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M100 3 L102.5 10.5 L110 13 L102.5 15.5 L100 23 L97.5 15.5 L90 13 L97.5 10.5 Z" fill="url(#oro3D)" stroke="#8c5e08" stroke-width="0.8"/>
+                <circle cx="83" cy="13" r="1.8" fill="#c99322"/>
+                <circle cx="117" cy="13" r="1.8" fill="#c99322"/>
+            </svg>
+            <div class="lista-canciones" id="lista">
+                <p style="color:#64748b;margin:10px 0">Cargando canciones...</p>
+            </div>
+            <div class="controles">
+                <button id="btn3" class="btn-modo" type="button">Repetir 3 veces</button>
+                <button id="btnInf" class="btn-modo" type="button">Repetir siempre</button>
+            </div>
+            <div class="estado" id="estado">Selecciona una canción para empezar</div>
+            <div class="player-custom">
+                <button id="btnPlay" class="btn-play-pause" type="button" aria-label="Reproducir o pausar">&#9654;</button>
+                <span class="tiempo" id="tActual">0:00</span>
+                <input type="range" id="barra" class="barra-progreso" min="0" max="100" value="0" step="0.1">
+                <span class="icono-vol">&#128266;</span>
+                <span class="tiempo" id="tTotal">0:00</span>
+            </div>
+            <audio id="audio" preload="none"></audio>
+        </div>
     </div>
-
-    <div class="controles">
-        <button id="btn3" class="btn-modo" type="button">Repetir 3 veces</button>
-        <button id="btnInf" class="btn-modo" type="button">Repetir siempre</button>
-    </div>
-
-    <div class="estado" id="estado">Selecciona una canción para empezar</div>
-    <audio id="audio" controls preload="none"></audio>
 </div>
-
 <script>
 (() => {
     const $ = id => document.getElementById(id);
-    const lista = $('lista');
-    const audio = $('audio');
-    const estado = $('estado');
-    const btn3 = $('btn3');
-    const btnInf = $('btnInf');
-
-    const CACHE_KEY = 'cantos_v14';
-    const CACHE_TTL = 300000; // 5 minutos
-
-    let modo = 'ninguno';
-    let restantes = 0;
-    let activa = false;
-
+    const lista = $("lista"), audio = $("audio"), estado = $("estado");
+    const btn3 = $("btn3"), btnInf = $("btnInf"), btnPlay = $("btnPlay");
+    const barra = $("barra"), tActual = $("tActual"), tTotal = $("tTotal");
+    const CACHE_KEY = "cantos_maux", CACHE_TTL = 300000;
+    let modo = "ninguno", restantes = 0, activa = false;
+    const fmtTiempo = s => {
+        if (!isFinite(s) || s < 0) return "0:00";
+        const m = Math.floor(s / 60), seg = Math.floor(s % 60);
+        return `${m}:${seg < 10 ? "0" : ""}${seg}`;
+    };
+    const urlBaseDirectorio = () => {
+        const { origin, pathname } = window.location;
+        const dir = pathname.endsWith("/") ? pathname : pathname.slice(0, pathname.lastIndexOf("/") + 1);
+        return origin + dir;
+    };
     const urlApi = () => {
         const { hostname, pathname } = window.location;
-        const partes = pathname.split('/').filter(Boolean);
-        let user = 'profepuglidan';
-        let repo = 'RadarVial';
-        let dir = '';
-
-        if (hostname.endsWith('.github.io')) {
-            user = hostname.split('.')[0];
+        const partes = pathname.split("/").filter(Boolean);
+        let user = "profepuglidan", repo = "RadarVial", dir = "";
+        if (hostname.endsWith(".github.io")) {
+            user = hostname.split(".")[0];
             if (partes.length > 0) {
                 repo = partes[0];
-                const subs = partes.slice(1).filter(p => !p.toLowerCase().endsWith('.html'));
-                if (subs.length > 0) {
-                    dir = '/' + subs.join('/');
-                }
+                const subs = partes.slice(1).filter(p => !p.toLowerCase().endsWith(".html"));
+                if (subs.length > 0) dir = "/" + subs.join("/");
             }
         }
-        const host = ['a','p','i','.','g','i','t','h','u','b','.','c','o','m'].join('');
+        const host = ["a","p","i",".","g","i","t","h","u","b",".","c","o","m"].join("");
         return `https://${host}/repos/${user}/${repo}/contents${dir}`;
     };
-
     const limpiarTitulo = nombre => {
-        const base = nombre.replace(/\.mp3$/i, '');
-        const sinTildes = base.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const base = nombre.replace(/\.mp3$/i, "");
+        const sinTildes = base.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         const idx = sinTildes.search(/[\s\-_]*pio[\s\-_]*espina/i);
         return (idx > 0 ? base.slice(0, idx) : base).trim();
     };
-
     const pintarLista = archivos => {
-        lista.innerHTML = '';
+        lista.innerHTML = "";
         if (!Array.isArray(archivos) || archivos.length === 0) {
-            lista.innerHTML = '<p style="color:#666">No hay archivos MP3 en esta carpeta.</p>';
+            lista.innerHTML = "<p style=\"color:#64748b\">No hay archivos MP3 en esta carpeta.</p>";
             return;
         }
-
-        const fragmento = document.createDocumentFragment();
+        const frag = document.createDocumentFragment();
         archivos.forEach(f => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'btn-cancion';
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-cancion";
             btn.textContent = limpiarTitulo(f);
             btn.title = f;
             btn.dataset.file = encodeURIComponent(f);
-            fragmento.appendChild(btn);
+            frag.appendChild(btn);
         });
-        lista.appendChild(fragmento);
+        lista.appendChild(frag);
     };
-
     const actualizarUI = () => {
-        btn3.classList.toggle('activo', modo === '3veces');
-        btnInf.classList.toggle('activo', modo === 'infinito');
-        audio.loop = (modo === 'infinito');
-
-        if (!activa) {
-            estado.textContent = 'Elige una canción primero.';
-        } else if (modo === 'infinito') {
-            estado.textContent = 'Reproduciendo en bucle permanente.';
-        } else if (modo === '3veces') {
-            estado.textContent = `Modo 3 veces (faltan ${restantes} repeticiones).`;
-        } else {
-            estado.textContent = 'Reproducción normal (1 vez).';
-        }
+        btn3.classList.toggle("activo", modo === "3veces");
+        btnInf.classList.toggle("activo", modo === "infinito");
+        audio.loop = (modo === "infinito");
+        btnPlay.innerHTML = audio.paused ? "&#9654;" : "&#10074;&#10074;";
+        if (!activa) estado.textContent = "Elige una canción primero.";
+        else if (modo === "infinito") estado.textContent = "Reproduciendo en bucle permanente.";
+        else if (modo === "3veces") estado.textContent = `Modo 3 veces (faltan ${restantes} repeticiones).`;
+        else estado.textContent = "Reproducción normal (1 vez).";
     };
-
-    lista.addEventListener('click', e => {
-        const btn = e.target.closest('.btn-cancion');
+    lista.addEventListener("click", e => {
+        const btn = e.target.closest(".btn-cancion");
         if (!btn) return;
-
-        lista.querySelectorAll('.activa').forEach(b => b.classList.remove('activa'));
-        btn.classList.add('activa');
-
+        lista.querySelectorAll(".activa").forEach(b => b.classList.remove("activa"));
+        btn.classList.add("activa");
         activa = true;
-        if (modo === '3veces') {
-            restantes = 2;
-        }
-
+        if (modo === "3veces") restantes = 2;
         audio.pause();
-        audio.src = new URL(btn.dataset.file, window.location.href).href;
+        audio.src = urlBaseDirectorio() + btn.dataset.file;
         audio.load();
-
-        const promesa = audio.play();
-        if (promesa !== undefined) {
-            promesa.catch(() => {
-                estado.textContent = 'Toca Play en el reproductor para iniciar.';
-            });
-        }
-
-        if ('mediaSession' in navigator) {
-            navigator.mediaSession.metadata = new MediaMetadata({
-                title: btn.textContent,
-                artist: 'Misión María Auxiliadora'
-            });
+        const p = audio.play();
+        if (p !== undefined) p.catch(() => { estado.textContent = "Toca Play para iniciar."; });
+        if ("mediaSession" in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({ title: btn.textContent, artist: "Misión María Auxiliadora" });
         }
         actualizarUI();
     });
-
+    btnPlay.addEventListener("click", () => {
+        if (!activa) return;
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+    });
+    audio.addEventListener("play", actualizarUI);
+    audio.addEventListener("pause", actualizarUI);
+    audio.addEventListener("loadedmetadata", () => {
+        tTotal.textContent = fmtTiempo(audio.duration);
+        barra.value = 0;
+    });
+    audio.addEventListener("timeupdate", () => {
+        tActual.textContent = fmtTiempo(audio.currentTime);
+        if (audio.duration) barra.value = (audio.currentTime / audio.duration) * 100;
+    });
+    barra.addEventListener("input", () => {
+        if (audio.duration) audio.currentTime = (barra.value / 100) * audio.duration;
+    });
     const cambiarModo = nuevo => {
-        modo = (modo === nuevo) ? 'ninguno' : nuevo;
-        restantes = (modo === '3veces') ? 2 : 0;
+        modo = (modo === nuevo) ? "ninguno" : nuevo;
+        restantes = (modo === "3veces") ? 2 : 0;
         actualizarUI();
+        if (activa && modo !== "ninguno" && audio.paused) audio.play().catch(() => {});
     };
-
-    btn3.addEventListener('click', () => cambiarModo('3veces'));
-    btnInf.addEventListener('click', () => cambiarModo('infinito'));
-
-    audio.addEventListener('ended', () => {
-        if (modo === '3veces' && restantes > 0) {
+    btn3.addEventListener("click", () => cambiarModo("3veces"));
+    btnInf.addEventListener("click", () => cambiarModo("infinito"));
+    audio.addEventListener("ended", () => {
+        if (modo === "3veces" && restantes > 0) {
             restantes--;
             audio.currentTime = 0;
             audio.play().catch(() => {});
             actualizarUI();
         } else {
-            if (modo === '3veces') {
-                cambiarModo('3veces');
-            }
-            estado.textContent = 'Reproducción finalizada.';
+            if (modo === "3veces") cambiarModo("3veces");
+            estado.textContent = "Reproducción finalizada.";
+            btnPlay.innerHTML = "&#9654;";
         }
     });
-
-    audio.addEventListener('error', () => {
-        if (activa) {
-            audio.loop = false;
-            estado.textContent = 'Error al cargar el archivo de audio.';
-        }
+    audio.addEventListener("error", () => {
+        if (activa) { audio.loop = false; estado.textContent = "Error al cargar el archivo de audio."; }
     });
-
     (async () => {
         let cache = null;
         try {
@@ -244,30 +452,19 @@
                 return;
             }
         } catch {}
-
         try {
-            const res = await fetch(urlApi(), { headers: { Accept: 'application/vnd.github.v3+json' } });
+            const res = await fetch(urlApi(), { headers: { Accept: "application/vnd.github.v3+json" } });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            const files = data
-                .filter(i => i && i.type === 'file' && typeof i.name === 'string' && i.name.toLowerCase().endsWith('.mp3'))
-                .map(i => i.name)
-                .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-
-            try {
-                localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), files }));
-            } catch {}
+            const files = data.filter(i => i && i.type === "file" && typeof i.name === "string" && i.name.toLowerCase().endsWith(".mp3")).map(i => i.name).sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), files })); } catch {}
             pintarLista(files);
         } catch (err) {
-            if (cache && Array.isArray(cache.files) && cache.files.length > 0) {
-                pintarLista(cache.files);
-            } else {
-                lista.innerHTML = `<p style="color:#c0392b">Error v14.0 (${err.message}).</p>`;
-            }
+            if (cache && Array.isArray(cache.files) && cache.files.length > 0) pintarLista(cache.files);
+            else lista.innerHTML = `<p style="color:#c0392b">Error al leer el directorio (${err.message}).</p>`;
         }
     })();
 })();
 </script>
-
 </body>
 </html>
