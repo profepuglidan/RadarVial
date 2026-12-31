@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cantos Religiosos v11.0</title>
+    <title>Misión María Auxiliadora - Cantos Religiosos v14.0</title>
     <style>
         :root {
             --bg: #f4f1ea;
@@ -35,8 +35,21 @@
             width: 100%;
             text-align: center;
         }
-        h1 { color: #5c4b3c; font-size: 24px; margin: 0 0 4px; }
-        .version { font-size: 12px; color: var(--primary); font-weight: 600; margin-bottom: 18px; }
+        h1 {
+            color: #4a3520;
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.15;
+            margin: 0 0 6px;
+            letter-spacing: -0.3px;
+        }
+        .subtitulo {
+            font-size: 17px;
+            color: #7a5c38;
+            font-weight: 500;
+            margin: 0 0 4px;
+        }
+        .version { font-size: 11px; color: #9c8265; margin-bottom: 18px; }
         .lista-canciones { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
         button {
             padding: 13px 16px;
@@ -63,8 +76,9 @@
 <body>
 
 <div class="contenedor">
-    <h1>Cantos Religiosos</h1>
-    <div class="version">Versión v11.0</div>
+    <h1>Misión María Auxiliadora</h1>
+    <div class="subtitulo">Cantos Religiosos</div>
+    <div class="version">Versión v14.0</div>
 
     <div class="lista-canciones" id="lista">
         <p style="color:#888;margin:10px 0">Cargando canciones...</p>
@@ -82,42 +96,65 @@
 <script>
 (() => {
     const $ = id => document.getElementById(id);
-    const lista = $('lista'), audio = $('audio'), estado = $('estado'), btn3 = $('btn3'), btnInf = $('btnInf');
-    const CACHE_KEY = 'cantos_v11', CACHE_TTL = 300000;
+    const lista = $('lista');
+    const audio = $('audio');
+    const estado = $('estado');
+    const btn3 = $('btn3');
+    const btnInf = $('btnInf');
 
-    let modo = 'ninguno', restantes = 0, activa = false;
+    const CACHE_KEY = 'cantos_v14';
+    const CACHE_TTL = 300000; // 5 minutos
+
+    let modo = 'ninguno';
+    let restantes = 0;
+    let activa = false;
 
     const urlApi = () => {
         const { hostname, pathname } = window.location;
         const partes = pathname.split('/').filter(Boolean);
-        let user = 'profepuglidan', repo = 'RadarVial', dir = '';
+        let user = 'profepuglidan';
+        let repo = 'RadarVial';
+        let dir = '';
 
         if (hostname.endsWith('.github.io')) {
             user = hostname.split('.')[0];
-            if (partes.length) {
+            if (partes.length > 0) {
                 repo = partes[0];
                 const subs = partes.slice(1).filter(p => !p.toLowerCase().endsWith('.html'));
-                if (subs.length) dir = '/' + subs.join('/');
+                if (subs.length > 0) {
+                    dir = '/' + subs.join('/');
+                }
             }
         }
-        return `https://${['a','p','i','.','g','i','t','h','u','b','.','c','o','m'].join('')}/repos/${user}/${repo}/contents${dir}`;
+        const host = ['a','p','i','.','g','i','t','h','u','b','.','c','o','m'].join('');
+        return `https://${host}/repos/${user}/${repo}/contents${dir}`;
     };
 
     const limpiarTitulo = nombre => {
         const base = nombre.replace(/\.mp3$/i, '');
-        const idx = base.normalize('NFD').replace(/[\u0300-\u036f]/g, '').search(/[\s\-_]*pio[\s\-_]*espina/i);
+        const sinTildes = base.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const idx = sinTildes.search(/[\s\-_]*pio[\s\-_]*espina/i);
         return (idx > 0 ? base.slice(0, idx) : base).trim();
     };
 
     const pintarLista = archivos => {
-        if (!archivos?.length) {
+        lista.innerHTML = '';
+        if (!Array.isArray(archivos) || archivos.length === 0) {
             lista.innerHTML = '<p style="color:#666">No hay archivos MP3 en esta carpeta.</p>';
             return;
         }
-        lista.innerHTML = archivos.map(f => {
-            const titulo = limpiarTitulo(f);
-            return `<button type="button" class="btn-cancion" data-file="${encodeURIComponent(f)}" title="${f}">${titulo}</button>`;
-        }).join('');
+
+        const fragmento = document.createDocumentFragment();
+        archivos.forEach(f => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-cancion';
+            btn.textContent = limpiarTitulo(f);
+            btn.title = f;
+            btn.dataset.file = encodeURIComponent(f);
+            fragmento.appendChild(btn);
+        });
+        lista.appendChild(fragmento);
     };
 
     const actualizarUI = () => {
@@ -125,10 +162,15 @@
         btnInf.classList.toggle('activo', modo === 'infinito');
         audio.loop = (modo === 'infinito');
 
-        if (!activa) estado.textContent = 'Elige una canción primero.';
-        else if (modo === 'infinito') estado.textContent = 'Reproduciendo en bucle permanente.';
-        else if (modo === '3veces') estado.textContent = `Modo 3 veces (faltan ${restantes} repeticiones).`;
-        else estado.textContent = 'Reproducción normal (1 vez).';
+        if (!activa) {
+            estado.textContent = 'Elige una canción primero.';
+        } else if (modo === 'infinito') {
+            estado.textContent = 'Reproduciendo en bucle permanente.';
+        } else if (modo === '3veces') {
+            estado.textContent = `Modo 3 veces (faltan ${restantes} repeticiones).`;
+        } else {
+            estado.textContent = 'Reproducción normal (1 vez).';
+        }
     };
 
     lista.addEventListener('click', e => {
@@ -139,15 +181,25 @@
         btn.classList.add('activa');
 
         activa = true;
-        if (modo === '3veces') restantes = 2;
+        if (modo === '3veces') {
+            restantes = 2;
+        }
 
+        audio.pause();
         audio.src = new URL(btn.dataset.file, window.location.href).href;
-        audio.play().catch(() => estado.textContent = 'Toca Play en el reproductor para iniciar.');
+        audio.load();
+
+        const promesa = audio.play();
+        if (promesa !== undefined) {
+            promesa.catch(() => {
+                estado.textContent = 'Toca Play en el reproductor para iniciar.';
+            });
+        }
 
         if ('mediaSession' in navigator) {
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: btn.textContent,
-                artist: 'Cantos Religiosos'
+                artist: 'Misión María Auxiliadora'
             });
         }
         actualizarUI();
@@ -169,21 +221,27 @@
             audio.play().catch(() => {});
             actualizarUI();
         } else {
-            if (modo === '3veces') cambiarModo('3veces');
+            if (modo === '3veces') {
+                cambiarModo('3veces');
+            }
             estado.textContent = 'Reproducción finalizada.';
         }
     });
 
     audio.addEventListener('error', () => {
-        if (activa) estado.textContent = 'Error al cargar el archivo de audio.';
+        if (activa) {
+            audio.loop = false;
+            estado.textContent = 'Error al cargar el archivo de audio.';
+        }
     });
 
     (async () => {
         let cache = null;
         try {
             cache = JSON.parse(localStorage.getItem(CACHE_KEY));
-            if (cache && Date.now() - cache.t < CACHE_TTL && cache.files?.length) {
-                return pintarLista(cache.files);
+            if (cache && Date.now() - cache.t < CACHE_TTL && Array.isArray(cache.files) && cache.files.length > 0) {
+                pintarLista(cache.files);
+                return;
             }
         } catch {}
 
@@ -192,15 +250,20 @@
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             const files = data
-                .filter(i => i?.type === 'file' && i.name?.toLowerCase().endsWith('.mp3'))
+                .filter(i => i && i.type === 'file' && typeof i.name === 'string' && i.name.toLowerCase().endsWith('.mp3'))
                 .map(i => i.name)
                 .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 
-            try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), files })); } catch {}
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), files }));
+            } catch {}
             pintarLista(files);
         } catch (err) {
-            if (cache?.files?.length) pintarLista(cache.files);
-            else lista.innerHTML = `<p style="color:#c0392b">Error v11.0 (${err.message}).</p>`;
+            if (cache && Array.isArray(cache.files) && cache.files.length > 0) {
+                pintarLista(cache.files);
+            } else {
+                lista.innerHTML = `<p style="color:#c0392b">Error v14.0 (${err.message}).</p>`;
+            }
         }
     })();
 })();
