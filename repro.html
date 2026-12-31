@@ -91,12 +91,10 @@
 <div class="contenedor">
     <h1>Cantos Religiosos</h1>
 
-    <!-- Aquí se generarán los botones automáticamente -->
     <div class="lista-canciones" id="listaCanciones">
         <p style="color: #888;">Buscando canciones...</p>
     </div>
 
-    <!-- Botones de repetición -->
     <div class="controles-repeticion">
         <button id="btnRepetir3" class="btn-modo" onclick="alternarModo('3veces')">Repetir 3 veces</button>
         <button id="btnBucle" class="btn-modo" onclick="alternarModo('infinito')">Repetir siempre</button>
@@ -107,13 +105,9 @@
 </div>
 
 <script>
-    // ==========================================
-    // CONFIGURACIÓN DE TU REPOSITORIO GITHUB
-    // ==========================================
-    const USUARIO_GITHUB = "tu-usuario";       // Ej: "juanperez"
-    const REPOSITORIO = "tu-repositorio";      // Ej: "cantos-iglesia"
-    const CARPETA = "";                        // Déjalo vacío "" si están en la raíz, o pon "audios" si están en subcarpeta
-    // ==========================================
+    const USUARIO_GITHUB = "profepuglidan";
+    const REPOSITORIO = "RadarVial";
+    const CARPETA = "";
 
     const listaCancionesDiv = document.getElementById('listaCanciones');
     const reproductor = document.getElementById('reproductor');
@@ -125,7 +119,6 @@
     let reproduccionesRestantes = 0;
     let cancionActual = '';
 
-    // Función que consulta la carpeta en GitHub al abrir la página
     async function cargarCancionesDesdeGitHub() {
         const urlApi = `https://github.com{USUARIO_GITHUB}/${REPOSITORIO}/contents/${CARPETA}`;
 
@@ -135,36 +128,35 @@
             
             const archivos = await respuesta.json();
             
-            // Filtrar solo los archivos .mp3 (y tomar hasta 5)
             const archivosMp3 = archivos
                 .filter(archivo => archivo.name.toLowerCase().endsWith('.mp3'))
                 .slice(0, 5);
 
-            listaCancionesDiv.innerHTML = ''; // Limpiar mensaje de carga
+            listaCancionesDiv.innerHTML = '';
 
             if (archivosMp3.length === 0) {
                 listaCancionesDiv.innerHTML = '<p>No se encontraron archivos MP3.</p>';
                 return;
             }
 
-            // Crear un botón por cada MP3 encontrado
             archivosMp3.forEach(archivo => {
                 const boton = document.createElement('button');
                 boton.className = 'btn-cancion';
                 
-                // Quitar ".mp3" y recortar a los primeros 10 caracteres
+                // Recortar nombre a 10 caracteres sin el ".mp3"
                 const nombreSinExtension = archivo.name.replace(/\.mp3$/i, '');
                 boton.textContent = nombreSinExtension.substring(0, 10);
                 
-                // Ruta relativa para reproducir en GitHub Pages
-                const rutaAudio = CARPETA ? `${CARPETA}/${archivo.name}` : archivo.name;
+                // Codificar espacios y caracteres especiales en la ruta del audio
+                const nombreCodificado = encodeURIComponent(archivo.name);
+                const rutaAudio = CARPETA ? `${CARPETA}/${nombreCodificado}` : nombreCodificado;
                 
                 boton.onclick = () => seleccionarCancion(rutaAudio, boton);
                 listaCancionesDiv.appendChild(boton);
             });
 
         } catch (error) {
-            listaCancionesDiv.innerHTML = '<p style="color:red;">Error al cargar canciones. Verifica tu usuario y repositorio.</p>';
+            listaCancionesDiv.innerHTML = '<p style="color:red;">Error al cargar canciones. Verifica tu conexión.</p>';
             console.error(error);
         }
     }
@@ -231,7 +223,6 @@
         }
     }
 
-    // Iniciar búsqueda al cargar la página
     cargarCancionesDesdeGitHub();
 </script>
 
