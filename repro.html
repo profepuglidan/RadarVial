@@ -91,9 +91,7 @@
 <div class="contenedor">
     <h1>Cantos Religiosos</h1>
 
-    <div class="lista-canciones" id="listaCanciones">
-        <p style="color: #888;">Buscando canciones...</p>
-    </div>
+    <div class="lista-canciones" id="listaCanciones"></div>
 
     <div class="controles-repeticion">
         <button id="btnRepetir3" class="btn-modo" onclick="alternarModo('3veces')">Repetir 3 veces</button>
@@ -105,9 +103,14 @@
 </div>
 
 <script>
-    const USUARIO_GITHUB = "profepuglidan";
-    const REPOSITORIO = "RadarVial";
-    const CARPETA = "";
+    // Lista exacta de tus archivos en el repositorio
+    const CANCIONES = [
+        "Alabado sea el Santisimo Sacramento - pioespina - Cc-ku4FICkd 1.mp3",
+        "Cristo Jesus - pioespina - Cc-ku4FICkd.mp3",
+        "Oh Maria Madre Mia - pioespina - Cc-ku4FICkd 2.mp3",
+        "Oh buen Jesus - pioespina - Cc-ku4FICkd 3.mp3",
+        "Salve Regina - pioespina - Cc-ku4FICkd 4.mp3"
+    ];
 
     const listaCancionesDiv = document.getElementById('listaCanciones');
     const reproductor = document.getElementById('reproductor');
@@ -119,46 +122,17 @@
     let reproduccionesRestantes = 0;
     let cancionActual = '';
 
-    async function cargarCancionesDesdeGitHub() {
-        const rutaApi = CARPETA ? `/${CARPETA}` : "";
-        const urlApi = `https://github.com{USUARIO_GITHUB}/${REPOSITORIO}/contents${rutaApi}`;
-
-        try {
-            const respuesta = await fetch(urlApi);
-            if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
-            
-            const archivos = await respuesta.json();
-            
-            const archivosMp3 = archivos
-                .filter(archivo => archivo.name.toLowerCase().endsWith('.mp3'))
-                .slice(0, 5);
-
-            listaCancionesDiv.innerHTML = '';
-
-            if (archivosMp3.length === 0) {
-                listaCancionesDiv.innerHTML = '<p>No se encontraron archivos MP3.</p>';
-                return;
-            }
-
-            archivosMp3.forEach(archivo => {
-                const boton = document.createElement('button');
-                boton.className = 'btn-cancion';
-                
-                const nombreSinExtension = archivo.name.replace(/\.mp3$/i, '');
-                boton.textContent = nombreSinExtension.substring(0, 10);
-                
-                const nombreCodificado = encodeURIComponent(archivo.name);
-                const rutaAudio = CARPETA ? `${CARPETA}/${nombreCodificado}` : nombreCodificado;
-                
-                boton.onclick = () => seleccionarCancion(rutaAudio, boton);
-                listaCancionesDiv.appendChild(boton);
-            });
-
-        } catch (error) {
-            listaCancionesDiv.innerHTML = `<p style="color:red;">No se pudieron cargar las canciones (${error.message}).</p>`;
-            console.error(error);
-        }
-    }
+    // Generar los botones recortando el nombre a 10 caracteres
+    CANCIONES.forEach(nombreArchivo => {
+        const boton = document.createElement('button');
+        boton.className = 'btn-cancion';
+        
+        const nombreSinExtension = nombreArchivo.replace(/\.mp3$/i, '');
+        boton.textContent = nombreSinExtension.substring(0, 10);
+        
+        boton.onclick = () => seleccionarCancion(encodeURIComponent(nombreArchivo), boton);
+        listaCancionesDiv.appendChild(boton);
+    });
 
     function seleccionarCancion(archivo, boton) {
         cancionActual = archivo;
@@ -221,8 +195,6 @@
             textoEstado.textContent = "Reproducción normal (1 vez).";
         }
     }
-
-    cargarCancionesDesdeGitHub();
 </script>
 
 </body>
