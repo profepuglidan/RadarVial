@@ -120,11 +120,12 @@
     let cancionActual = '';
 
     async function cargarCancionesDesdeGitHub() {
-        const urlApi = `https://github.com{USUARIO_GITHUB}/${REPOSITORIO}/contents/${CARPETA}`;
+        const rutaApi = CARPETA ? `/${CARPETA}` : "";
+        const urlApi = `https://github.com{USUARIO_GITHUB}/${REPOSITORIO}/contents${rutaApi}`;
 
         try {
             const respuesta = await fetch(urlApi);
-            if (!respuesta.ok) throw new Error("No se pudo leer el repositorio");
+            if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
             
             const archivos = await respuesta.json();
             
@@ -143,11 +144,9 @@
                 const boton = document.createElement('button');
                 boton.className = 'btn-cancion';
                 
-                // Recortar nombre a 10 caracteres sin el ".mp3"
                 const nombreSinExtension = archivo.name.replace(/\.mp3$/i, '');
                 boton.textContent = nombreSinExtension.substring(0, 10);
                 
-                // Codificar espacios y caracteres especiales en la ruta del audio
                 const nombreCodificado = encodeURIComponent(archivo.name);
                 const rutaAudio = CARPETA ? `${CARPETA}/${nombreCodificado}` : nombreCodificado;
                 
@@ -156,7 +155,7 @@
             });
 
         } catch (error) {
-            listaCancionesDiv.innerHTML = '<p style="color:red;">Error al cargar canciones. Verifica tu conexión.</p>';
+            listaCancionesDiv.innerHTML = `<p style="color:red;">No se pudieron cargar las canciones (${error.message}).</p>`;
             console.error(error);
         }
     }
