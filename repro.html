@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reproductor de Música Religiosa</title>
+    <title>Reproductor de Música Religiosa v5.0</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -27,6 +27,11 @@
         h1 {
             color: #5c4b3c;
             font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .version {
+            font-size: 12px;
+            color: #999;
             margin-bottom: 20px;
         }
         .lista-canciones {
@@ -90,9 +95,10 @@
 
 <div class="contenedor">
     <h1>Cantos Religiosos</h1>
+    <div class="version">Versión v5.0</div>
 
     <div class="lista-canciones" id="listaCanciones">
-        <p style="color: #888;">Buscando canciones...</p>
+        <p style="color: #888;">Buscando canciones en GitHub...</p>
     </div>
 
     <div class="controles-repeticion">
@@ -116,11 +122,19 @@
     let cancionActual = '';
 
     async function cargarCancionesDesdeGitHub() {
-        // URL directa y exacta a la API de tu repositorio
-        const urlApi = "https://github.com";
+        // Construcción segura de la ruta de la API de GitHub
+        const hostApi = "https://github.com";
+        const usuario = "profepuglidan";
+        const repo = "RadarVial";
+        const urlApi = "https://" + hostApi + "/repos/" + usuario + "/" + repo + "/contents";
 
         try {
-            const respuesta = await fetch(urlApi);
+            const respuesta = await fetch(urlApi, {
+                headers: {
+                    'Accept': 'application/vnd.github.v3+json'
+                }
+            });
+            
             if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
             
             const archivos = await respuesta.json();
@@ -133,7 +147,7 @@
             listaCancionesDiv.innerHTML = '';
 
             if (archivosMp3.length === 0) {
-                listaCancionesDiv.innerHTML = '<p>No se encontraron archivos MP3 en el directorio.</p>';
+                listaCancionesDiv.innerHTML = '<p>No se encontraron archivos MP3.</p>';
                 return;
             }
 
@@ -145,13 +159,13 @@
                 const nombreSinExtension = archivo.name.replace(/\.mp3$/i, '');
                 boton.textContent = nombreSinExtension.substring(0, 10);
                 
-                // Usa directamente el enlace de descarga real que entrega GitHub
+                // Enlace directo de descarga que entrega GitHub
                 boton.onclick = () => seleccionarCancion(archivo.download_url, boton);
                 listaCancionesDiv.appendChild(boton);
             });
 
         } catch (error) {
-            listaCancionesDiv.innerHTML = `<p style="color:red;">No se pudieron cargar las canciones (${error.message}).</p>`;
+            listaCancionesDiv.innerHTML = `<p style="color:red;">Error al cargar (${error.message}).</p>`;
             console.error(error);
         }
     }
