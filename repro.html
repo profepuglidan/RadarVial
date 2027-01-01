@@ -35,7 +35,7 @@
             background-size: 100% 100%;
             background-position: center;
             background-repeat: no-repeat;
-            padding: 2dvh 36px 5.5dvh;
+            padding: 2dvh 36px 4.5dvh;
             max-width: 480px;
             width: 100%;
             height: 98.5dvh;
@@ -108,9 +108,9 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin: clamp(24px, 4.2dvh, 36px) auto 0.8dvh;
+            margin: clamp(20px, 3.5dvh, 30px) auto 0.5dvh;
             width: 90%;
-            height: clamp(185px, 26dvh, 220px);
+            height: clamp(180px, 24.5dvh, 210px);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
@@ -151,10 +151,10 @@
         .zona-inferior {
             position: relative;
             z-index: 1;
-            width: 74%;
-            margin: 0 auto;
+            width: 76%;
+            margin: 0 auto 4.5dvh;
         }
-        .controles { display: flex; gap: 6px; margin-bottom: 0.9dvh; }
+        .controles { display: flex; gap: 6px; margin-bottom: 1dvh; }
         .btn-modo {
             flex: 1;
             padding: 7px 4px;
@@ -181,7 +181,7 @@
             padding: 5px 10px;
             box-shadow: 0 2px 6px rgba(17, 83, 156, 0.12);
             margin: 0 auto;
-            width: 92%;
+            width: 82%;
         }
         .btn-play {
             background: linear-gradient(180deg, #2176d2 0%, var(--royal-bg) 100%);
@@ -200,7 +200,11 @@
         .progreso { flex: 1; accent-color: var(--royal-bg); height: 5px; cursor: pointer; min-width: 0; }
         .icono-vol { color: var(--royal-bg); font-size: 14px; flex-shrink: 0; }
         .pie-retiro {
-            display: inline-block;
+            position: absolute;
+            bottom: 3.6dvh;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
             font-family: Georgia, 'Times New Roman', serif;
             font-size: clamp(10.5px, 1.5dvh, 12px);
             font-style: italic;
@@ -209,9 +213,8 @@
             background: rgba(255, 255, 255, 0.94);
             border: 1px solid var(--gold-mid);
             border-radius: 12px;
-            padding: 2px 12px;
+            padding: 2px 14px;
             letter-spacing: 0.4px;
-            margin-top: 0.7dvh;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
             white-space: nowrap;
         }
@@ -257,25 +260,16 @@
     const btn3 = $('btn3');
     const btnInf = $('btnInf');
     const btnPlay = $('btnPlay');
-    const tActual = $('tActual');
-    const tTotal = $('tTotal');
     const progreso = $('progreso');
 
     const audio = new Audio();
     audio.preload = 'metadata';
 
-    const CACHE_KEY = 'cantos_v28';
+    const CACHE_KEY = 'cantos_v34';
     let modo = 'ninguno';
     let restantes = 0;
     let activa = false;
     let urlRespaldo = '';
-
-    const formatoTiempo = s => {
-        if (!isFinite(s) || s < 0) return '0:00';
-        const min = Math.floor(s / 60);
-        const seg = Math.floor(s % 60);
-        return `${min}:${seg < 10 ? '0' : ''}${seg}`;
-    };
 
     const urlBaseDirectorio = () => {
         const { origin, pathname } = window.location;
@@ -377,14 +371,9 @@
     });
 
     audio.addEventListener('timeupdate', () => {
-        tActual.textContent = formatoTiempo(audio.currentTime);
         if (isFinite(audio.duration) && audio.duration > 0) {
             progreso.value = (audio.currentTime / audio.duration) * 100;
         }
-    });
-
-    audio.addEventListener('loadedmetadata', () => {
-        tTotal.textContent = formatoTiempo(audio.duration);
     });
 
     audio.addEventListener('play', actualizarUI);
@@ -457,7 +446,7 @@
             pintarLista(files);
         } catch (err) {
             if (Array.isArray(cache) && cache.length > 0) pintarLista(cache);
-            else lista.innerHTML = `<p style="color:#c0392b">Error v28 (${err.message}).</p>`;
+            else lista.innerHTML = `<p style="color:#c0392b">Error v34 (${err.message}).</p>`;
         }
     })();
 })();
