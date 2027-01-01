@@ -59,7 +59,7 @@
         .cabecera-visual {
             position: relative;
             z-index: 1;
-            margin-bottom: clamp(18px, 3.6dvh, 30px);
+            margin-bottom: 0;
         }
         .medallon {
             width: clamp(66px, 11.5dvh, 92px);
@@ -108,10 +108,9 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin: 0 auto 1dvh;
+            margin: clamp(24px, 4.2dvh, 36px) auto 0.8dvh;
             width: 92%;
-            flex: 1;
-            min-height: 0;
+            height: clamp(190px, 27dvh, 225px);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
