@@ -265,11 +265,25 @@
     const audio = new Audio();
     audio.preload = 'metadata';
 
-    const CACHE_KEY = 'cantos_v34';
+    const CACHE_GLOBAL = 'cantos_respaldo_global';
+    const CACHE_TTL = 120000;
     let modo = 'ninguno';
     let restantes = 0;
     let activa = false;
     let urlRespaldo = '';
+
+    const LISTA_SEGURA = [
+        '1.mp3',
+        '2.mp3',
+        '3.mp3',
+        '4.mp3',
+        '5.mp3',
+        'Alabado sea el Santisimo Sacramento - pioespina - Cc-ku4FICkd 2.mp3',
+        'Cristo Jesus - pioespina - Cc-ku4FICkd.mp3',
+        'Oh buen Jesus - pioespina - Cc-ku4FICkd 3.mp3',
+        'Oh Maria Madre Mia - pioespina - Cc-ku4FICkd.mp3',
+        'Salve Regina - pioespina - Cc-ku4FICkd 4.mp3'
+    ];
 
     const urlBaseDirectorio = () => {
         const { origin, pathname } = window.location;
@@ -293,7 +307,7 @@
             }
         }
         const host = ['a','p','i','.','g','i','t','h','u','b','.','c','o','m'].join('');
-        return `https://${host}/repos/${user}/${repo}/contents${dir}?per_page=100&t=${Date.now()}`;
+        return `https://${host}/repos/${user}/${repo}/contents${dir}?per_page=100`;
     };
 
     const limpiarTitulo = nombre => {
@@ -305,13 +319,9 @@
 
     const pintarLista = archivos => {
         lista.innerHTML = '';
-        if (!Array.isArray(archivos) || archivos.length === 0) {
-            lista.innerHTML = '<p style="color:#64748b">No hay archivos MP3 en esta carpeta.</p>';
-            return;
-        }
-
+        const origen = (Array.isArray(archivos) && archivos.length > 0) ? archivos : LISTA_SEGURA;
         const fragmento = document.createDocumentFragment();
-        archivos.forEach(item => {
+        origen.forEach(item => {
             const nombre = typeof item === 'string' ? item : item.name;
             const dlUrl = typeof item === 'object' && item.download_url ? item.download_url : '';
             const btn = document.createElement('button');
@@ -336,7 +346,6 @@
     lista.addEventListener('click', e => {
         const btn = e.target.closest('.btn-cancion');
         if (!btn) return;
-
         lista.querySelectorAll('.activa').forEach(b => b.classList.remove('activa'));
         btn.classList.add('activa');
         btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -365,9 +374,7 @@
     });
 
     progreso.addEventListener('input', () => {
-        if (isFinite(audio.duration)) {
-            audio.currentTime = (progreso.value / 100) * audio.duration;
-        }
+        if (isFinite(audio.duration)) audio.currentTime = (progreso.value / 100) * audio.duration;
     });
 
     audio.addEventListener('timeupdate', () => {
@@ -383,9 +390,7 @@
         modo = (modo === nuevo) ? 'ninguno' : nuevo;
         restantes = (modo === '3veces') ? 2 : 0;
         actualizarUI();
-        if (activa && modo !== 'ninguno' && audio.paused) {
-            audio.play().catch(() => {});
-        }
+        if (activa && modo !== 'ninguno' && audio.paused) audio.play().catch(() => {});
     };
 
     btn3.addEventListener('click', () => cambiarModo('3veces'));
@@ -416,25 +421,18 @@
     });
 
     (async () => {
-        if (window.location.protocol === 'file:') {
-            pintarLista([
-                'Alabado sea el Santisimo Sacramento - pioespina - Cc-ku4FICkd 2.mp3',
-                'Cristo Jesus - pioespina - Cc-ku4FICkd.mp3',
-                'Oh Maria Madre Mia - pioespina - Cc-ku4FICkd.mp3',
-                'Oh buen Jesus - pioespina - Cc-ku4FICkd 3.mp3',
-                'Salve Regina - pioespina - Cc-ku4FICkd 4.mp3'
-            ]);
-            return;
-        }
+        if (window.location.protocol === 'file:') return pintarLista(LISTA_SEGURA);
 
         let cache = null;
-        try { cache = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch {}
+        try { cache = JSON.parse(localStorage.getItem(CACHE_GLOBAL)); } catch {}
+
+        if (cache && Array.isArray(cache.files) && cache.files.length > 0) {
+            pintarLista(cache.files);
+            if (Date.now() - cache.t < CACHE_TTL) return;
+        }
 
         try {
-            const res = await fetch(urlApi(), {
-                headers: { Accept: 'application/vnd.github.v3+json' },
-                cache: 'no-store'
-            });
+            const res = await fetch(urlApi(), { headers: { Accept: 'application/vnd.github.v3+json' } });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             const files = data
@@ -442,11 +440,14 @@
                 .map(i => ({ name: i.name, download_url: i.download_url }))
                 .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
 
-            try { localStorage.setItem(CACHE_KEY, JSON.stringify(files)); } catch {}
-            pintarLista(files);
-        } catch (err) {
-            if (Array.isArray(cache) && cache.length > 0) pintarLista(cache);
-            else lista.innerHTML = `<p style="color:#c0392b">Error v34 (${err.message}).</p>`;
+            if (files.length > 0) {
+                try { localStorage.setItem(CACHE_GLOBAL, JSON.stringify({ t: Date.now(), files })); } catch {}
+                pintarLista(files);
+            }
+        } catch {
+            if (!cache || !Array.isArray(cache.files) || cache.files.length === 0) {
+                pintarLista(LISTA_SEGURA);
+            }
         }
     })();
 })();
