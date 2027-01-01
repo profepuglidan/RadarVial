@@ -6,107 +6,105 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Misión María Auxiliadora - Cantos Religiosos v25.0</title>
+    <title>Misión María Auxiliadora - Cantos Religiosos</title>
     <style>
         :root {
-            --royal-bg: #11417a;
-            --royal-bright: #1456a3;
-            --royal-dark: #0a2952;
+            --royal-bg: #11386b;
+            --royal-btn: #11539c;
             --gold-mid: #d4a638;
-            --gold-dark: #8c5e08;
-            --sky-btn: #eaf4fc;
+            --gold-dark: #9e7316;
+            --sky-btn: #ebf4fc;
             --sky-border: #8ab8e6;
         }
         * { box-sizing: border-box; }
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background: radial-gradient(circle at center, #1858a8 0%, var(--royal-dark) 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at center, #1b6bc2 0%, #0a2d5c 100%);
             color: #1e293b;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding: 10px;
+            padding: 12px;
         }
         .tarjeta-fondo {
             position: relative;
-            max-width: 420px;
             width: 100%;
+            max-width: 420px;
             background-color: #ffffff;
-            background-image: url("./fondo.jpg"), url("./fondo.png");
+            background-image: url('./fondo.jpg'), url('./fondo.png');
             background-size: 100% 100%;
             background-repeat: no-repeat;
-            background-position: center;
             border-radius: 12px;
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
-            padding: 16px 38px 48px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+            padding: 20px 30px 44px;
             text-align: center;
         }
-        .cabecera-visual {
-            position: relative;
-            margin-bottom: 2px;
-        }
-        .medallon-wrap {
-            position: relative;
-            width: 112px;
-            height: 138px;
-            margin: 0 auto 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
         .medallon {
+            position: relative;
             width: 96px;
-            height: 122px;
+            height: 120px;
+            margin: 0 auto 6px;
             border-radius: 50%;
+            border: 3.5px solid var(--gold-mid);
+            box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold-dark), 0 5px 14px rgba(17, 56, 107, 0.25);
             overflow: hidden;
             background: radial-gradient(circle, #fff8dc 0%, #dcebfa 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 16px rgba(17, 65, 122, 0.25);
         }
-        .medallon img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-        .medallon-respaldo { font-size: 42px; color: var(--gold-dark); display: none; }
-        .marco-medallon-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .medallon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+        .medallon-respaldo {
+            font-size: 40px;
+            color: var(--gold-dark);
+            display: none;
+        }
         h1 {
-            font-family: Georgia, "Times New Roman", serif;
+            font-family: Georgia, 'Times New Roman', serif;
             color: var(--royal-bg);
-            font-size: 25px;
+            font-size: 27px;
             font-weight: 700;
-            line-height: 1.04;
-            margin: 0 0 3px;
+            line-height: 1.06;
+            margin: 0 0 4px;
         }
         .subtitulo {
-            font-size: 12px;
+            font-size: 13px;
             color: var(--gold-dark);
-            font-weight: 700;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 1.2px;
-            margin: 0 0 22px;
+            letter-spacing: 1.4px;
+            margin: 0 0 26px;
         }
-        .version { font-size: 10.5px; color: #475569; margin: 0 0 6px; font-weight: 600; }
         .lista-canciones {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-bottom: 12px;
-            height: 205px;
+            height: 215px;
             overflow-y: auto;
+            overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
-            padding: 2px 5px 2px 2px;
+            padding-right: 4px;
+            margin-bottom: 14px;
         }
-        .lista-canciones::-webkit-scrollbar { width: 6px; }
-        .lista-canciones::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
-        .lista-canciones::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--gold-mid), var(--royal-bg)); border-radius: 6px; }
+        .lista-canciones::-webkit-scrollbar { width: 5px; }
+        .lista-canciones::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 6px; }
+        .lista-canciones::-webkit-scrollbar-thumb { background: #90caf9; border-radius: 6px; }
+        .lista-canciones::-webkit-scrollbar-thumb:hover { background: var(--royal-btn); }
         button {
-            padding: 10px 13px;
-            font-size: 14px;
+            padding: 11px 14px;
+            font-size: 14.5px;
             border-radius: 8px;
             cursor: pointer;
-            transition: background-color .15s ease, transform .1s ease;
+            transition: all .15s ease;
             -webkit-tap-highlight-color: transparent;
             line-height: 1.25;
             word-wrap: break-word;
@@ -123,52 +121,58 @@
         }
         .btn-cancion:hover { background: #dcebfa; }
         .btn-cancion.activa {
-            background: linear-gradient(180deg, #1b6ec2 0%, var(--royal-bright) 100%);
+            background: linear-gradient(180deg, #1b6ec2 0%, var(--royal-btn) 100%);
             color: #ffffff;
             border: 2px solid var(--gold-mid);
-            box-shadow: 0 3px 8px rgba(17, 65, 122, 0.28);
+            box-shadow: 0 3px 9px rgba(17, 83, 156, 0.28);
             font-weight: 700;
         }
-        .btn-cancion.activa::before { content: "\1F50A "; margin-right: 4px; }
-        .controles { display: flex; gap: 8px; margin-bottom: 8px; }
+        .btn-cancion.activa::before { content: "🔊 "; margin-right: 4px; }
+
+        .controles { display: flex; gap: 8px; margin-bottom: 10px; }
         .btn-modo {
             flex: 1;
             background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
             color: #334155;
             border: 1.5px solid #cbd5e1;
             font-weight: 600;
-            font-size: 13.5px;
+            font-size: 14px;
+            padding: 10px 8px;
         }
         .btn-modo.activo {
             background: linear-gradient(180deg, #ecc95b 0%, var(--gold-mid) 100%);
             color: #ffffff;
             border: 1.5px solid var(--gold-dark);
-            box-shadow: 0 3px 10px rgba(158, 115, 22, 0.35);
+            box-shadow: 0 3px 9px rgba(158, 115, 22, 0.35);
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
             font-weight: 700;
         }
-        .estado { font-size: 12.5px; color: #1e293b; margin-bottom: 8px; min-height: 18px; font-weight: 500; }
-        .player-custom {
+        .estado { font-size: 13px; color: #334155; margin-bottom: 10px; min-height: 18px; font-weight: 500; }
+        .reproductor-box {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             background: #ffffff;
-            border: 1.5px solid var(--sky-border);
+            border: 1.5px solid #90caf9;
             border-radius: 10px;
-            padding: 7px 10px;
-            margin: 0 10px;
-            box-shadow: 0 2px 6px rgba(17, 65, 122, 0.1);
+            padding: 8px 12px;
+            box-shadow: 0 2px 8px rgba(17, 56, 107, 0.12);
         }
-        .btn-play-pause {
+        .btn-play-main {
             background: none;
             border: none;
-            color: var(--royal-bg);
-            font-size: 16px;
-            font-weight: 900;
-            padding: 2px 5px;
-            min-width: 26px;
+            color: var(--royal-btn);
+            font-size: 18px;
+            padding: 2px 6px;
+            line-height: 1;
+            cursor: pointer;
         }
-        .tiempo { font-size: 12px; color: #334155; font-variant-numeric: tabular-nums; font-weight: 500; }
+        .tiempo {
+            font-size: 12px;
+            color: #334155;
+            font-variant-numeric: tabular-nums;
+            min-width: 34px;
+        }
         .barra-progreso {
             flex: 1;
             -webkit-appearance: none;
@@ -177,125 +181,137 @@
             background: #cbd5e1;
             border-radius: 4px;
             outline: none;
-            cursor: pointer;
         }
         .barra-progreso::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 13px;
-            height: 13px;
+            appearance: none;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
-            background: var(--royal-bg);
+            background: var(--royal-btn);
             cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
         }
-        .icono-vol { color: var(--royal-bg); font-size: 15px; }
+        .icono-audio {
+            color: var(--royal-btn);
+            font-size: 15px;
+            user-select: none;
+        }
+        .version-badge {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 9px;
+            color: #f6dc88;
+            opacity: 0.75;
+            letter-spacing: 0.5px;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
+
 <div class="tarjeta-fondo">
-    <div class="cabecera-visual">
-        <div class="medallon-wrap">
-            <div class="medallon">
-                <img src="./maux.jpg" alt="María Auxiliadora" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                <span class="medallon-respaldo">&#10013;</span>
-            </div>
-            <svg class="marco-medallon-svg" viewBox="0 0 140 170" fill="none">
-                <defs>
-                    <linearGradient id="oro3D" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#fff6c7"/>
-                        <stop offset="30%" stop-color="#f0c85a"/>
-                        <stop offset="65%" stop-color="#c99322"/>
-                        <stop offset="100%" stop-color="#fce38a"/>
-                    </linearGradient>
-                    <linearGradient id="oroSombra" x1="100%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#9e6d0b"/>
-                        <stop offset="50%" stop-color="#e3b749"/>
-                        <stop offset="100%" stop-color="#754c04"/>
-                    </linearGradient>
-                </defs>
-                <ellipse cx="70" cy="85" rx="58" ry="72" stroke="url(#oro3D)" stroke-width="7"/>
-                <ellipse cx="70" cy="85" rx="61.5" ry="75.5" stroke="#754c04" stroke-width="1.2"/>
-                <ellipse cx="70" cy="85" rx="54.5" ry="68.5" stroke="#754c04" stroke-width="1.2"/>
-                <path d="M70 4 C64 10, 62 15, 70 18 C78 15, 76 10, 70 4 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="1"/>
-                <path d="M55 11 C61 8, 66 11, 67 16 C61 15, 57 14, 55 11 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
-                <path d="M85 11 C79 8, 74 11, 73 16 C79 15, 83 14, 85 11 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
-                <path d="M70 166 C64 160, 62 155, 70 152 C78 155, 76 160, 70 166 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="1"/>
-                <path d="M55 159 C61 162, 66 159, 67 154 C61 155, 57 156, 55 159 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
-                <path d="M85 159 C79 162, 74 159, 73 154 C79 155, 83 156, 85 159 Z" fill="url(#oroSombra)" stroke="#6e4704" stroke-width="0.9"/>
-                <path d="M6 85 C11 78, 15 78, 17 85 C15 92, 11 92, 6 85 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="0.9"/>
-                <path d="M134 85 C129 78, 125 78, 123 85 C125 92, 129 92, 134 85 Z" fill="url(#oro3D)" stroke="#6e4704" stroke-width="0.9"/>
-            </svg>
-        </div>
-        <h1>Misión María<br>Auxiliadora</h1>
+    <div class="medallon">
+        <img src="./maux.jpg" width="96" height="120" alt="María Auxiliadora" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span class="medallon-respaldo">✝</span>
     </div>
+
+    <h1>Misión María<br>Auxiliadora</h1>
     <div class="subtitulo">Cantos Religiosos</div>
-    <div class="version">Versión v25.0</div>
+
     <div class="lista-canciones" id="lista">
         <p style="color:#64748b;margin:10px 0">Cargando canciones...</p>
     </div>
+
     <div class="controles">
         <button id="btn3" class="btn-modo" type="button">Repetir 3 veces</button>
         <button id="btnInf" class="btn-modo" type="button">Repetir siempre</button>
     </div>
+
     <div class="estado" id="estado">Selecciona una canción para empezar</div>
-    <div class="player-custom">
-        <button id="btnPlay" class="btn-play-pause" type="button" aria-label="Reproducir o pausar">&#9654;</button>
-        <span class="tiempo" id="tActual">0:00</span>
-        <input type="range" id="barra" class="barra-progreso" min="0" max="100" value="0" step="0.1">
-        <span class="icono-vol">&#128266;</span>
-        <span class="tiempo" id="tTotal">0:00</span>
+
+    <div class="reproductor-box">
+        <button id="btnPlayPause" class="btn-play-main" type="button" aria-label="Reproducir o Pausar">▶</button>
+        <span id="tiempoActual" class="tiempo">0:00</span>
+        <input id="barraProgreso" class="barra-progreso" type="range" min="0" max="100" value="0" step="0.1">
+        <span class="icono-audio">🔊</span>
+        <span id="tiempoTotal" class="tiempo">0:00</span>
     </div>
+
     <audio id="audio" preload="none"></audio>
+    <div class="version-badge">v26</div>
 </div>
+
 <script>
 (() => {
     const $ = id => document.getElementById(id);
-    const lista = $("lista"), audio = $("audio"), estado = $("estado");
-    const btn3 = $("btn3"), btnInf = $("btnInf"), btnPlay = $("btnPlay");
-    const barra = $("barra"), tActual = $("tActual"), tTotal = $("tTotal");
-    const CACHE_KEY = "cantos_v25";
-    let modo = "ninguno", restantes = 0, activa = false;
-    const fmtTiempo = s => {
-        if (!isFinite(s) || s < 0) return "0:00";
-        const m = Math.floor(s / 60), seg = Math.floor(s % 60);
-        return `${m}:${seg < 10 ? "0" : ""}${seg}`;
+    const lista = $('lista');
+    const audio = $('audio');
+    const estado = $('estado');
+    const btn3 = $('btn3');
+    const btnInf = $('btnInf');
+    const btnPlayPause = $('btnPlayPause');
+    const barraProgreso = $('barraProgreso');
+    const tiempoActual = $('tiempoActual');
+    const tiempoTotal = $('tiempoTotal');
+
+    const CACHE_KEY = 'cantos_v26';
+    let modo = 'ninguno';
+    let restantes = 0;
+    let activa = false;
+
+    const formatearTiempo = seg => {
+        if (!Number.isFinite(seg) || seg < 0) return '0:00';
+        const m = Math.floor(seg / 60);
+        const s = Math.floor(seg % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
     };
+
     const urlBaseDirectorio = () => {
         const { origin, pathname } = window.location;
-        const dir = pathname.endsWith("/") ? pathname : pathname.slice(0, pathname.lastIndexOf("/") + 1);
+        const dir = pathname.endsWith('/') ? pathname : pathname.slice(0, pathname.lastIndexOf('/') + 1);
         return origin + dir;
     };
+
     const urlApi = () => {
         const { hostname, pathname } = window.location;
-        const partes = pathname.split("/").filter(Boolean);
-        let user = "profepuglidan", repo = "RadarVial", dir = "";
-        if (hostname.endsWith(".github.io")) {
-            user = hostname.split(".")[0];
+        const partes = pathname.split('/').filter(Boolean);
+        let user = 'profepuglidan';
+        let repo = 'RadarVial';
+        let dir = '';
+
+        if (hostname.endsWith('.github.io')) {
+            user = hostname.split('.')[0];
             if (partes.length > 0) {
                 repo = partes[0];
-                const subs = partes.slice(1).filter(p => !p.toLowerCase().endsWith(".html"));
-                if (subs.length > 0) dir = "/" + subs.join("/");
+                const subs = partes.slice(1).filter(p => !p.toLowerCase().endsWith('.html'));
+                if (subs.length > 0) dir = '/' + subs.join('/');
             }
         }
-        const host = ["a","p","i",".","g","i","t","h","u","b",".","c","o","m"].join("");
+        const host = ['a','p','i','.','g','i','t','h','u','b','.','c','o','m'].join('');
         return `https://${host}/repos/${user}/${repo}/contents${dir}?per_page=100`;
     };
+
     const limpiarTitulo = nombre => {
-        const base = nombre.replace(/\.mp3$/i, "");
-        const sinTildes = base.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const base = nombre.replace(/\.mp3$/i, '');
+        const sinTildes = base.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const idx = sinTildes.search(/[\s\-_]*pio[\s\-_]*espina/i);
         return (idx > 0 ? base.slice(0, idx) : base).trim();
     };
+
     const pintarLista = archivos => {
-        lista.innerHTML = "";
+        lista.innerHTML = '';
         if (!Array.isArray(archivos) || archivos.length === 0) {
-            lista.innerHTML = "<p style=\"color:#64748b\">No hay archivos MP3 en esta carpeta.</p>";
+            lista.innerHTML = '<p style="color:#64748b">No hay archivos MP3 en esta carpeta.</p>';
             return;
         }
         const frag = document.createDocumentFragment();
         archivos.forEach(f => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "btn-cancion";
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-cancion';
             btn.textContent = limpiarTitulo(f);
             btn.title = f;
             btn.dataset.file = encodeURIComponent(f);
@@ -303,101 +319,136 @@
         });
         lista.appendChild(frag);
     };
+
     const actualizarUI = () => {
-        btn3.classList.toggle("activo", modo === "3veces");
-        btnInf.classList.toggle("activo", modo === "infinito");
-        audio.loop = (modo === "infinito");
-        btnPlay.innerHTML = audio.paused ? "&#9654;" : "&#10074;&#10074;";
-        if (!activa) estado.textContent = "Elige una canción primero.";
-        else if (modo === "infinito") estado.textContent = "Reproduciendo en bucle permanente.";
-        else if (modo === "3veces") estado.textContent = `Modo 3 veces (faltan ${restantes} repeticiones).`;
-        else estado.textContent = "Reproducción normal (1 vez).";
+        btn3.classList.toggle('activo', modo === '3veces');
+        btnInf.classList.toggle('activo', modo === 'infinito');
+        audio.loop = (modo === 'infinito');
+
+        if (!activa) estado.textContent = 'Elige una canción primero.';
+        else if (modo === 'infinito') estado.textContent = 'Reproduciendo en bucle permanente.';
+        else if (modo === '3veces') estado.textContent = `Modo 3 veces (faltan ${restantes} repeticiones).`;
+        else estado.textContent = 'Reproducción normal (1 vez).';
     };
-    lista.addEventListener("click", e => {
-        const btn = e.target.closest(".btn-cancion");
+
+    lista.addEventListener('click', e => {
+        const btn = e.target.closest('.btn-cancion');
         if (!btn) return;
-        lista.querySelectorAll(".activa").forEach(b => b.classList.remove("activa"));
-        btn.classList.add("activa");
-        btn.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        lista.querySelectorAll('.activa').forEach(b => b.classList.remove('activa'));
+        btn.classList.add('activa');
+        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
         activa = true;
-        if (modo === "3veces") restantes = 2;
-        audio.pause();
+        if (modo === '3veces') restantes = 2;
+
         audio.src = urlBaseDirectorio() + btn.dataset.file;
-        audio.load();
-        const p = audio.play();
-        if (p !== undefined) p.catch(() => { estado.textContent = "Toca Play para iniciar."; });
-        if ("mediaSession" in navigator) {
-            navigator.mediaSession.metadata = new MediaMetadata({ title: btn.textContent, artist: "Misión María Auxiliadora" });
+        audio.play().catch(() => {
+            estado.textContent = 'Toca Play en el reproductor para iniciar.';
+        });
+
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: btn.textContent,
+                artist: 'Misión María Auxiliadora'
+            });
         }
         actualizarUI();
     });
-    btnPlay.addEventListener("click", () => {
+
+    btnPlayPause.addEventListener('click', () => {
         if (!activa) return;
         if (audio.paused) audio.play().catch(() => {});
         else audio.pause();
     });
-    audio.addEventListener("play", actualizarUI);
-    audio.addEventListener("pause", actualizarUI);
-    audio.addEventListener("loadedmetadata", () => {
-        tTotal.textContent = fmtTiempo(audio.duration);
-        barra.value = 0;
+
+    audio.addEventListener('play', () => { btnPlayPause.textContent = '❚❚'; });
+    audio.addEventListener('pause', () => { btnPlayPause.textContent = '▶'; });
+
+    audio.addEventListener('loadedmetadata', () => {
+        tiempoTotal.textContent = formatearTiempo(audio.duration);
+        barraProgreso.value = 0;
     });
-    audio.addEventListener("timeupdate", () => {
-        tActual.textContent = fmtTiempo(audio.currentTime);
-        if (audio.duration) barra.value = (audio.currentTime / audio.duration) * 100;
+
+    audio.addEventListener('timeupdate', () => {
+        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+        tiempoActual.textContent = formatearTiempo(audio.currentTime);
+        barraProgreso.value = (audio.currentTime / audio.duration) * 100;
     });
-    barra.addEventListener("input", () => {
-        if (audio.duration) audio.currentTime = (barra.value / 100) * audio.duration;
+
+    barraProgreso.addEventListener('input', () => {
+        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+        audio.currentTime = (barraProgreso.value / 100) * audio.duration;
     });
+
     const cambiarModo = nuevo => {
-        modo = (modo === nuevo) ? "ninguno" : nuevo;
-        restantes = (modo === "3veces") ? 2 : 0;
+        modo = (modo === nuevo) ? 'ninguno' : nuevo;
+        restantes = (modo === '3veces') ? 2 : 0;
         actualizarUI();
-        if (activa && modo !== "ninguno" && audio.paused) audio.play().catch(() => {});
+        if (activa && modo !== 'ninguno' && audio.paused) audio.play().catch(() => {});
     };
-    btn3.addEventListener("click", () => cambiarModo("3veces"));
-    btnInf.addEventListener("click", () => cambiarModo("infinito"));
-    audio.addEventListener("ended", () => {
-        if (modo === "3veces" && restantes > 0) {
+
+    btn3.addEventListener('click', () => cambiarModo('3veces'));
+    btnInf.addEventListener('click', () => cambiarModo('infinito'));
+
+    audio.addEventListener('ended', () => {
+        if (modo === '3veces' && restantes > 0) {
             restantes--;
             audio.currentTime = 0;
             audio.play().catch(() => {});
             actualizarUI();
         } else {
-            if (modo === "3veces") cambiarModo("3veces");
-            estado.textContent = "Reproducción finalizada.";
-            btnPlay.innerHTML = "&#9654;";
+            if (modo === '3veces') cambiarModo('3veces');
+            estado.textContent = 'Reproducción finalizada.';
         }
     });
-    audio.addEventListener("error", () => {
-        if (activa) { audio.loop = false; estado.textContent = "Error al cargar el archivo de audio."; }
+
+    audio.addEventListener('error', () => {
+        if (activa) {
+            audio.loop = false;
+            estado.textContent = 'Error al cargar el archivo de audio.';
+        }
     });
+
     (async () => {
-        if (window.location.protocol === "file:") {
-            pintarLista(["Alabado sea el Santisimo Sacramento - pioespina.mp3", "Cristo Jesus - pioespina.mp3", "Oh buen Jesus - pioespina.mp3", "Oh Maria Madre Mia - pioespina.mp3", "Salve Regina - pioespina.mp3"]);
+        if (window.location.protocol === 'file:') {
+            pintarLista([
+                '1.mp3', '2.mp3', '3.mp3', '4.mp3', '5.mp3',
+                'Alabado sea el Santisimo Sacramento - pioespina - Cc-ku4FICkd 2.mp3',
+                'Cristo Jesus - pioespina - Cc-ku4FICkd.mp3',
+                'Oh buen Jesus - pioespina - Cc-ku4FICkd 3.mp3',
+                'Oh Maria Madre Mia - pioespina - Cc-ku4FICkd.mp3',
+                'Salve Regina - pioespina - Cc-ku4FICkd 4.mp3'
+            ]);
             return;
         }
+
         let cache = null;
+        try { cache = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch {}
+        if (cache && Array.isArray(cache.files) && cache.files.length > 0) pintarLista(cache.files);
+
         try {
-            cache = JSON.parse(localStorage.getItem(CACHE_KEY));
-            if (cache && Array.isArray(cache.files) && cache.files.length > 0) {
-                pintarLista(cache.files);
-            }
-        } catch {}
-        try {
-            const res = await fetch(urlApi(), { headers: { Accept: "application/vnd.github.v3+json" }, cache: "no-store" });
+            const res = await fetch(urlApi(), {
+                headers: { Accept: 'application/vnd.github.v3+json' },
+                cache: 'no-store'
+            });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            const files = data.filter(i => i && i.type === "file" && typeof i.name === "string" && i.name.toLowerCase().endsWith(".mp3")).map(i => i.name).sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+            const files = data
+                .filter(i => i && i.type === 'file' && typeof i.name === 'string' && i.name.toLowerCase().endsWith('.mp3'))
+                .map(i => i.name)
+                .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
             try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), files })); } catch {}
             pintarLista(files);
         } catch (err) {
             if (!cache || !Array.isArray(cache.files) || cache.files.length === 0) {
-                lista.innerHTML = `<p style="color:#c0392b">Error v25.0 (${err.message}).</p>`;
+                lista.innerHTML = `<p style="color:#c0392b">Error v26 (${err.message}).</p>`;
             }
         }
     })();
 })();
 </script>
+
 </body>
 </html>
