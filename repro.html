@@ -2,15 +2,15 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Misión María Auxiliadora - Cantos Religiosos</title>
     <style>
         :root {
-            --royal-bg: #11386b;
-            --royal-btn: #11539c;
+            --royal-bg: #11539c;
+            --royal-dark: #0a3d7a;
             --gold-mid: #d4a638;
             --gold-dark: #9e7316;
             --sky-btn: #ebf4fc;
@@ -19,36 +19,54 @@
         * { box-sizing: border-box; }
         body {
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            background: radial-gradient(circle at center, #1b6bc2 0%, #0a2d5c 100%);
+            background: #0b396e;
             color: #1e293b;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
+            min-height: 100dvh;
             margin: 0;
-            padding: 12px;
+            padding: 3px;
         }
-        .tarjeta-fondo {
+        .contenedor {
             position: relative;
-            width: 100%;
-            max-width: 420px;
             background-color: #ffffff;
-            background-image: url('./fondo.jpg'), url('./fondo.png');
+            background-image: url("./fondo.jpg"), url("./fondo.png");
             background-size: 100% 100%;
+            background-position: center;
             background-repeat: no-repeat;
-            border-radius: 12px;
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
-            padding: 20px 30px 44px;
+            padding: 14px 30px 44px;
+            max-width: 480px;
+            width: 100%;
+            min-height: 98dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             text-align: center;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+        .version {
+            position: absolute;
+            top: 22px;
+            right: 30px;
+            font-size: 10px;
+            color: var(--gold-dark);
+            font-weight: 700;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+        .cabecera-visual {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 18px;
         }
         .medallon {
-            position: relative;
             width: 96px;
             height: 120px;
             margin: 0 auto 6px;
             border-radius: 50%;
-            border: 3.5px solid var(--gold-mid);
-            box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold-dark), 0 5px 14px rgba(17, 56, 107, 0.25);
+            border: 3px solid var(--gold-mid);
+            box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold-dark), 0 4px 12px rgba(17, 83, 156, 0.25);
             overflow: hidden;
             background: radial-gradient(circle, #fff8dc 0%, #dcebfa 100%);
             display: flex;
@@ -78,35 +96,36 @@
         .subtitulo {
             font-size: 13px;
             color: var(--gold-dark);
-            font-weight: 800;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 1.4px;
-            margin: 0 0 26px;
+            letter-spacing: 1.3px;
+            margin: 0;
         }
         .lista-canciones {
+            position: relative;
+            z-index: 1;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            height: 215px;
+            gap: 6px;
+            margin: 8px 0 12px;
+            height: 235px;
             overflow-y: auto;
-            overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
+            overscroll-behavior: contain;
             padding-right: 4px;
-            margin-bottom: 14px;
         }
         .lista-canciones::-webkit-scrollbar { width: 5px; }
-        .lista-canciones::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 6px; }
-        .lista-canciones::-webkit-scrollbar-thumb { background: #90caf9; border-radius: 6px; }
-        .lista-canciones::-webkit-scrollbar-thumb:hover { background: var(--royal-btn); }
+        .lista-canciones::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        .lista-canciones::-webkit-scrollbar-thumb { background: var(--gold-mid); border-radius: 4px; }
         button {
-            padding: 11px 14px;
-            font-size: 14.5px;
+            padding: 8px 12px;
+            font-size: 14px;
             border-radius: 8px;
             cursor: pointer;
-            transition: all .15s ease;
+            transition: background-color .15s, transform .1s;
             -webkit-tap-highlight-color: transparent;
-            line-height: 1.25;
+            line-height: 1.2;
             word-wrap: break-word;
             flex-shrink: 0;
         }
@@ -121,152 +140,120 @@
         }
         .btn-cancion:hover { background: #dcebfa; }
         .btn-cancion.activa {
-            background: linear-gradient(180deg, #1b6ec2 0%, var(--royal-btn) 100%);
+            background: linear-gradient(180deg, #1b6ec2 0%, var(--royal-bg) 100%);
             color: #ffffff;
-            border: 2px solid var(--gold-mid);
-            box-shadow: 0 3px 9px rgba(17, 83, 156, 0.28);
+            border: 1.5px solid var(--gold-mid);
             font-weight: 700;
         }
         .btn-cancion.activa::before { content: "🔊 "; margin-right: 4px; }
-
-        .controles { display: flex; gap: 8px; margin-bottom: 10px; }
+        .zona-inferior { position: relative; z-index: 1; }
+        .controles { display: flex; gap: 8px; margin-bottom: 8px; }
         .btn-modo {
             flex: 1;
+            padding: 8px 6px;
             background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
             color: #334155;
             border: 1.5px solid #cbd5e1;
             font-weight: 600;
-            font-size: 14px;
-            padding: 10px 8px;
+            font-size: 13.5px;
         }
         .btn-modo.activo {
             background: linear-gradient(180deg, #ecc95b 0%, var(--gold-mid) 100%);
             color: #ffffff;
             border: 1.5px solid var(--gold-dark);
-            box-shadow: 0 3px 9px rgba(158, 115, 22, 0.35);
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
             font-weight: 700;
         }
-        .estado { font-size: 13px; color: #334155; margin-bottom: 10px; min-height: 18px; font-weight: 500; }
-        .reproductor-box {
+        .estado { font-size: 12.5px; color: #334155; margin-bottom: 6px; min-height: 16px; font-weight: 500; }
+        .barra-audio {
             display: flex;
             align-items: center;
             gap: 8px;
             background: #ffffff;
-            border: 1.5px solid #90caf9;
+            border: 1.5px solid #b8d4f0;
             border-radius: 10px;
-            padding: 8px 12px;
-            box-shadow: 0 2px 8px rgba(17, 56, 107, 0.12);
+            padding: 5px 10px;
+            box-shadow: 0 2px 6px rgba(17, 83, 156, 0.12);
         }
-        .btn-play-main {
-            background: none;
+        .btn-play {
+            background: linear-gradient(180deg, #2176d2 0%, var(--royal-bg) 100%);
+            color: #fff;
             border: none;
-            color: var(--royal-btn);
-            font-size: 18px;
-            padding: 2px 6px;
-            line-height: 1;
-            cursor: pointer;
-        }
-        .tiempo {
+            width: 30px;
+            height: 26px;
+            padding: 0;
+            border-radius: 6px;
             font-size: 12px;
-            color: #334155;
-            font-variant-numeric: tabular-nums;
-            min-width: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
-        .barra-progreso {
-            flex: 1;
-            -webkit-appearance: none;
-            appearance: none;
-            height: 4px;
-            background: #cbd5e1;
-            border-radius: 4px;
-            outline: none;
-        }
-        .barra-progreso::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: var(--royal-btn);
-            cursor: pointer;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-        }
-        .icono-audio {
-            color: var(--royal-btn);
-            font-size: 15px;
-            user-select: none;
-        }
-        .version-badge {
-            position: absolute;
-            bottom: 5px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 9px;
-            color: #f6dc88;
-            opacity: 0.75;
-            letter-spacing: 0.5px;
-            pointer-events: none;
-        }
+        .tiempo { font-size: 12px; color: #475569; font-weight: 600; min-width: 32px; }
+        .progreso { flex: 1; accent-color: var(--royal-bg); height: 5px; cursor: pointer; }
+        .icono-vol { color: var(--royal-bg); font-size: 14px; }
     </style>
 </head>
 <body>
 
-<div class="tarjeta-fondo">
-    <div class="medallon">
-        <img src="./maux.jpg" width="96" height="120" alt="María Auxiliadora" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-        <span class="medallon-respaldo">✝</span>
-    </div>
+<div class="contenedor">
+    <div class="version">v27</div>
 
-    <h1>Misión María<br>Auxiliadora</h1>
-    <div class="subtitulo">Cantos Religiosos</div>
+    <div class="cabecera-visual">
+        <div class="medallon">
+            <img src="./maux.jpg" width="96" height="120" alt="María Auxiliadora" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <span class="medallon-respaldo">✝</span>
+        </div>
+        <h1>Misión María<br>Auxiliadora</h1>
+        <div class="subtitulo">Cantos Religiosos</div>
+    </div>
 
     <div class="lista-canciones" id="lista">
         <p style="color:#64748b;margin:10px 0">Cargando canciones...</p>
     </div>
 
-    <div class="controles">
-        <button id="btn3" class="btn-modo" type="button">Repetir 3 veces</button>
-        <button id="btnInf" class="btn-modo" type="button">Repetir siempre</button>
+    <div class="zona-inferior">
+        <div class="controles">
+            <button id="btn3" class="btn-modo" type="button">Repetir 3 veces</button>
+            <button id="btnInf" class="btn-modo" type="button">Repetir siempre</button>
+        </div>
+
+        <div class="estado" id="estado">Selecciona una canción para empezar</div>
+
+        <div class="barra-audio">
+            <button id="btnPlay" class="btn-play" type="button" aria-label="Reproducir o Pausar">▶</button>
+            <span class="tiempo" id="tActual">0:00</span>
+            <input type="range" id="progreso" class="progreso" value="0" min="0" max="100" step="0.1">
+            <span class="icono-vol">🔊</span>
+            <span class="tiempo" id="tTotal">0:00</span>
+        </div>
     </div>
-
-    <div class="estado" id="estado">Selecciona una canción para empezar</div>
-
-    <div class="reproductor-box">
-        <button id="btnPlayPause" class="btn-play-main" type="button" aria-label="Reproducir o Pausar">▶</button>
-        <span id="tiempoActual" class="tiempo">0:00</span>
-        <input id="barraProgreso" class="barra-progreso" type="range" min="0" max="100" value="0" step="0.1">
-        <span class="icono-audio">🔊</span>
-        <span id="tiempoTotal" class="tiempo">0:00</span>
-    </div>
-
-    <audio id="audio" preload="none"></audio>
-    <div class="version-badge">v26</div>
 </div>
-
 <script>
 (() => {
     const $ = id => document.getElementById(id);
     const lista = $('lista');
-    const audio = $('audio');
     const estado = $('estado');
     const btn3 = $('btn3');
     const btnInf = $('btnInf');
-    const btnPlayPause = $('btnPlayPause');
-    const barraProgreso = $('barraProgreso');
-    const tiempoActual = $('tiempoActual');
-    const tiempoTotal = $('tiempoTotal');
+    const btnPlay = $('btnPlay');
+    const tActual = $('tActual');
+    const tTotal = $('tTotal');
+    const progreso = $('progreso');
 
-    const CACHE_KEY = 'cantos_v26';
+    const audio = new Audio();
+    audio.preload = 'metadata';
+
+    const CACHE_KEY = 'cantos_v27';
     let modo = 'ninguno';
     let restantes = 0;
     let activa = false;
+    let urlRespaldo = '';
 
-    const formatearTiempo = seg => {
-        if (!Number.isFinite(seg) || seg < 0) return '0:00';
-        const m = Math.floor(seg / 60);
-        const s = Math.floor(seg % 60);
-        return `${m}:${s < 10 ? '0' : ''}${s}`;
+    const formatoTiempo = s => {
+        if (!isFinite(s) || s < 0) return '0:00';
+        const min = Math.floor(s / 60);
+        const seg = Math.floor(s % 60);
+        return `${min}:${seg < 10 ? '0' : ''}${seg}`;
     };
 
     const urlBaseDirectorio = () => {
@@ -291,7 +278,7 @@
             }
         }
         const host = ['a','p','i','.','g','i','t','h','u','b','.','c','o','m'].join('');
-        return `https://${host}/repos/${user}/${repo}/contents${dir}?per_page=100`;
+        return `https://${host}/repos/${user}/${repo}/contents${dir}?per_page=100&t=${Date.now()}`;
     };
 
     const limpiarTitulo = nombre => {
@@ -307,23 +294,28 @@
             lista.innerHTML = '<p style="color:#64748b">No hay archivos MP3 en esta carpeta.</p>';
             return;
         }
-        const frag = document.createDocumentFragment();
-        archivos.forEach(f => {
+
+        const fragmento = document.createDocumentFragment();
+        archivos.forEach(item => {
+            const nombre = typeof item === 'string' ? item : item.name;
+            const dlUrl = typeof item === 'object' && item.download_url ? item.download_url : '';
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'btn-cancion';
-            btn.textContent = limpiarTitulo(f);
-            btn.title = f;
-            btn.dataset.file = encodeURIComponent(f);
-            frag.appendChild(btn);
+            btn.textContent = limpiarTitulo(nombre);
+            btn.title = nombre;
+            btn.dataset.file = encodeURIComponent(nombre);
+            if (dlUrl) btn.dataset.dl = dlUrl;
+            fragmento.appendChild(btn);
         });
-        lista.appendChild(frag);
+        lista.appendChild(fragmento);
     };
 
     const actualizarUI = () => {
         btn3.classList.toggle('activo', modo === '3veces');
         btnInf.classList.toggle('activo', modo === 'infinito');
         audio.loop = (modo === 'infinito');
+        btnPlay.textContent = audio.paused ? '▶' : '❚❚';
 
         if (!activa) estado.textContent = 'Elige una canción primero.';
         else if (modo === 'infinito') estado.textContent = 'Reproduciendo en bucle permanente.';
@@ -341,10 +333,12 @@
 
         activa = true;
         if (modo === '3veces') restantes = 2;
+        urlRespaldo = btn.dataset.dl || '';
 
         audio.src = urlBaseDirectorio() + btn.dataset.file;
         audio.play().catch(() => {
-            estado.textContent = 'Toca Play en el reproductor para iniciar.';
+            estado.textContent = 'Toca ▶ para iniciar.';
+            actualizarUI();
         });
 
         if ('mediaSession' in navigator) {
@@ -356,36 +350,40 @@
         actualizarUI();
     });
 
-    btnPlayPause.addEventListener('click', () => {
+    btnPlay.addEventListener('click', () => {
         if (!activa) return;
         if (audio.paused) audio.play().catch(() => {});
         else audio.pause();
+        actualizarUI();
     });
 
-    audio.addEventListener('play', () => { btnPlayPause.textContent = '❚❚'; });
-    audio.addEventListener('pause', () => { btnPlayPause.textContent = '▶'; });
-
-    audio.addEventListener('loadedmetadata', () => {
-        tiempoTotal.textContent = formatearTiempo(audio.duration);
-        barraProgreso.value = 0;
+    progreso.addEventListener('input', () => {
+        if (isFinite(audio.duration)) {
+            audio.currentTime = (progreso.value / 100) * audio.duration;
+        }
     });
 
     audio.addEventListener('timeupdate', () => {
-        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-        tiempoActual.textContent = formatearTiempo(audio.currentTime);
-        barraProgreso.value = (audio.currentTime / audio.duration) * 100;
+        tActual.textContent = formatoTiempo(audio.currentTime);
+        if (isFinite(audio.duration) && audio.duration > 0) {
+            progreso.value = (audio.currentTime / audio.duration) * 100;
+        }
     });
 
-    barraProgreso.addEventListener('input', () => {
-        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-        audio.currentTime = (barraProgreso.value / 100) * audio.duration;
+    audio.addEventListener('loadedmetadata', () => {
+        tTotal.textContent = formatoTiempo(audio.duration);
     });
+
+    audio.addEventListener('play', actualizarUI);
+    audio.addEventListener('pause', actualizarUI);
 
     const cambiarModo = nuevo => {
         modo = (modo === nuevo) ? 'ninguno' : nuevo;
         restantes = (modo === '3veces') ? 2 : 0;
         actualizarUI();
-        if (activa && modo !== 'ninguno' && audio.paused) audio.play().catch(() => {});
+        if (activa && modo !== 'ninguno' && audio.paused) {
+            audio.play().catch(() => {});
+        }
     };
 
     btn3.addEventListener('click', () => cambiarModo('3veces'));
@@ -400,24 +398,30 @@
         } else {
             if (modo === '3veces') cambiarModo('3veces');
             estado.textContent = 'Reproducción finalizada.';
+            actualizarUI();
         }
     });
 
     audio.addEventListener('error', () => {
+        if (activa && urlRespaldo && audio.src !== urlRespaldo) {
+            audio.src = urlRespaldo;
+            audio.play().catch(() => {});
+            return;
+        }
         if (activa) {
             audio.loop = false;
             estado.textContent = 'Error al cargar el archivo de audio.';
+            actualizarUI();
         }
     });
 
     (async () => {
         if (window.location.protocol === 'file:') {
             pintarLista([
-                '1.mp3', '2.mp3', '3.mp3', '4.mp3', '5.mp3',
                 'Alabado sea el Santisimo Sacramento - pioespina - Cc-ku4FICkd 2.mp3',
                 'Cristo Jesus - pioespina - Cc-ku4FICkd.mp3',
-                'Oh buen Jesus - pioespina - Cc-ku4FICkd 3.mp3',
                 'Oh Maria Madre Mia - pioespina - Cc-ku4FICkd.mp3',
+                'Oh buen Jesus - pioespina - Cc-ku4FICkd 3.mp3',
                 'Salve Regina - pioespina - Cc-ku4FICkd 4.mp3'
             ]);
             return;
@@ -425,7 +429,6 @@
 
         let cache = null;
         try { cache = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch {}
-        if (cache && Array.isArray(cache.files) && cache.files.length > 0) pintarLista(cache.files);
 
         try {
             const res = await fetch(urlApi(), {
@@ -436,15 +439,14 @@
             const data = await res.json();
             const files = data
                 .filter(i => i && i.type === 'file' && typeof i.name === 'string' && i.name.toLowerCase().endsWith('.mp3'))
-                .map(i => i.name)
-                .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                .map(i => ({ name: i.name, download_url: i.download_url }))
+                .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
 
-            try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), files })); } catch {}
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(files)); } catch {}
             pintarLista(files);
         } catch (err) {
-            if (!cache || !Array.isArray(cache.files) || cache.files.length === 0) {
-                lista.innerHTML = `<p style="color:#c0392b">Error v26 (${err.message}).</p>`;
-            }
+            if (Array.isArray(cache) && cache.length > 0) pintarLista(cache);
+            else lista.innerHTML = `<p style="color:#c0392b">Error v27 (${err.message}).</p>`;
         }
     })();
 })();
