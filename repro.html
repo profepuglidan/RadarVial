@@ -35,10 +35,10 @@
             background-size: 100% 100%;
             background-position: center;
             background-repeat: no-repeat;
-            padding: 14px 38px 44px;
+            padding: 2dvh 38px 5.5dvh;
             max-width: 480px;
             width: 100%;
-            min-height: 98dvh;
+            height: 98.5dvh;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -47,7 +47,7 @@
         }
         .version {
             position: absolute;
-            top: 98px;
+            top: 12dvh;
             right: 44px;
             font-size: 11px;
             color: var(--royal-bg);
@@ -58,12 +58,12 @@
         .cabecera-visual {
             position: relative;
             z-index: 1;
-            margin-bottom: 14px;
+            margin-bottom: clamp(18px, 3.6dvh, 30px);
         }
         .medallon {
-            width: 96px;
-            height: 120px;
-            margin: 0 auto 6px;
+            width: clamp(66px, 11.5dvh, 92px);
+            height: clamp(82px, 14.5dvh, 114px);
+            margin: 0 auto 0.8dvh;
             border-radius: 50%;
             border: 3px solid var(--gold-mid);
             box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold-dark), 0 4px 12px rgba(17, 83, 156, 0.25);
@@ -81,24 +81,24 @@
             display: block;
         }
         .medallon-respaldo {
-            font-size: 40px;
+            font-size: 36px;
             color: var(--gold-dark);
             display: none;
         }
         h1 {
             font-family: Georgia, 'Times New Roman', serif;
             color: var(--royal-bg);
-            font-size: 27px;
+            font-size: clamp(20px, 3.3dvh, 26px);
             font-weight: 700;
-            line-height: 1.06;
-            margin: 0 0 4px;
+            line-height: 1.05;
+            margin: 0 0 0.5dvh;
         }
         .subtitulo {
-            font-size: 13px;
+            font-size: clamp(11px, 1.65dvh, 13px);
             color: var(--gold-dark);
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 1.3px;
+            letter-spacing: 1.2px;
             margin: 0;
         }
         .lista-canciones {
@@ -107,9 +107,10 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin: 8px auto 12px;
-            width: 94%;
-            height: 250px;
+            margin: 0 auto 1.2dvh;
+            width: 92%;
+            flex: 1;
+            min-height: 0;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
@@ -147,8 +148,8 @@
             font-weight: 700;
         }
         .btn-cancion.activa::before { content: "🔊 "; margin-right: 4px; }
-        .zona-inferior { position: relative; z-index: 1; width: 94%; margin: 0 auto; }
-        .controles { display: flex; gap: 8px; margin-bottom: 10px; }
+        .zona-inferior { position: relative; z-index: 1; width: 92%; margin: 0 auto; }
+        .controles { display: flex; gap: 8px; margin-bottom: 1dvh; }
         .btn-modo {
             flex: 1;
             padding: 8px 6px;
@@ -164,7 +165,6 @@
             border: 1.5px solid var(--gold-dark);
             font-weight: 700;
         }
-        .estado { display: none; }
         .barra-audio {
             display: flex;
             align-items: center;
