@@ -10,7 +10,6 @@
     <style>
         :root {
             --royal-bg: #11539c;
-            --royal-dark: #0a3d7a;
             --gold-mid: #d4a638;
             --gold-dark: #9e7316;
             --sky-btn: #ebf4fc;
@@ -35,7 +34,7 @@
             background-size: 100% 100%;
             background-position: center;
             background-repeat: no-repeat;
-            padding: 2dvh 36px 4.5dvh;
+            padding: 2dvh 36px 7.2dvh;
             max-width: 480px;
             width: 100%;
             height: 98.5dvh;
@@ -47,8 +46,8 @@
         }
         .version {
             position: absolute;
-            top: 10.8dvh;
-            right: calc(50% - 76px);
+            top: 10.5dvh;
+            right: calc(50% - clamp(62px, 16vw, 76px));
             font-size: 11px;
             color: var(--royal-bg);
             font-weight: 700;
@@ -56,15 +55,11 @@
             pointer-events: none;
             z-index: 2;
         }
-        .cabecera-visual {
-            position: relative;
-            z-index: 1;
-            margin-bottom: 0;
-        }
+        .cabecera-visual { position: relative; z-index: 1; }
         .medallon {
-            width: clamp(66px, 11.5dvh, 92px);
-            height: clamp(82px, 14.5dvh, 114px);
-            margin: 0 auto 0.8dvh;
+            width: clamp(64px, 11dvh, 90px);
+            height: clamp(80px, 14dvh, 112px);
+            margin: 0 auto 0.7dvh;
             border-radius: 50%;
             border: 3px solid var(--gold-mid);
             box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold-dark), 0 4px 12px rgba(17, 83, 156, 0.25);
@@ -81,21 +76,17 @@
             object-position: top center;
             display: block;
         }
-        .medallon-respaldo {
-            font-size: 36px;
-            color: var(--gold-dark);
-            display: none;
-        }
+        .medallon-respaldo { font-size: 36px; color: var(--gold-dark); display: none; }
         h1 {
             font-family: Georgia, 'Times New Roman', serif;
             color: var(--royal-bg);
-            font-size: clamp(20px, 3.3dvh, 26px);
+            font-size: clamp(20px, 3.2dvh, 26px);
             font-weight: 700;
             line-height: 1.05;
-            margin: 0 0 0.5dvh;
+            margin: 0 0 0.4dvh;
         }
         .subtitulo {
-            font-size: clamp(11px, 1.65dvh, 13px);
+            font-size: clamp(11px, 1.6dvh, 13px);
             color: var(--gold-dark);
             font-weight: 700;
             text-transform: uppercase;
@@ -108,9 +99,9 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin: clamp(20px, 3.5dvh, 30px) auto 0.5dvh;
+            margin: clamp(20px, 3.6dvh, 32px) auto 0.6dvh;
             width: 90%;
-            height: clamp(180px, 24.5dvh, 210px);
+            height: clamp(170px, 23.5dvh, 205px);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
@@ -148,13 +139,8 @@
             font-weight: 700;
         }
         .btn-cancion.activa::before { content: "🔊 "; margin-right: 4px; }
-        .zona-inferior {
-            position: relative;
-            z-index: 1;
-            width: 76%;
-            margin: 0 auto 4.5dvh;
-        }
-        .controles { display: flex; gap: 6px; margin-bottom: 1dvh; }
+        .zona-inferior { position: relative; z-index: 1; width: 74%; margin: 0 auto; }
+        .controles { display: flex; gap: 6px; margin-bottom: 0.9dvh; }
         .btn-modo {
             flex: 1;
             padding: 7px 4px;
@@ -181,7 +167,7 @@
             padding: 5px 10px;
             box-shadow: 0 2px 6px rgba(17, 83, 156, 0.12);
             margin: 0 auto;
-            width: 82%;
+            width: 84%;
         }
         .btn-play {
             background: linear-gradient(180deg, #2176d2 0%, var(--royal-bg) 100%);
@@ -200,11 +186,7 @@
         .progreso { flex: 1; accent-color: var(--royal-bg); height: 5px; cursor: pointer; min-width: 0; }
         .icono-vol { color: var(--royal-bg); font-size: 14px; flex-shrink: 0; }
         .pie-retiro {
-            position: absolute;
-            bottom: 3.6dvh;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 2;
+            display: inline-block;
             font-family: Georgia, 'Times New Roman', serif;
             font-size: clamp(10.5px, 1.5dvh, 12px);
             font-style: italic;
@@ -215,6 +197,7 @@
             border-radius: 12px;
             padding: 2px 14px;
             letter-spacing: 0.4px;
+            margin-top: 0.8dvh;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
             white-space: nowrap;
         }
