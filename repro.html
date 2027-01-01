@@ -35,7 +35,7 @@
             background-size: 100% 100%;
             background-position: center;
             background-repeat: no-repeat;
-            padding: 14px 30px 44px;
+            padding: 14px 38px 44px;
             max-width: 480px;
             width: 100%;
             min-height: 98dvh;
@@ -47,18 +47,18 @@
         }
         .version {
             position: absolute;
-            top: 22px;
-            right: 30px;
-            font-size: 10px;
-            color: var(--gold-dark);
+            top: 98px;
+            right: 44px;
+            font-size: 11px;
+            color: var(--royal-bg);
             font-weight: 700;
-            opacity: 0.75;
+            opacity: 0.7;
             pointer-events: none;
         }
         .cabecera-visual {
             position: relative;
             z-index: 1;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
         }
         .medallon {
             width: 96px;
@@ -107,8 +107,9 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin: 8px 0 12px;
-            height: 235px;
+            margin: 8px auto 12px;
+            width: 94%;
+            height: 250px;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
@@ -136,7 +137,7 @@
             border: 1.5px solid var(--sky-border);
             font-weight: 600;
             text-align: left;
-            padding-left: 14px;
+            padding-left: 12px;
         }
         .btn-cancion:hover { background: #dcebfa; }
         .btn-cancion.activa {
@@ -146,8 +147,8 @@
             font-weight: 700;
         }
         .btn-cancion.activa::before { content: "🔊 "; margin-right: 4px; }
-        .zona-inferior { position: relative; z-index: 1; }
-        .controles { display: flex; gap: 8px; margin-bottom: 8px; }
+        .zona-inferior { position: relative; z-index: 1; width: 94%; margin: 0 auto; }
+        .controles { display: flex; gap: 8px; margin-bottom: 10px; }
         .btn-modo {
             flex: 1;
             padding: 8px 6px;
@@ -163,7 +164,7 @@
             border: 1.5px solid var(--gold-dark);
             font-weight: 700;
         }
-        .estado { font-size: 12.5px; color: #334155; margin-bottom: 6px; min-height: 16px; font-weight: 500; }
+        .estado { display: none; }
         .barra-audio {
             display: flex;
             align-items: center;
@@ -196,7 +197,7 @@
 <body>
 
 <div class="contenedor">
-    <div class="version">v27</div>
+    <div class="version">v28</div>
 
     <div class="cabecera-visual">
         <div class="medallon">
@@ -217,8 +218,6 @@
             <button id="btnInf" class="btn-modo" type="button">Repetir siempre</button>
         </div>
 
-        <div class="estado" id="estado">Selecciona una canción para empezar</div>
-
         <div class="barra-audio">
             <button id="btnPlay" class="btn-play" type="button" aria-label="Reproducir o Pausar">▶</button>
             <span class="tiempo" id="tActual">0:00</span>
@@ -232,7 +231,6 @@
 (() => {
     const $ = id => document.getElementById(id);
     const lista = $('lista');
-    const estado = $('estado');
     const btn3 = $('btn3');
     const btnInf = $('btnInf');
     const btnPlay = $('btnPlay');
@@ -243,7 +241,7 @@
     const audio = new Audio();
     audio.preload = 'metadata';
 
-    const CACHE_KEY = 'cantos_v27';
+    const CACHE_KEY = 'cantos_v28';
     let modo = 'ninguno';
     let restantes = 0;
     let activa = false;
@@ -316,11 +314,6 @@
         btnInf.classList.toggle('activo', modo === 'infinito');
         audio.loop = (modo === 'infinito');
         btnPlay.textContent = audio.paused ? '▶' : '❚❚';
-
-        if (!activa) estado.textContent = 'Elige una canción primero.';
-        else if (modo === 'infinito') estado.textContent = 'Reproduciendo en bucle permanente.';
-        else if (modo === '3veces') estado.textContent = `Modo 3 veces (faltan ${restantes} repeticiones).`;
-        else estado.textContent = 'Reproducción normal (1 vez).';
     };
 
     lista.addEventListener('click', e => {
@@ -336,10 +329,7 @@
         urlRespaldo = btn.dataset.dl || '';
 
         audio.src = urlBaseDirectorio() + btn.dataset.file;
-        audio.play().catch(() => {
-            estado.textContent = 'Toca ▶ para iniciar.';
-            actualizarUI();
-        });
+        audio.play().catch(() => actualizarUI());
 
         if ('mediaSession' in navigator) {
             navigator.mediaSession.metadata = new MediaMetadata({
@@ -397,7 +387,6 @@
             actualizarUI();
         } else {
             if (modo === '3veces') cambiarModo('3veces');
-            estado.textContent = 'Reproducción finalizada.';
             actualizarUI();
         }
     });
@@ -410,7 +399,6 @@
         }
         if (activa) {
             audio.loop = false;
-            estado.textContent = 'Error al cargar el archivo de audio.';
             actualizarUI();
         }
     });
@@ -446,7 +434,7 @@
             pintarLista(files);
         } catch (err) {
             if (Array.isArray(cache) && cache.length > 0) pintarLista(cache);
-            else lista.innerHTML = `<p style="color:#c0392b">Error v27 (${err.message}).</p>`;
+            else lista.innerHTML = `<p style="color:#c0392b">Error v28 (${err.message}).</p>`;
         }
     })();
 })();
